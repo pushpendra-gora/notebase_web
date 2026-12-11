@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, FileText, Play, Search, Sparkles, Video, Wifi } from 'lucide-react';
+import { ExternalLink, Wifi } from 'lucide-react';
 import {
   AnimatePresence,
   animate,
@@ -11,6 +11,7 @@ import {
 } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { BrandLogo } from './BrandLogo';
 
 const Logo3DShowcase = lazy(() =>
   import('./Logo3DShowcase').then((mod) => ({ default: mod.Logo3DShowcase })),
@@ -552,115 +553,21 @@ export function PhoneMockup({
                   </div>
                 </div>
 
-                {/* Lightweight Preview Card by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
+                {/* Interactive 3D N Logo Screen by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
                 <div className="relative flex-1 w-full overflow-hidden bg-[#f3effb]">
                   {!liveRequested ? (
-                    <div className="flex h-full w-full flex-col justify-between p-4 text-left select-none">
-                      <div>
-                        {/* App Header */}
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={NOTEBASE_CONFIG.logoPath}
-                              alt="NoteBase"
-                              className="h-7 w-7 rounded-lg object-contain bg-white p-0.5 shadow-xs"
-                            />
-                            <div>
-                              <p className="text-xs font-extrabold tracking-tight text-[#0F172A] leading-none">
-                                NoteBase
-                              </p>
-                              <p className="text-[9px] font-medium text-slate-500 mt-0.5">
-                                GEC Barmer Companion
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={() => setShow3DLogo(true)}
-                            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 border border-slate-200/80 shadow-2xs hover:bg-slate-50 cursor-pointer"
-                          >
-                            <Search className="h-2.5 w-2.5" />
-                            <span>Search</span>
-                          </button>
+                    <Suspense
+                      fallback={
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF]">
+                          <BrandLogo size="xl" />
+                          <p className="font-display text-xl font-extrabold tracking-tight text-[#0F172A]">
+                            {NOTEBASE_CONFIG.appName}
+                          </p>
                         </div>
-
-                        {/* Quick 4-Step Finder Preview */}
-                        <div className="mt-3.5 rounded-2xl bg-white p-3 border border-slate-200/80 shadow-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                              Quick Finder
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
-                              <Sparkles className="h-2.5 w-2.5" />
-                              Free · No Login
-                            </span>
-                          </div>
-                          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-                            {[
-                              { label: 'Year', value: '1st – 4th Year' },
-                              { label: 'Branch', value: '7 Branches' },
-                              { label: 'Semester', value: 'Sem 1 – 8' },
-                              { label: 'Mode', value: 'Offline Ready' },
-                            ].map((item) => (
-                              <div
-                                key={item.label}
-                                className="rounded-xl bg-[#F8FAFC] px-2.5 py-1.5 border border-slate-200/70"
-                              >
-                                <p className="text-[8px] font-semibold uppercase tracking-wide text-slate-400">
-                                  {item.label}
-                                </p>
-                                <p className="text-[10px] font-bold text-[#0F172A] truncate">
-                                  {item.value}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Resource Tiles */}
-                        <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-                          {[
-                            { title: 'Notes', Icon: BookOpen },
-                            { title: 'PYQs', Icon: FileText },
-                            { title: 'Lectures', Icon: Video },
-                          ].map(({ title, Icon }) => (
-                            <div
-                              key={title}
-                              className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white py-2.5 border border-slate-200/70 shadow-2xs"
-                            >
-                              <Icon className="h-3.5 w-3.5 text-[#111827]" />
-                              <span className="text-[10px] font-semibold text-slate-700">
-                                {title}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* On-demand Live Preview & Direct Portal Actions */}
-                      <div className="flex flex-col gap-1.5 pt-2">
-                        <button
-                          type="button"
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={() => setLiveRequested(true)}
-                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-[11px] font-semibold text-white shadow-xs hover:bg-[#1E293B] transition-colors cursor-pointer"
-                        >
-                          <Play className="h-3 w-3 fill-current" />
-                          <span>Load Live App Preview</span>
-                        </button>
-                        <a
-                          href={NOTEBASE_CONFIG.webAppUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onPointerDown={(e) => e.stopPropagation()}
-                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-700 border border-slate-200/80 hover:bg-slate-50 transition-colors"
-                        >
-                          <span>Open Full Web Portal</span>
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                      </div>
-                    </div>
+                      }
+                    >
+                      <Logo3DShowcase onLoadLive={() => setLiveRequested(true)} />
+                    </Suspense>
                   ) : (
                     <>
                       {!loaded && (

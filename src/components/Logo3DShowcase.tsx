@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { detectSoftwareGl } from '../utils/noteBaseLogo3D';
 import { BrandLogo } from './BrandLogo';
 
 interface Logo3DShowcaseProps {
-  onBack: () => void;
+  onBack?: () => void;
+  onLoadLive?: () => void;
 }
 
 const IDLE_ROT_X = THREE.MathUtils.degToRad(8);
@@ -134,7 +135,7 @@ function paintBackTexture(
   ctx.fillText(NOTEBASE_CONFIG.appName, s / 2, s * 0.77);
 }
 
-export function Logo3DShowcase({ onBack }: Logo3DShowcaseProps) {
+export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -596,17 +597,19 @@ export function Logo3DShowcase({ onBack }: Logo3DShowcaseProps) {
       className="absolute inset-0 z-20 flex flex-col bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF] select-none"
     >
       {/* Top Bar inside Phone */}
-      <div className="flex items-center justify-between px-4 pt-3 pb-2">
-        <button
-          type="button"
-          onClick={onBack}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 border border-slate-200/80 shadow-xs hover:bg-slate-50 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back
-        </button>
-      </div>
+      {onBack && (
+        <div className="flex items-center justify-between px-4 pt-3 pb-2">
+          <button
+            type="button"
+            onClick={onBack}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 border border-slate-200/80 shadow-xs hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back
+          </button>
+        </div>
+      )}
 
       {/* Interactive Solid WebGL 3D Logo Stage */}
       <div
@@ -627,13 +630,13 @@ export function Logo3DShowcase({ onBack }: Logo3DShowcaseProps) {
 
         {/* Dedicated Solid Three.js WebGL Canvas or BrandLogo Fallback */}
         {webglFallback ? (
-          <div className="relative z-10 flex h-60 w-60 items-center justify-center sm:h-64 sm:w-64">
+          <div className="relative z-10 flex h-56 w-56 items-center justify-center sm:h-60 sm:w-60">
             <BrandLogo size="xl" />
           </div>
         ) : (
           <div
             ref={mountRef}
-            className="relative z-10 h-60 w-60 sm:h-64 sm:w-64 pointer-events-none"
+            className="relative z-10 h-56 w-56 sm:h-60 sm:w-60 pointer-events-none"
           />
         )}
 
@@ -644,12 +647,36 @@ export function Logo3DShowcase({ onBack }: Logo3DShowcaseProps) {
         />
 
         {/* Brand Label */}
-        <div className="mt-4 text-center px-6">
+        <div className="mt-3 text-center px-6">
           <p className="font-display text-xl font-extrabold tracking-tight text-[#0F172A]">
             {NOTEBASE_CONFIG.appName}
           </p>
         </div>
       </div>
+
+      {onLoadLive && (
+        <div className="relative z-20 flex flex-col gap-1.5 px-4 pb-3">
+          <button
+            type="button"
+            onClick={onLoadLive}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-[11px] font-semibold text-white shadow-xs hover:bg-[#1E293B] transition-colors cursor-pointer"
+          >
+            <Play className="h-3 w-3 fill-current" />
+            <span>Load Live App Preview</span>
+          </button>
+          <a
+            href={NOTEBASE_CONFIG.webAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-slate-700 border border-slate-200/80 hover:bg-white transition-colors"
+          >
+            <span>Open Full Web Portal</span>
+            <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+        </div>
+      )}
     </motion.div>
   );
 }
