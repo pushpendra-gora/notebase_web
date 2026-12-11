@@ -265,8 +265,26 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
         return;
       }
+      if (lower === 'cache-control') {
+        return;
+      }
       res.setHeader(key, value);
     });
+
+    if (targetUrl.pathname.startsWith('/_next/static/')) {
+      res.setHeader('cache-control', 'public, max-age=31536000, immutable');
+    } else if (
+      targetUrl.pathname === '/logo.png' ||
+      targetUrl.pathname === '/icon.png' ||
+      targetUrl.pathname === '/manifest.json'
+    ) {
+      res.setHeader('cache-control', 'public, max-age=86400, stale-while-revalidate=86400');
+    } else {
+      const upstreamCc = upstream.headers.get('cache-control');
+      if (upstreamCc) {
+        res.setHeader('cache-control', upstreamCc);
+      }
+    }
 
     if (method === 'HEAD') {
       res.end();

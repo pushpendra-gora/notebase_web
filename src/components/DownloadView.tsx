@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Download,
@@ -18,8 +18,11 @@ import { useLatestApkManifest } from '../hooks/useLatestApkManifest';
 import { Button3D } from './Button3D';
 import { ScatterHeadline } from './ScatterHeadline';
 import { ScrollReveal } from './ScrollReveal';
-import { StudyStack3D } from './StudyStack3D';
 import { Text3D } from './Text3D';
+
+const StudyStack3D = lazy(() =>
+  import('./StudyStack3D').then((mod) => ({ default: mod.StudyStack3D })),
+);
 
 interface DownloadViewProps {
   launchReady?: boolean;
@@ -263,7 +266,9 @@ export function DownloadView({
 
           {/* Right Interactive 3D Study Book Stack & Graduation Cap with Real-Time Scroll-Scrubbing */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <StudyStack3D launchReady={launchReady} scrollScrub />
+            <Suspense fallback={null}>
+              <StudyStack3D launchReady={launchReady} scrollScrub />
+            </Suspense>
           </div>
         </div>
 

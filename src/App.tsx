@@ -3,18 +3,27 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Component, ReactNode, useCallback, useEffect, useState } from 'react';
+import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { AboutView } from './components/AboutView';
-import { DownloadModal } from './components/DownloadModal';
-import { DownloadView } from './components/DownloadView';
-import { FeaturesView } from './components/FeaturesView';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { LaunchSplash } from './components/LaunchSplash';
 import { Navbar } from './components/Navbar';
 import { ApkTarget, PageId } from './config/notebaseConfig';
 import { wakeScrollTasks } from './hooks/usePartScrollProgress';
+
+const FeaturesView = lazy(() =>
+  import('./components/FeaturesView').then((mod) => ({ default: mod.FeaturesView })),
+);
+const DownloadView = lazy(() =>
+  import('./components/DownloadView').then((mod) => ({ default: mod.DownloadView })),
+);
+const AboutView = lazy(() =>
+  import('./components/AboutView').then((mod) => ({ default: mod.AboutView })),
+);
+const DownloadModal = lazy(() =>
+  import('./components/DownloadModal').then((mod) => ({ default: mod.DownloadModal })),
+);
 
 const VALID_PAGES: PageId[] = ['home', 'features', 'download', 'about'];
 
@@ -70,12 +79,14 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageId>(() => readHashPage());
   const [scrollSection, setScrollSection] = useState<PageId>('home');
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [downloadModalLoaded, setDownloadModalLoaded] = useState(false);
   const [downloadTarget, setDownloadTarget] = useState<ApkTarget>('student');
   const [showSplash, setShowSplash] = useState(true);
   const launchReady = !showSplash;
 
   const openDownloadModal = useCallback((target: ApkTarget = 'student') => {
     setDownloadTarget(target);
+    setDownloadModalLoaded(true);
     setDownloadModalOpen(true);
   }, []);
 
@@ -226,7 +237,7 @@ export default function App() {
                 </div>
 
                 {launchReady && (
-                  <>
+                  <Suspense fallback={null}>
                     <div
                       id="home-features"
                       className="border-t border-slate-200/75 bg-[#FBFAFE]"
@@ -251,23 +262,31 @@ export default function App() {
                     >
                       <AboutView launchReady={launchReady} asSection />
                     </div>
-                  </>
+                  </Suspense>
                 )}
               </div>
             )}
 
             {activePage === 'features' && (
-              <FeaturesView launchReady={launchReady} />
+              <Suspense fallback={null}>
+                <FeaturesView launchReady={launchReady} />
+              </Suspense>
             )}
 
             {activePage === 'download' && (
-              <DownloadView
-                launchReady={launchReady}
-                onOpenDownload={openDownloadModal}
-              />
+              <Suspense fallback={null}>
+                <DownloadView
+                  launchReady={launchReady}
+                  onOpenDownload={openDownloadModal}
+                />
+              </Suspense>
             )}
 
-            {activePage === 'about' && <AboutView launchReady={launchReady} />}
+            {activePage === 'about' && (
+              <Suspense fallback={null}>
+                <AboutView launchReady={launchReady} />
+              </Suspense>
+            )}
           </motion.div>
           </AnimatePresence>
         </AppErrorBoundary>
@@ -279,12 +298,16 @@ export default function App() {
         onOpenDownload={openDownloadModal}
       />
 
-      <DownloadModal
-        open={downloadModalOpen}
-        target={downloadTarget}
-        onClose={() => setDownloadModalOpen(false)}
-        onNavigate={navigate}
-      />
+      {downloadModalLoaded && (
+        <Suspense fallback={null}>
+          <DownloadModal
+            open={downloadModalOpen}
+            target={downloadTarget}
+            onClose={() => setDownloadModalOpen(false)}
+            onNavigate={navigate}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -46,22 +46,15 @@ export default defineConfig(() => {
             .replaceAll('__OG_SITE_URL__', ogSiteUrl);
         },
       },
-      // Copies src/assets into dist/ and generates dist/apk/latest.json from public/apk/*.apk
-      // so every new APK committed to GitHub is auto-detected with a fresh SHA-256 cache-bust URL.
+      // Generates dist/apk/latest.json from public/apk/*.apk when local APKs are present.
       {
-        name: 'copy-unbundled-src-assets-and-apk-manifest',
+        name: 'generate-apk-manifest',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
-          }
-
           const publicApkDir = path.resolve(__dirname, 'public/apk');
           const distApkDir = path.resolve(distDir, 'apk');
           fs.mkdirSync(distApkDir, { recursive: true });
@@ -74,6 +67,31 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-three',
+                test: /node_modules[/\\]three[/\\]/,
+                priority: 30,
+              },
+              {
+                name: 'vendor-motion',
+                test: /node_modules[/\\](?:motion|framer-motion)[/\\]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-react',
+                test: /node_modules[/\\](?:react|react-dom|scheduler)[/\\]/,
+                priority: 20,
+              },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

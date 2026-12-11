@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, Wifi } from 'lucide-react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, ExternalLink, FileText, Play, Search, Sparkles, Video, Wifi } from 'lucide-react';
 import {
   AnimatePresence,
   animate,
@@ -11,7 +11,10 @@ import {
 } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
-import { Logo3DShowcase } from './Logo3DShowcase';
+
+const Logo3DShowcase = lazy(() =>
+  import('./Logo3DShowcase').then((mod) => ({ default: mod.Logo3DShowcase })),
+);
 
 interface PhoneMockupProps {
   showSparks?: boolean;
@@ -37,6 +40,7 @@ export function PhoneMockup({
   launchReady = true,
   scrollScrub = false,
 }: PhoneMockupProps) {
+  const [liveRequested, setLiveRequested] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [loadTimedOut, setLoadTimedOut] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -63,13 +67,13 @@ export function PhoneMockup({
 
   // Show a helpful direct-open fallback if the embedded live portal is unreachable after 10s
   useEffect(() => {
-    if (loaded) {
+    if (!liveRequested || loaded) {
       setLoadTimedOut(false);
       return;
     }
     const timer = window.setTimeout(() => setLoadTimedOut(true), 10000);
     return () => window.clearTimeout(timer);
-  }, [loaded]);
+  }, [liveRequested, loaded]);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const iframeCleanupRef = useRef<(() => void) | null>(null);
@@ -548,52 +552,163 @@ export function PhoneMockup({
                   </div>
                 </div>
 
-                {/* Live Embedded NoteBase Website */}
+                {/* Lightweight Preview Card by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
                 <div className="relative flex-1 w-full overflow-hidden bg-[#f3effb]">
-                  {!loaded && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#f3effb] px-6 text-center">
-                      <img
-                        src={NOTEBASE_CONFIG.logoPath}
-                        alt="NoteBase"
-                        referrerPolicy="no-referrer"
-                        className={`h-12 w-12 object-contain rounded-xl ${
-                          loadTimedOut ? '' : 'animate-pulse'
-                        }`}
-                      />
-                      <span className="text-xs font-medium text-slate-500">
-                        {loadTimedOut
-                          ? 'Preview taking longer than expected.'
-                          : 'Loading NoteBase…'}
-                      </span>
-                      {loadTimedOut && (
+                  {!liveRequested ? (
+                    <div className="flex h-full w-full flex-col justify-between p-4 text-left select-none">
+                      <div>
+                        {/* App Header */}
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={NOTEBASE_CONFIG.logoPath}
+                              alt="NoteBase"
+                              className="h-7 w-7 rounded-lg object-contain bg-white p-0.5 shadow-xs"
+                            />
+                            <div>
+                              <p className="text-xs font-extrabold tracking-tight text-[#0F172A] leading-none">
+                                NoteBase
+                              </p>
+                              <p className="text-[9px] font-medium text-slate-500 mt-0.5">
+                                GEC Barmer Companion
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => setShow3DLogo(true)}
+                            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 border border-slate-200/80 shadow-2xs hover:bg-slate-50 cursor-pointer"
+                          >
+                            <Search className="h-2.5 w-2.5" />
+                            <span>Search</span>
+                          </button>
+                        </div>
+
+                        {/* Quick 4-Step Finder Preview */}
+                        <div className="mt-3.5 rounded-2xl bg-white p-3 border border-slate-200/80 shadow-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                              Quick Finder
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
+                              <Sparkles className="h-2.5 w-2.5" />
+                              Free · No Login
+                            </span>
+                          </div>
+                          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                            {[
+                              { label: 'Year', value: '1st – 4th Year' },
+                              { label: 'Branch', value: '7 Branches' },
+                              { label: 'Semester', value: 'Sem 1 – 8' },
+                              { label: 'Mode', value: 'Offline Ready' },
+                            ].map((item) => (
+                              <div
+                                key={item.label}
+                                className="rounded-xl bg-[#F8FAFC] px-2.5 py-1.5 border border-slate-200/70"
+                              >
+                                <p className="text-[8px] font-semibold uppercase tracking-wide text-slate-400">
+                                  {item.label}
+                                </p>
+                                <p className="text-[10px] font-bold text-[#0F172A] truncate">
+                                  {item.value}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Resource Tiles */}
+                        <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+                          {[
+                            { title: 'Notes', Icon: BookOpen },
+                            { title: 'PYQs', Icon: FileText },
+                            { title: 'Lectures', Icon: Video },
+                          ].map(({ title, Icon }) => (
+                            <div
+                              key={title}
+                              className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white py-2.5 border border-slate-200/70 shadow-2xs"
+                            >
+                              <Icon className="h-3.5 w-3.5 text-[#111827]" />
+                              <span className="text-[10px] font-semibold text-slate-700">
+                                {title}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* On-demand Live Preview & Direct Portal Actions */}
+                      <div className="flex flex-col gap-1.5 pt-2">
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={() => setLiveRequested(true)}
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-[11px] font-semibold text-white shadow-xs hover:bg-[#1E293B] transition-colors cursor-pointer"
+                        >
+                          <Play className="h-3 w-3 fill-current" />
+                          <span>Load Live App Preview</span>
+                        </button>
                         <a
                           href={NOTEBASE_CONFIG.webAppUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onPointerDown={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-[#1E293B] transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-700 border border-slate-200/80 hover:bg-slate-50 transition-colors"
                         >
-                          <span>Open NoteBase</span>
-                          <ExternalLink className="h-3 w-3" />
+                          <span>Open Full Web Portal</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
                         </a>
-                      )}
+                      </div>
                     </div>
-                  )}
+                  ) : (
+                    <>
+                      {!loaded && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#f3effb] px-6 text-center">
+                          <img
+                            src={NOTEBASE_CONFIG.logoPath}
+                            alt="NoteBase"
+                            referrerPolicy="no-referrer"
+                            className={`h-12 w-12 object-contain rounded-xl ${
+                              loadTimedOut ? '' : 'animate-pulse'
+                            }`}
+                          />
+                          <span className="text-xs font-medium text-slate-500">
+                            {loadTimedOut
+                              ? 'Preview taking longer than expected.'
+                              : 'Loading NoteBase…'}
+                          </span>
+                          {loadTimedOut && (
+                            <a
+                              href={NOTEBASE_CONFIG.webAppUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:bg-[#1E293B] transition-colors"
+                            >
+                              <span>Open NoteBase</span>
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
 
-                  <iframe
-                    ref={iframeRef}
-                    src="/live-notebase"
-                    title="NoteBase Live App"
-                    onLoad={() => {
-                      setLoaded(true);
-                      setLoadTimedOut(false);
-                      attachIframeListeners();
-                    }}
-                    allow="fullscreen; clipboard-write"
-                    className={`origin-top-left border-0 w-[380px] h-[700px] sm:h-[705px] scale-[0.637] sm:scale-[0.8] ${
-                      isDragging ? 'pointer-events-none' : 'pointer-events-auto'
-                    }`}
-                  />
+                      <iframe
+                        ref={iframeRef}
+                        src="/live-notebase"
+                        title="NoteBase Live App"
+                        onLoad={() => {
+                          setLoaded(true);
+                          setLoadTimedOut(false);
+                          attachIframeListeners();
+                        }}
+                        allow="fullscreen; clipboard-write"
+                        className={`origin-top-left border-0 w-[380px] h-[700px] sm:h-[705px] scale-[0.637] sm:scale-[0.8] ${
+                          isDragging ? 'pointer-events-none' : 'pointer-events-auto'
+                        }`}
+                      />
+                    </>
+                  )}
 
                   {/* Subtle Specular Glass Reflection Across Screen */}
                   <motion.div
@@ -605,7 +720,9 @@ export function PhoneMockup({
                   {/* Interactive 3D NoteBase Logo Showcase triggered on Search touch */}
                   <AnimatePresence>
                     {show3DLogo && (
-                      <Logo3DShowcase onBack={() => setShow3DLogo(false)} />
+                      <Suspense fallback={null}>
+                        <Logo3DShowcase onBack={() => setShow3DLogo(false)} />
+                      </Suspense>
                     )}
                   </AnimatePresence>
                 </div>

@@ -21,6 +21,13 @@
       "continue": true
     },
     {
+      "src": "^/.*\\.(?:png|jpg|jpeg|webp|svg|ico)$",
+      "headers": {
+        "Cache-Control": "public, max-age=2592000, stale-while-revalidate=86400"
+      },
+      "continue": true
+    },
+    {
       "src": "^/apk/.*",
       "headers": {
         "Cache-Control": "no-cache, no-store, must-revalidate",
