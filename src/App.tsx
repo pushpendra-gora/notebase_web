@@ -6,6 +6,7 @@
 import { Component, ReactNode, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { AboutView } from './components/AboutView';
+import { DownloadModal } from './components/DownloadModal';
 import { DownloadView } from './components/DownloadView';
 import { FeaturesView } from './components/FeaturesView';
 import { Footer } from './components/Footer';
@@ -13,7 +14,6 @@ import { HomeView } from './components/HomeView';
 import { LaunchSplash } from './components/LaunchSplash';
 import { Navbar } from './components/Navbar';
 import { ApkTarget, PageId } from './config/notebaseConfig';
-import { triggerDirectApkDownload, useLatestApkManifest } from './hooks/useLatestApkManifest';
 import { wakeScrollTasks } from './hooks/usePartScrollProgress';
 
 const VALID_PAGES: PageId[] = ['home', 'features', 'download', 'about'];
@@ -69,16 +69,15 @@ class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>(() => readHashPage());
   const [scrollSection, setScrollSection] = useState<PageId>('home');
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [downloadTarget, setDownloadTarget] = useState<ApkTarget>('student');
   const [showSplash, setShowSplash] = useState(true);
   const launchReady = !showSplash;
-  const { manifest } = useLatestApkManifest();
 
-  const handleDirectDownload = useCallback(
-    (target: ApkTarget = 'student') => {
-      triggerDirectApkDownload(target, manifest);
-    },
-    [manifest],
-  );
+  const openDownloadModal = useCallback((target: ApkTarget = 'student') => {
+    setDownloadTarget(target);
+    setDownloadModalOpen(true);
+  }, []);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -222,7 +221,7 @@ export default function App() {
                   <HomeView
                     launchReady={launchReady}
                     onNavigate={navigate}
-                    onOpenDownload={() => handleDirectDownload('student')}
+                    onOpenDownload={() => openDownloadModal('student')}
                   />
                 </div>
 
@@ -242,7 +241,7 @@ export default function App() {
                       <DownloadView
                         launchReady={launchReady}
                         asSection
-                        onOpenDownload={handleDirectDownload}
+                        onOpenDownload={openDownloadModal}
                       />
                     </div>
 
@@ -264,7 +263,7 @@ export default function App() {
             {activePage === 'download' && (
               <DownloadView
                 launchReady={launchReady}
-                onOpenDownload={handleDirectDownload}
+                onOpenDownload={openDownloadModal}
               />
             )}
 
@@ -277,7 +276,14 @@ export default function App() {
       <Footer
         activePage={navActivePage}
         onNavigate={navigate}
-        onOpenDownload={handleDirectDownload}
+        onOpenDownload={openDownloadModal}
+      />
+
+      <DownloadModal
+        open={downloadModalOpen}
+        target={downloadTarget}
+        onClose={() => setDownloadModalOpen(false)}
+        onNavigate={navigate}
       />
     </div>
   );

@@ -8,7 +8,11 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ApkTarget, NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
-import { isSafeApkUrl, useLatestApkManifest } from '../hooks/useLatestApkManifest';
+import {
+  isSafeApkUrl,
+  triggerDirectApkDownload,
+  useLatestApkManifest,
+} from '../hooks/useLatestApkManifest';
 import { BrandLogo } from './BrandLogo';
 
 interface DownloadModalProps {
@@ -82,62 +86,30 @@ export function DownloadModal({
     };
   }, [open, onClose]);
 
-  const startBrowserDownload = (url: string, fileName: string) => {
-    if (!isSafeApkUrl(url)) return;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const triggerDownload = async () => {
     const reqId = ++downloadReqIdRef.current;
     const isCurrentRequest = () => openRef.current && downloadReqIdRef.current === reqId;
 
     setStage('downloading');
-    setProgress(25);
+    setProgress(35);
 
-    // Always re-check /apk/latest.json with no-store so newly committed APKs are picked up immediately
-    const latestManifest = await refresh();
-    if (!isCurrentRequest()) return;
-
-    const freshEntry = isCoordinator ? latestManifest?.coordinator : latestManifest?.student;
-    const baseUrl = (freshEntry?.url ?? activeApk.apkDownloadUrl).trim();
+    const baseUrl = activeApk.apkDownloadUrl.trim();
     if (!baseUrl || !isSafeApkUrl(baseUrl)) {
       setProgress(0);
       setStage('unavailable');
       return;
     }
 
-    const resolvedName = freshEntry?.fileName ?? activeApk.packageName;
-    const separator = baseUrl.includes('?') ? '&' : '?';
-    const resolvedUrl = baseUrl.startsWith('/') ? `${baseUrl}${separator}t=${Date.now()}` : baseUrl;
+    setProgress(65);
+    const started = await triggerDirectApkDownload(target, manifest);
+    if (!isCurrentRequest()) return;
 
-    // For same-origin /apk/ files hosted in this repo, verify the binary APK exists before triggering download
-    if (resolvedUrl.startsWith('/')) {
-      setProgress(55);
-      try {
-        const res = await fetch(resolvedUrl, { method: 'HEAD', cache: 'no-store' });
-        if (!isCurrentRequest()) return;
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        if (!res.ok || contentType.includes('text/html')) {
-          setProgress(0);
-          setStage('unavailable');
-          return;
-        }
-      } catch {
-        if (!isCurrentRequest()) return;
-        setProgress(0);
-        setStage('unavailable');
-        return;
-      }
+    if (!started) {
+      setProgress(0);
+      setStage('unavailable');
+      return;
     }
 
-    if (!isCurrentRequest()) return;
-    startBrowserDownload(resolvedUrl, resolvedName);
     setProgress(100);
     setStage('complete');
   };
@@ -232,9 +204,8 @@ export function DownloadModal({
 
               {stage === 'unavailable' && (
                 <div className="mt-3 rounded-xl bg-amber-50 border border-amber-200/80 px-3 py-2.5 text-xs text-amber-900 leading-relaxed">
-                  <strong>{activeApk.packageName}</strong> is not uploaded to{' '}
-                  <code className="font-mono text-[11px]">public/apk/</code> yet. Commit the
-                  APK file to your GitHub repo or open the Web Portal below.
+                  <strong>{activeApk.packageName}</strong> could not be downloaded right now.
+                  Please try again or open the Web Portal below.
                 </div>
               )}
             </div>
