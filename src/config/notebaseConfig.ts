@@ -14,15 +14,17 @@ export const NOTEBASE_CONFIG = {
   fileSize: '1.55 MB',
   minAndroid: 'Android 10+',
   packageName: 'NoteBase-Student.apk',
-  // Place both APKs inside public/apk/ in this GitHub repo (or paste a GitHub Release/Raw URL)
-  apkDownloadUrl: '/apk/NoteBase-Student.apk',
+  // Direct Google Drive download URL (bypasses Vercel bandwidth)
+  apkDownloadUrl:
+    'https://drive.usercontent.google.com/download?id=1KQVBvhxtRmH-Pme2HhlgA806sC7-5SLk&export=download&confirm=t',
   coordinatorApk: {
     appName: 'NoteBase Coordinator',
     version: 'Latest',
     fileSize: '1.55 MB',
     minAndroid: 'Android 10+',
     packageName: 'NoteBase-Coordinator.apk',
-    apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
+    apkDownloadUrl:
+      'https://drive.usercontent.google.com/download?id=1Y5bismN3IG21VNfFNSv2vwySy3HLkmpk&export=download&confirm=t',
   },
 } as const;
 
