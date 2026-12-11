@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ApkTarget, NOTEBASE_CONFIG } from '../config/notebaseConfig';
 
 export interface LiveApkEntry {
   fileName: string;
@@ -105,4 +106,33 @@ export function useLatestApkManifest() {
   }, []);
 
   return { manifest, refresh };
+}
+
+export function triggerDirectApkDownload(
+  target: ApkTarget = 'student',
+  manifest?: LiveApkManifest | null,
+): boolean {
+  const isCoordinator = target === 'coordinator';
+  const liveEntry = isCoordinator ? manifest?.coordinator : manifest?.student;
+  const fallbackUrl = isCoordinator
+    ? NOTEBASE_CONFIG.coordinatorApk.apkDownloadUrl
+    : NOTEBASE_CONFIG.apkDownloadUrl;
+  const fallbackName = isCoordinator
+    ? NOTEBASE_CONFIG.coordinatorApk.packageName
+    : NOTEBASE_CONFIG.packageName;
+
+  const url = (liveEntry?.url ?? fallbackUrl).trim();
+  const fileName = liveEntry?.fileName ?? fallbackName;
+  if (!isSafeApkUrl(url)) {
+    return false;
+  }
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return true;
 }
