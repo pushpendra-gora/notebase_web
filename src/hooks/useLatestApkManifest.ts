@@ -62,7 +62,14 @@ function sanitizeApkEntry(raw: unknown): LiveApkEntry | null {
   };
 }
 
+const USES_EXTERNAL_APK_CDN =
+  !NOTEBASE_CONFIG.apkDownloadUrl.startsWith('/') &&
+  !NOTEBASE_CONFIG.coordinatorApk.apkDownloadUrl.startsWith('/');
+
 export async function fetchLatestApkManifest(): Promise<LiveApkManifest | null> {
+  if (USES_EXTERNAL_APK_CDN) {
+    return null;
+  }
   try {
     const res = await fetch(`/apk/latest.json?t=${Date.now()}`, {
       cache: 'no-store',
