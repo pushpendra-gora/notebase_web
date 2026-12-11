@@ -1,0 +1,8 @@
+{
+  "name": "Notebase",
+  "description": "Your Smart Study Companion — manage your notes, PYQs, syllabus, and study material offline and ad-free.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

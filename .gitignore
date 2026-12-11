@@ -1,0 +1,23 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Deployment & Platform Caches
+.vercel/
+.aistudio/
+public/assets/aistudio/
+
+# Environment Files
+.env
+.env.*
+!.env.example
+
+# Editor & OS Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "src": "^/.*",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/assets/.*",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/apk/.*",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Pragma": "no-cache"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/apk/.*\\.apk$",
+      "headers": {
+        "Content-Type": "application/vnd.android.package-archive",
+        "Content-Disposition": "attachment",
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/live-notebase$",
+      "dest": "/api/notebase-proxy?__nb_entry=1",
+      "check": true
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "header",
+          "key": "rsc",
+          "value": "1"
+        }
+      ],
+      "dest": "/api/notebase-proxy?__nb_path=/",
+      "check": true
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "header",
+          "key": "next-router-state-tree"
+        }
+      ],
+      "dest": "/api/notebase-proxy?__nb_path=/",
+      "check": true
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "_rsc"
+        }
+      ],
+      "dest": "/api/notebase-proxy?__nb_path=/",
+      "check": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^(/_next/.*)$",
+      "dest": "/api/notebase-proxy?__nb_path=$1",
+      "check": true
+    },
+    {
+      "src": "^(/results(?:/.*)?)$",
+      "dest": "/api/notebase-proxy?__nb_path=$1",
+      "check": true
+    },
+    {
+      "src": "^(/preview(?:/.*)?)$",
+      "dest": "/api/notebase-proxy?__nb_path=$1",
+      "check": true
+    },
+    {
+      "src": "^/(logo\\.png|icon\\.png|manifest\\.json)$",
+      "dest": "/api/notebase-proxy?__nb_path=/$1",
+      "check": true
+    },
+    {
+      "src": "^(/api/(?!notebase-proxy).*)$",
+      "dest": "/api/notebase-proxy?__nb_path=$1",
+      "check": true
+    },
+    {
+      "src": "^/(?!api/|apk/).*$",
+      "dest": "/index.html"
+    }
+  ]
+}

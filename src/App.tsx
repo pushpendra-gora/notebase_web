@@ -1,0 +1,290 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { Component, ReactNode, useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { AboutView } from './components/AboutView';
+import { DownloadModal } from './components/DownloadModal';
+import { DownloadView } from './components/DownloadView';
+import { FeaturesView } from './components/FeaturesView';
+import { Footer } from './components/Footer';
+import { HomeView } from './components/HomeView';
+import { LaunchSplash } from './components/LaunchSplash';
+import { Navbar } from './components/Navbar';
+import { ApkTarget, PageId } from './config/notebaseConfig';
+import { wakeScrollTasks } from './hooks/usePartScrollProgress';
+
+const VALID_PAGES: PageId[] = ['home', 'features', 'download', 'about'];
+
+function readHashPage(): PageId {
+  const hash = window.location.hash.replace('#', '').toLowerCase() as PageId;
+  return VALID_PAGES.includes(hash) ? hash : 'home';
+}
+
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Error handled gracefully by fallback UI
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
+          <h1 className="font-display text-2xl font-extrabold text-[#0F172A]">
+            Something went wrong
+          </h1>
+          <p className="mt-2 max-w-md text-sm text-slate-600">
+            Please reload the page to restore NoteBase.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 rounded-xl bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E293B] transition-colors cursor-pointer"
+          >
+            Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  const [activePage, setActivePage] = useState<PageId>(() => readHashPage());
+  const [scrollSection, setScrollSection] = useState<PageId>('home');
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [downloadTarget, setDownloadTarget] = useState<ApkTarget>('student');
+  const [showSplash, setShowSplash] = useState(true);
+  const launchReady = !showSplash;
+
+  const openDownloadModal = useCallback((target: ApkTarget = 'student') => {
+    setDownloadTarget(target);
+    setDownloadModalOpen(true);
+  }, []);
+
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const navigate = useCallback(
+    (page: PageId) => {
+      if (page === activePage) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      setActivePage(page);
+      setScrollSection(page);
+      if (window.location.hash !== `#${page}`) {
+        window.history.pushState(null, '', `#${page}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [activePage],
+  );
+
+  useEffect(() => {
+    const onRouteChange = () => {
+      const next = readHashPage();
+      setActivePage(next);
+      setScrollSection(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
+  }, []);
+
+  // Live Scroll-Spy on Home so the top Navbar pill glides automatically across Home -> Features -> Download -> About
+  useEffect(() => {
+    if (activePage !== 'home') {
+      setScrollSection(activePage);
+      return;
+    }
+
+    let rafId = 0;
+    const sectionOrder: Array<{ id: string; page: PageId }> = [
+      { id: 'home-hero', page: 'home' },
+      { id: 'home-features', page: 'features' },
+      { id: 'home-download', page: 'download' },
+      { id: 'home-about', page: 'about' },
+    ];
+
+    const syncActiveSection = () => {
+      rafId = 0;
+      const triggerY = Math.min(window.innerHeight * 0.38, 280);
+      let current: PageId = 'home';
+
+      for (const item of sectionOrder) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          current = item.page;
+        }
+      }
+
+      if (
+        window.scrollY > 120 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40
+      ) {
+        current = 'about';
+      }
+
+      setScrollSection((prev) => (prev === current ? prev : current));
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(syncActiveSection);
+      }
+    };
+
+    syncActiveSection();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [activePage, launchReady]);
+
+  useEffect(() => {
+    wakeScrollTasks();
+    const timer = window.setTimeout(wakeScrollTasks, 220);
+    return () => window.clearTimeout(timer);
+  }, [activePage, launchReady]);
+
+  const navActivePage: PageId = activePage === 'home' ? scrollSection : activePage;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FBFAFE] text-[#0F172A]">
+      {/* Studio Brand Launch Curtain */}
+      <AnimatePresence>
+        {showSplash && <LaunchSplash onComplete={handleSplashComplete} />}
+      </AnimatePresence>
+
+      {/* Subtle 2px Studio Scroll Progress Bar */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#60A5FA] pointer-events-none"
+      />
+
+      <Navbar
+        activePage={navActivePage}
+        onNavigate={navigate}
+        launchReady={launchReady}
+      />
+
+      <main className="flex-1 flex flex-col justify-center">
+        <AppErrorBoundary>
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={activePage}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full"
+          >
+            {activePage === 'home' && (
+              <div className="w-full">
+                <div id="home-hero">
+                  <HomeView
+                    launchReady={launchReady}
+                    onNavigate={navigate}
+                    onOpenDownload={() => openDownloadModal('student')}
+                  />
+                </div>
+
+                {launchReady && (
+                  <>
+                    <div
+                      id="home-features"
+                      className="border-t border-slate-200/75 bg-[#FBFAFE]"
+                    >
+                      <FeaturesView launchReady={launchReady} asSection />
+                    </div>
+
+                    <div
+                      id="home-download"
+                      className="border-t border-slate-200/75 bg-white"
+                    >
+                      <DownloadView
+                        launchReady={launchReady}
+                        asSection
+                        onOpenDownload={openDownloadModal}
+                      />
+                    </div>
+
+                    <div
+                      id="home-about"
+                      className="border-t border-slate-200/75 bg-[#FBFAFE]"
+                    >
+                      <AboutView launchReady={launchReady} asSection />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {activePage === 'features' && (
+              <FeaturesView launchReady={launchReady} />
+            )}
+
+            {activePage === 'download' && (
+              <DownloadView
+                launchReady={launchReady}
+                onOpenDownload={openDownloadModal}
+              />
+            )}
+
+            {activePage === 'about' && <AboutView launchReady={launchReady} />}
+          </motion.div>
+          </AnimatePresence>
+        </AppErrorBoundary>
+      </main>
+
+      <Footer
+        activePage={navActivePage}
+        onNavigate={navigate}
+        onOpenDownload={openDownloadModal}
+      />
+
+      <DownloadModal
+        open={downloadModalOpen}
+        target={downloadTarget}
+        onClose={() => setDownloadModalOpen(false)}
+        onNavigate={navigate}
+      />
+    </div>
+  );
+}
