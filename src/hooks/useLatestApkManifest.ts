@@ -108,10 +108,22 @@ export function useLatestApkManifest() {
   return { manifest, refresh };
 }
 
-export function triggerDirectApkDownload(
+const inFlightTargets = new Set<ApkTarget>();
+
+function clickDownloadAnchor(href: string, fileName: string) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = fileName;
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export async function triggerDirectApkDownload(
   target: ApkTarget = 'student',
   manifest?: LiveApkManifest | null,
-): boolean {
+): Promise<boolean> {
   const isCoordinator = target === 'coordinator';
   const liveEntry = isCoordinator ? manifest?.coordinator : manifest?.student;
   const fallbackUrl = isCoordinator
@@ -127,12 +139,33 @@ export function triggerDirectApkDownload(
     return false;
   }
 
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.rel = 'noopener noreferrer';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  return true;
+  if (url.startsWith('/')) {
+    clickDownloadAnchor(url, fileName);
+    return true;
+  }
+
+  if (inFlightTargets.has(target)) {
+    return false;
+  }
+
+  inFlightTargets.add(target);
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const buf = await res.arrayBuffer();
+    const apkBlob = new Blob([buf], {
+      type: 'application/vnd.android.package-archive',
+    });
+    const blobUrl = URL.createObjectURL(apkBlob);
+    clickDownloadAnchor(blobUrl, fileName);
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+    return true;
+  } catch {
+    clickDownloadAnchor(url, fileName);
+    return true;
+  } finally {
+    inFlightTargets.delete(target);
+  }
 }
