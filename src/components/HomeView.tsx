@@ -2,7 +2,7 @@ import {
   ArrowRight,
   BookOpen,
   Download,
-  Play,
+  ExternalLink,
   SlidersHorizontal,
   WifiOff,
 } from 'lucide-react';
@@ -17,6 +17,7 @@ interface HomeViewProps {
   launchReady?: boolean;
   onNavigate: (page: PageId) => void;
   onOpenDownload: () => void;
+  onOpenPortals: () => void;
 }
 
 const WORKFLOW_STEPS = [
@@ -47,6 +48,7 @@ export function HomeView({
   launchReady = true,
   onNavigate,
   onOpenDownload,
+  onOpenPortals,
 }: HomeViewProps) {
 
   return (
@@ -141,11 +143,11 @@ export function HomeView({
 
                   <button
                     type="button"
-                    onClick={() => onNavigate('features')}
+                    onClick={onOpenPortals}
                     className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white px-7 py-3.5 text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Play className="h-4 w-4 stroke-[2.4] text-[#0F172A]" />
-                    Explore Features
+                    <ExternalLink className="h-4 w-4 stroke-[2.4] text-[#0F172A]" />
+                    Portal Links
                   </button>
                 </div>
               </ScrollReveal>

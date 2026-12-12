@@ -24,6 +24,9 @@ const AboutView = lazy(() =>
 const DownloadModal = lazy(() =>
   import('./components/DownloadModal').then((mod) => ({ default: mod.DownloadModal })),
 );
+const PortalLinksModal = lazy(() =>
+  import('./components/PortalLinksModal').then((mod) => ({ default: mod.PortalLinksModal })),
+);
 
 const VALID_PAGES: PageId[] = ['home', 'features', 'download', 'about'];
 
@@ -81,6 +84,8 @@ export default function App() {
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [downloadModalLoaded, setDownloadModalLoaded] = useState(false);
   const [downloadTarget, setDownloadTarget] = useState<ApkTarget>('student');
+  const [portalModalOpen, setPortalModalOpen] = useState(false);
+  const [portalModalLoaded, setPortalModalLoaded] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const launchReady = !showSplash;
 
@@ -88,6 +93,11 @@ export default function App() {
     setDownloadTarget(target);
     setDownloadModalLoaded(true);
     setDownloadModalOpen(true);
+  }, []);
+
+  const openPortalModal = useCallback(() => {
+    setPortalModalLoaded(true);
+    setPortalModalOpen(true);
   }, []);
 
   const handleSplashComplete = useCallback(() => {
@@ -233,6 +243,7 @@ export default function App() {
                     launchReady={launchReady}
                     onNavigate={navigate}
                     onOpenDownload={() => openDownloadModal('student')}
+                    onOpenPortals={openPortalModal}
                   />
                 </div>
 
@@ -305,6 +316,15 @@ export default function App() {
             target={downloadTarget}
             onClose={() => setDownloadModalOpen(false)}
             onNavigate={navigate}
+          />
+        </Suspense>
+      )}
+
+      {portalModalLoaded && (
+        <Suspense fallback={null}>
+          <PortalLinksModal
+            open={portalModalOpen}
+            onClose={() => setPortalModalOpen(false)}
           />
         </Suspense>
       )}
