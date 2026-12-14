@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Code2,
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
-import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 import { Logo3DMedallion } from './Logo3DMedallion';
 import { ScatterHeadline } from './ScatterHeadline';
 import { ScrollReveal } from './ScrollReveal';
@@ -86,6 +86,35 @@ const BOTTOM_VALUES = [
     icon: Heart,
   },
 ] as const;
+
+function AboutMedallionStage({
+  launchReady,
+  medallionWrapRef,
+}: {
+  launchReady: boolean;
+  medallionWrapRef: RefObject<HTMLDivElement | null>;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const nearViewport = useNearViewport(stageRef, '500px 0px');
+
+  return (
+    <div ref={stageRef} className="relative z-20 flex items-center justify-center [transform:translateZ(28px)]">
+      <div
+        ref={medallionWrapRef}
+        className="opacity-0 will-change-transform"
+      >
+        {nearViewport ? (
+          <Logo3DMedallion
+            launchReady={launchReady}
+            className="h-[132px] w-[132px] sm:h-[204px] sm:w-[204px]"
+          />
+        ) : (
+          <div className="h-[132px] w-[132px] sm:h-[204px] sm:w-[204px]" />
+        )}
+      </div>
+    </div>
+  );
+}
 
 interface AboutViewProps {
   launchReady?: boolean;
@@ -573,17 +602,7 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                 </div>
 
                 {/* Center Real Rotatable 3D WebGL NoteBase Logo Medallion */}
-                <div className="relative z-20 flex items-center justify-center [transform:translateZ(28px)]">
-                  <div
-                    ref={medallionWrapRef}
-                    className="opacity-0 will-change-transform"
-                  >
-                    <Logo3DMedallion
-                      launchReady={launchReady}
-                      className="h-[132px] w-[132px] sm:h-[204px] sm:w-[204px]"
-                    />
-                  </div>
-                </div>
+                <AboutMedallionStage launchReady={launchReady} medallionWrapRef={medallionWrapRef} />
 
                 {/* 4 Clean White Orbiting Cards Precisely Centered on the Outer Orbit Ring */}
                 {ORBIT_CARDS.map(({ label, icon: Icon }, idx) => (

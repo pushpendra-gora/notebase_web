@@ -13,7 +13,7 @@ import {
   INSTALLATION_STEPS,
   NOTEBASE_CONFIG,
 } from '../config/notebaseConfig';
-import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 import { useLatestApkManifest } from '../hooks/useLatestApkManifest';
 import { Button3D } from './Button3D';
 import { ScatterHeadline } from './ScatterHeadline';
@@ -108,6 +108,8 @@ export function DownloadView({
   onOpenDownload,
 }: DownloadViewProps) {
   const stepsRef = useRef<HTMLDivElement>(null);
+  const stackStageRef = useRef<HTMLDivElement>(null);
+  const stackNearViewport = useNearViewport(stackStageRef, '500px 0px');
   const highlightTimerRef = useRef<number | null>(null);
   const [highlightSteps, setHighlightSteps] = useState(false);
   const { manifest } = useLatestApkManifest();
@@ -265,10 +267,14 @@ export function DownloadView({
           </div>
 
           {/* Right Interactive 3D Study Book Stack & Graduation Cap with Real-Time Scroll-Scrubbing */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <Suspense fallback={null}>
-              <StudyStack3D launchReady={launchReady} scrollScrub />
-            </Suspense>
+          <div ref={stackStageRef} className="lg:col-span-5 flex justify-center lg:justify-end">
+            {stackNearViewport ? (
+              <Suspense fallback={<div className="h-[340px] sm:h-[380px] w-full" />}>
+                <StudyStack3D launchReady={launchReady} scrollScrub />
+              </Suspense>
+            ) : (
+              <div className="h-[340px] sm:h-[380px] w-full" />
+            )}
           </div>
         </div>
 

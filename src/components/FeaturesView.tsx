@@ -14,7 +14,7 @@ import {
   FeatureItem,
   PLATFORM_SPECS,
 } from '../config/notebaseConfig';
-import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 import { NoteBaseIcon3D } from './NoteBaseIcon3D';
 import { ScatterHeadline } from './ScatterHeadline';
 import { ScrollReveal } from './ScrollReveal';
@@ -147,6 +147,8 @@ export function FeaturesView({
 }: FeaturesViewProps) {
   const dividerRef = useRef<HTMLDivElement>(null);
   const dividerLineRef = useRef<HTMLDivElement>(null);
+  const iconStageRef = useRef<HTMLDivElement>(null);
+  const iconNearViewport = useNearViewport(iconStageRef, '500px 0px');
 
   useScrollScrubRef(dividerRef, { enabled: launchReady }, (p) => {
     const line = dividerLineRef.current;
@@ -164,11 +166,17 @@ export function FeaturesView({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#ECE8FF]/70 blur-3xl"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(236,232,255,0.65) 0%, transparent 70%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#E8EFFE]/70 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(232,239,254,0.65) 0%, transparent 70%)',
+        }}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
@@ -227,12 +235,16 @@ export function FeaturesView({
           </div>
 
           {/* Sculpted 3D NoteBase Line Logo (18 flying pieces) + 3D "Note Base" Wordmark */}
-          <div className="shrink-0 flex flex-col items-center justify-center">
-            <NoteBaseIcon3D
-              launchReady={launchReady}
-              scrollScrub
-              className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]"
-            />
+          <div ref={iconStageRef} className="shrink-0 flex flex-col items-center justify-center">
+            {iconNearViewport ? (
+              <NoteBaseIcon3D
+                launchReady={launchReady}
+                scrollScrub
+                className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]"
+              />
+            ) : (
+              <div className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]" />
+            )}
             <div className="-mt-3 sm:-mt-4 w-[215px] sm:w-[250px] lg:w-[280px] overflow-visible">
               <Text3D
                 text="Note Base"

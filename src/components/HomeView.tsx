@@ -60,11 +60,17 @@ export function HomeView({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-[#EBE5FF]/70 blur-3xl"
+        className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(235,229,255,0.65) 0%, transparent 70%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-40 right-1/4 h-80 w-80 rounded-full bg-[#E6EEFF]/60 blur-3xl"
+        className="pointer-events-none absolute top-40 right-1/4 h-80 w-80 rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(230,238,255,0.55) 0%, transparent 70%)',
+        }}
       />
 
       {/* Primary Hero Section — Every Sub-Part Is Continuously Scroll-Scrubbed */}

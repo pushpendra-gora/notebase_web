@@ -27,8 +27,8 @@ const DEFAULT_ROT_Y = -14;
 const DEFAULT_ROT_X = 7;
 const DRAG_THRESHOLD_PX = 5;
 
-// Solid rounded titanium mid-layers bridging front (+10px) and back (-10px) with half the GPU composite layers
-const CHASSIS_SLICES = [9, 7, 5, 3, 1, -1, -3, -5, -7, -9];
+// Solid rounded titanium mid-layers bridging front (+8px) and back (-8px) with half the composite cost
+const CHASSIS_SLICES = [8, 4, 0, -4, -8];
 
 function formatDeviceTime(date: Date): string {
   const hours = date.getHours() % 12 || 12;
@@ -105,9 +105,9 @@ export function PhoneMockup({
   const smoothRotY = useSpring(targetRotY, { stiffness: 155, damping: 22, mass: 0.85 });
   const smoothRotX = useSpring(targetRotX, { stiffness: 155, damping: 22, mass: 0.85 });
 
-  // Dedicated full 360° entrance spin offset played every time the phone appears on screen
-  const spinRotY = useMotionValue(-360);
-  const spinRotX = useMotionValue(16);
+  // Subtle entrance tilt offset (avoids heavy 360° backface flip over live WebGL canvas)
+  const spinRotY = useMotionValue(-28);
+  const spinRotX = useMotionValue(8);
 
   const combinedRotY = useTransform([smoothRotY, spinRotY], (values: number[]) => values[0] + values[1]);
   const combinedRotX = useTransform([smoothRotX, spinRotX], (values: number[]) => values[0] + values[1]);
@@ -140,17 +140,16 @@ export function PhoneMockup({
       spinRotX.set(0);
       return;
     }
-    spinRotY.set(-360);
-    spinRotX.set(16);
+    spinRotY.set(-28);
+    spinRotX.set(8);
     spinAnimsRef.current = [
       animate(spinRotY, 0, {
-        duration: 2.4,
+        duration: 0.95,
         ease: [0.22, 1, 0.36, 1],
       }),
-      animate(spinRotX, [16, -10, 0], {
-        duration: 2.4,
-        times: [0, 0.52, 1],
-        ease: 'easeInOut',
+      animate(spinRotX, 0, {
+        duration: 0.95,
+        ease: [0.22, 1, 0.36, 1],
       }),
     ];
   }, [spinRotX, spinRotY, stopSpinAnims]);

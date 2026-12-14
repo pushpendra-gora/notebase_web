@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Font, type FontData } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { motion } from 'motion/react';
 import displayFontJson from '../assets/displayExtraBoldFont.json';
-import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 import { detectSoftwareGl } from '../utils/noteBaseLogo3D';
 
 interface Text3DProps {
@@ -137,6 +136,7 @@ export function Text3D({
   const stageRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [webglFallback, setWebglFallback] = useState(false);
+  const nearViewport = useNearViewport(outerRef, '500px 0px');
   const launchReadyRef = useRef(launchReady);
   const prevLaunchReadyRef = useRef(launchReady);
 
@@ -200,7 +200,7 @@ export function Text3D({
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount || webglFallback) return;
+    if (!mount || webglFallback || !nearViewport) return;
 
     const isSoftwareGl = detectSoftwareGl();
     const resolvedLines = linesKey.split('\n').filter((l) => l.length > 0);
@@ -220,8 +220,8 @@ export function Text3D({
     }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMappingExposure = 1.05;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setClearColor(0x000000, 0);
 
     renderer.domElement.style.width = '100%';
@@ -234,27 +234,19 @@ export function Text3D({
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     mount.appendChild(renderer.domElement);
 
-    // 2. Studio RoomEnvironment reflections (controlled intensity so black stays deep black)
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
-
-    // 3. Sculpted 3-Point Studio Lighting Rig (crisp edge highlights without washing out front black)
-    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.5);
+    // 2. Sculpted 3-Point Studio Lighting Rig (fast startup, no heavy PMREM cubemap pass)
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.85);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
     keyLight.position.set(5, 8, 9);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xe0e7ff, 1.3);
+    const rimLight = new THREE.DirectionalLight(0xe0e7ff, 1.35);
     rimLight.position.set(-7, -2, -8);
     scene.add(rimLight);
 
-    const sideFill = new THREE.DirectionalLight(0xf1f5f9, 0.9);
+    const sideFill = new THREE.DirectionalLight(0xf1f5f9, 1.15);
     sideFill.position.set(10, 2, -1);
     scene.add(sideFill);
 
@@ -308,11 +300,11 @@ export function Text3D({
           font: BUNDLED_FONT,
           size: 1.0,
           depth: extrudeDepth,
-          curveSegments: 10,
+          curveSegments: 6,
           bevelEnabled: true,
           bevelThickness: 0.022,
           bevelSize: 0.008,
-          bevelSegments: 3,
+          bevelSegments: 2,
         });
 
         geo.computeBoundingBox();
@@ -841,7 +833,6 @@ export function Text3D({
       geometries.forEach((g) => g.dispose());
       faceMaterial.dispose();
       sideMaterial.dispose();
-      envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);
@@ -851,7 +842,7 @@ export function Text3D({
       st.triggerScatter = () => {};
       st.applyScrollScrub = () => {};
     };
-  }, [linesKey, align, scatterLetters, scrollScrub, playIntroOnMount, webglFallback]);
+  }, [linesKey, align, scatterLetters, scrollScrub, playIntroOnMount, webglFallback, nearViewport]);
 
   useScrollScrubRef(
     outerRef,

@@ -1,4 +1,4 @@
-import { MutableRefObject, RefObject, useEffect, useRef } from 'react';
+import { MutableRefObject, RefObject, useEffect, useRef, useState } from 'react';
 
 export interface ScrollScatterOptions {
   /** Wider scatter travel band for tall 3D canvases */
@@ -36,7 +36,6 @@ const subscribers = new Set<FrameTask>();
 let rafId = 0;
 let lastFrameTime = 0;
 let listenersBound = false;
-let bodyResizeObserver: ResizeObserver | null = null;
 
 export function wakeScrollTasks() {
   wakeLoop();
@@ -81,10 +80,6 @@ function bindGlobalListeners() {
   listenersBound = true;
   window.addEventListener('scroll', wakeLoop, { passive: true });
   window.addEventListener('resize', wakeLoop, { passive: true });
-  if (typeof ResizeObserver !== 'undefined' && document.body) {
-    bodyResizeObserver = new ResizeObserver(wakeLoop);
-    bodyResizeObserver.observe(document.body);
-  }
 }
 
 function unbindIfEmpty() {
@@ -92,10 +87,6 @@ function unbindIfEmpty() {
   listenersBound = false;
   window.removeEventListener('scroll', wakeLoop);
   window.removeEventListener('resize', wakeLoop);
-  if (bodyResizeObserver) {
-    bodyResizeObserver.disconnect();
-    bodyResizeObserver = null;
-  }
   if (rafId) {
     window.cancelAnimationFrame(rafId);
     rafId = 0;
@@ -282,4 +273,33 @@ export function useScrollScrubRef(
   }, [ref, isStage, isFooter, enabled, stagger]);
 
   return sampleRef;
+}
+
+export function useNearViewport(
+  ref: RefObject<HTMLElement | null>,
+  rootMargin = '500px 0px',
+): boolean {
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    if (near) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [near, ref, rootMargin]);
+
+  return near;
 }
