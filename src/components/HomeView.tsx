@@ -84,6 +84,7 @@ export function HomeView({
                 distance={32}
                 delay={0.04}
                 enabled={launchReady}
+                immediate
                 className="mb-2"
               >
                 <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#4F46E5]">
@@ -109,6 +110,7 @@ export function HomeView({
                 intensity="section"
                 delay={0.05}
                 enabled={launchReady}
+                immediate
                 wrapperClassName="mt-4"
                 className="font-display text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-[#334155]"
               />
@@ -118,6 +120,7 @@ export function HomeView({
                 distance={38}
                 delay={0.1}
                 enabled={launchReady}
+                immediate
                 className="mt-4 max-w-md"
               >
                 <p className="text-base sm:text-[17px] leading-relaxed text-[#475569]">
@@ -132,6 +135,7 @@ export function HomeView({
                 distance={44}
                 delay={0.12}
                 enabled={launchReady}
+                immediate
                 className="mt-8 relative z-30"
               >
                 <div className="flex flex-wrap items-center gap-4">
@@ -165,6 +169,7 @@ export function HomeView({
                   distance={34}
                   delay={0.03}
                   enabled={launchReady}
+                  immediate
                   className="pr-3 sm:pr-4"
                 >
                   <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A]">
@@ -177,6 +182,7 @@ export function HomeView({
                   distance={34}
                   delay={0.09}
                   enabled={launchReady}
+                  immediate
                   className="px-3 sm:px-4"
                 >
                   <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A]">
@@ -189,6 +195,7 @@ export function HomeView({
                   distance={34}
                   delay={0.15}
                   enabled={launchReady}
+                  immediate
                   className="pl-3 sm:pl-4"
                 >
                   <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A]">

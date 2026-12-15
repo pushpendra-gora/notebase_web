@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { motion } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
@@ -699,7 +698,7 @@ export function StudyStack3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -714,18 +713,10 @@ export function StudyStack3D({
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     mount.appendChild(renderer.domElement);
 
-    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
 
-    // 2. Studio RoomEnvironment reflections
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
-
-    // 3. Balanced Warm/Cool Studio 3-Point Lighting Rig
-    const hemiLight = new THREE.HemisphereLight(0xf8f7ff, 0xc7d2fe, 1.15);
+    // 2. Balanced Warm/Cool Studio 3-Point Lighting Rig (zero slow PMREM cubemap pre-render)
+    const hemiLight = new THREE.HemisphereLight(0xf8f7ff, 0xc7d2fe, 1.5);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfffbf5, 1.45);
@@ -1779,7 +1770,6 @@ export function StudyStack3D({
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
-      envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);

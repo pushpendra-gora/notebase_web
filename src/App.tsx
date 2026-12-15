@@ -3,13 +3,37 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { Navbar } from './components/Navbar';
 import { ApkTarget, PageId } from './config/notebaseConfig';
-import { wakeScrollTasks } from './hooks/usePartScrollProgress';
+import { useNearViewport, wakeScrollTasks } from './hooks/usePartScrollProgress';
+
+function DeferredSection({
+  id,
+  className,
+  minHeightClass = 'min-h-[480px]',
+  children,
+}: {
+  id: string;
+  className: string;
+  minHeightClass?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(ref, '850px 0px');
+  return (
+    <div id={id} ref={ref} className={className}>
+      {near ? (
+        <Suspense fallback={<div className={minHeightClass} />}>{children}</Suspense>
+      ) : (
+        <div className={minHeightClass} />
+      )}
+    </div>
+  );
+}
 
 const FeaturesView = lazy(() =>
   import('./components/FeaturesView').then((mod) => ({ default: mod.FeaturesView })),
@@ -237,32 +261,35 @@ export default function App() {
                 </div>
 
                 {launchReady && (
-                  <Suspense fallback={null}>
-                    <div
+                  <>
+                    <DeferredSection
                       id="home-features"
                       className="border-t border-slate-200/75 bg-[#FBFAFE]"
+                      minHeightClass="min-h-[680px]"
                     >
                       <FeaturesView launchReady={launchReady} asSection />
-                    </div>
+                    </DeferredSection>
 
-                    <div
+                    <DeferredSection
                       id="home-download"
                       className="border-t border-slate-200/75 bg-white"
+                      minHeightClass="min-h-[640px]"
                     >
                       <DownloadView
                         launchReady={launchReady}
                         asSection
                         onOpenDownload={openDownloadModal}
                       />
-                    </div>
+                    </DeferredSection>
 
-                    <div
+                    <DeferredSection
                       id="home-about"
                       className="border-t border-slate-200/75 bg-[#FBFAFE]"
+                      minHeightClass="min-h-[680px]"
                     >
                       <AboutView launchReady={launchReady} asSection />
-                    </div>
-                  </Suspense>
+                    </DeferredSection>
+                  </>
                 )}
               </div>
             )}

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ArrowLeft, ExternalLink, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
@@ -211,27 +210,23 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     mount.appendChild(renderer.domElement);
 
-    // 2. Studio Reflections
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmrem.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmrem.dispose();
-
-    // 3. Balanced 3-Point Studio Lighting
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.9);
+    // 2. Crisp Studio 4-Point Lighting Rig (zero slow PMREM cubemap pre-render on startup)
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.35);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffdf5, 1.5);
+    const keyLight = new THREE.DirectionalLight(0xfffdf5, 1.75);
     keyLight.position.set(4, 6, 8);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.4);
+    const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.55);
     rimLight.position.set(-6, -3, -7);
     scene.add(rimLight);
 
-    // 4. Solid Watertight Rounded-Square Extruded Medallion Body
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.9);
+    fillLight.position.set(-4, 4, 5);
+    scene.add(fillLight);
+
+    // 3. Solid Watertight Rounded-Square Extruded Medallion Body
     const bodySize = 1.66;
     const bodyRadius = 0.36;
     const bodyDepth = 0.24;
@@ -244,16 +239,15 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
       bevelEnabled: true,
       bevelThickness,
       bevelSize,
-      bevelSegments: 6,
-      curveSegments: 24,
+      bevelSegments: 3,
+      curveSegments: 12,
     });
     bodyGeo.center();
 
     const bodyMat = new THREE.MeshStandardMaterial({
       color: 0x161f30,
-      roughness: 0.28,
-      metalness: 0.62,
-      envMapIntensity: 0.72,
+      roughness: 0.32,
+      metalness: 0.45,
     });
 
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
@@ -480,7 +474,6 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
       backMat.dispose();
       frontTex.dispose();
       backTex.dispose();
-      envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);

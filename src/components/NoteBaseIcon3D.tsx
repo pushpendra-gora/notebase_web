@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 import {
   buildNoteBaseLineSculpture,
@@ -107,7 +106,7 @@ export function NoteBaseIcon3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setClearColor(0x000000, 0);
 
     renderer.domElement.style.width = '100%';
@@ -120,27 +119,19 @@ export function NoteBaseIcon3D({
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     mount.appendChild(renderer.domElement);
 
-    // 2. Studio RoomEnvironment Reflections (gives deep black strokes crisp specular bevels)
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmrem.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmrem.dispose();
-
-    // 3. Sculpted Warm/Cool Studio 3-Point Lighting Rig
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.2);
+    // 2. Sculpted Warm/Cool Studio 4-Point Lighting Rig (zero heavy PMREM cubemap pass)
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.55);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffdf7, 1.9);
+    const keyLight = new THREE.DirectionalLight(0xfffdf7, 2.2);
     keyLight.position.set(4.8, 6.8, 8.2);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.75);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.9);
     rimLight.position.set(-6.0, 2.6, -6.4);
     scene.add(rimLight);
 
-    const bounceLight = new THREE.DirectionalLight(0xe2e8f0, 0.9);
+    const bounceLight = new THREE.DirectionalLight(0xe2e8f0, 1.15);
     bounceLight.position.set(2.2, -5.5, 4.2);
     scene.add(bounceLight);
 
@@ -513,7 +504,6 @@ export function NoteBaseIcon3D({
       shadowGeo.dispose();
       shadowMat.dispose();
       shadowTex.dispose();
-      envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);

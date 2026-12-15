@@ -24,6 +24,8 @@ interface ScatterHeadlineProps {
   inline?: boolean;
   /** Gate entrance behind launch splash completion */
   enabled?: boolean;
+  /** Render immediately visible on first paint for above-the-fold hero headings */
+  immediate?: boolean;
   /** Subtle stagger offset (0..0.18) relative to sibling reveals */
   delay?: number;
   /** Calibrates scatter travel distance & 3D rotation amplitude */
@@ -77,14 +79,15 @@ export function ScatterHeadline({
   wrapperClassName = '',
   inline = false,
   enabled = true,
+  immediate = false,
   delay = 0,
   intensity = 'hero',
 }: ScatterHeadlineProps) {
   const HeadingTag = as;
   const triggerRef = useRef<HTMLElement | null>(null);
   const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const curArrangeRef = useRef(0);
-  const hasSettledOnceRef = useRef(false);
+  const curArrangeRef = useRef(immediate ? 1 : 0);
+  const hasSettledOnceRef = useRef(immediate);
 
   const segmentsKey = segments
     .map((seg) => `${seg.text}\u0000${seg.className ?? ''}`)
@@ -242,8 +245,7 @@ export function ScatterHeadline({
         if (!hasTrigger) return false;
 
         const prev = curArrangeRef.current;
-        // Graceful cinematic entrance on mount, crisp responsive tracking during active scroll
-        const lambda = !hasSettledOnceRef.current && target.arrange > prev ? 3.8 : 12.5;
+        const lambda = !hasSettledOnceRef.current && target.arrange > prev ? 9.5 : 16.0;
         const alpha = 1 - Math.exp(-lambda * dt);
         let next = prev + (target.arrange - prev) * alpha;
 
@@ -290,7 +292,7 @@ export function ScatterHeadline({
                   ref={(el) => {
                     letterRefs.current[c.letterIndex] = el;
                   }}
-                  className="inline-block opacity-0 will-change-transform"
+                  className={`inline-block ${immediate ? '' : 'opacity-0'}`}
                 >
                   {c.ch}
                 </span>

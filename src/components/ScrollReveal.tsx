@@ -14,6 +14,7 @@ interface ScrollRevealProps {
   distance?: number;
   isFooter?: boolean;
   enabled?: boolean;
+  immediate?: boolean;
   className?: string;
   innerClassName?: string;
   /** Retained for prop compatibility */
@@ -32,6 +33,7 @@ export function ScrollReveal({
   distance = 52,
   isFooter = false,
   enabled = true,
+  immediate = false,
   className = '',
   innerClassName = '',
 }: ScrollRevealProps) {
@@ -39,8 +41,8 @@ export function ScrollReveal({
   const triggerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
 
-  const curArrangeRef = useRef(0);
-  const hasSettledOnceRef = useRef(false);
+  const curArrangeRef = useRef(immediate ? 1 : 0);
+  const hasSettledOnceRef = useRef(immediate);
 
   useEffect(() => {
     const prefersReduced =
@@ -147,7 +149,7 @@ export function ScrollReveal({
         if (!hasTrigger) return false;
 
         const prev = curArrangeRef.current;
-        const lambda = !hasSettledOnceRef.current && target.arrange > prev ? 5.6 : 13.5;
+        const lambda = !hasSettledOnceRef.current && target.arrange > prev ? 10.5 : 16.5;
         const alpha = 1 - Math.exp(-lambda * dt);
         let next = prev + (target.arrange - prev) * alpha;
 
@@ -180,7 +182,7 @@ export function ScrollReveal({
     <div ref={triggerRef} className={className}>
       <div
         ref={innerRef}
-        className={`opacity-0 will-change-transform ${
+        className={`${immediate ? '' : 'opacity-0 '} ${
           innerClassName || (className.includes('h-full') ? 'h-full' : '')
         }`}
       >
