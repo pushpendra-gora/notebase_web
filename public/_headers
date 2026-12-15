@@ -18,3 +18,13 @@
   Content-Disposition: attachment
   Cache-Control: no-cache, no-store, must-revalidate
   Pragma: no-cache
+
+/exe/*
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+
+/exe/*.exe
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache

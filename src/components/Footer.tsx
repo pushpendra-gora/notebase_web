@@ -1,5 +1,5 @@
-import { Download, ExternalLink, Phone } from 'lucide-react';
-import { ApkTarget, NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
+import { Download, ExternalLink, Monitor, Phone } from 'lucide-react';
+import { DownloadModalTarget, NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
 import { useLatestApkManifest } from '../hooks/useLatestApkManifest';
 import { BrandLogo } from './BrandLogo';
 import { ScrollReveal } from './ScrollReveal';
@@ -7,7 +7,7 @@ import { ScrollReveal } from './ScrollReveal';
 interface FooterProps {
   activePage: PageId;
   onNavigate: (page: PageId) => void;
-  onOpenDownload: (target?: ApkTarget) => void;
+  onOpenDownload: (target?: DownloadModalTarget) => void;
 }
 
 const NAV_LINKS: { id: PageId; label: string }[] = [
@@ -138,6 +138,22 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>NoteBase Coordinator APK ({coordinatorVersion})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenDownload('windows-student')}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-colors hover:bg-slate-50 cursor-pointer tabular-nums"
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span>NoteBase Student EXE (Windows)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenDownload('windows-coordinator')}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-colors hover:bg-slate-50 cursor-pointer tabular-nums"
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span>NoteBase Coordinator EXE (Windows)</span>
                 </button>
               </li>
             </ul>

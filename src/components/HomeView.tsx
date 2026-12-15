@@ -1,9 +1,10 @@
 import {
   ArrowRight,
   BookOpen,
-  Download,
   ExternalLink,
+  Monitor,
   SlidersHorizontal,
+  Smartphone,
   WifiOff,
 } from 'lucide-react';
 import { PageId } from '../config/notebaseConfig';
@@ -16,7 +17,8 @@ import { Text3D } from './Text3D';
 interface HomeViewProps {
   launchReady?: boolean;
   onNavigate: (page: PageId) => void;
-  onOpenDownload: () => void;
+  onOpenAndroidDownload: () => void;
+  onOpenWindowsDownload: () => void;
   onOpenPortals: () => void;
 }
 
@@ -47,7 +49,8 @@ const WORKFLOW_STEPS = [
 export function HomeView({
   launchReady = true,
   onNavigate,
-  onOpenDownload,
+  onOpenAndroidDownload,
+  onOpenWindowsDownload,
   onOpenPortals,
 }: HomeViewProps) {
 
@@ -138,25 +141,34 @@ export function HomeView({
                 immediate
                 className="mt-8 relative z-30"
               >
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3">
                   <Button3D
-                    onClick={onOpenDownload}
+                    onClick={onOpenAndroidDownload}
                     rounded="2xl"
                     oscillateOnEnter
                     oscillateDelay={0.32}
                     launchReady={launchReady}
-                    className="px-7 py-3.5"
+                    className="px-5 py-3.5 text-sm sm:text-base"
                   >
-                    <Download className="h-5 w-5 stroke-[2.2]" />
-                    Download APK
+                    <Smartphone className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
+                    Download for Android
                   </Button3D>
 
                   <button
                     type="button"
-                    onClick={onOpenPortals}
-                    className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white px-7 py-3.5 text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    onClick={onOpenWindowsDownload}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <ExternalLink className="h-4 w-4 stroke-[2.4] text-[#0F172A]" />
+                    <Monitor className="h-4 w-4 stroke-[2.2] text-[#0F172A]" />
+                    Download for Windows
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenPortals}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#0F172A]" />
                     Portal Links
                   </button>
                 </div>

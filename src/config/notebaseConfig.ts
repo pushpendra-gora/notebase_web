@@ -1,5 +1,7 @@
 export type PageId = 'home' | 'features' | 'download' | 'about';
 export type ApkTarget = 'student' | 'coordinator';
+export type WindowsTarget = 'windows-student' | 'windows-coordinator';
+export type DownloadModalTarget = 'android' | 'windows' | ApkTarget | WindowsTarget;
 
 export const NOTEBASE_CONFIG = {
   appName: 'NoteBase',
@@ -23,6 +25,24 @@ export const NOTEBASE_CONFIG = {
     minAndroid: 'Android 10+',
     packageName: 'NoteBase-Coordinator.apk',
     apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
+  },
+  windowsExe: {
+    student: {
+      appName: 'NoteBase Student',
+      version: 'Latest',
+      fileSize: '57 KB',
+      minOs: 'Windows 10+',
+      packageName: 'NoteBase-Student-Setup.exe',
+      downloadUrl: '/exe/NoteBase-Student-Setup.exe',
+    },
+    coordinator: {
+      appName: 'NoteBase Coordinator',
+      version: 'Latest',
+      fileSize: '57 KB',
+      minOs: 'Windows 10+',
+      packageName: 'NoteBase-Coordinator-Setup.exe',
+      downloadUrl: '/exe/NoteBase-Coordinator-Setup.exe',
+    },
   },
 } as const;
 

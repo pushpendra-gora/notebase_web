@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { Navbar } from './components/Navbar';
-import { ApkTarget, PageId } from './config/notebaseConfig';
+import { DownloadModalTarget, PageId } from './config/notebaseConfig';
 import { useNearViewport, wakeScrollTasks } from './hooks/usePartScrollProgress';
 
 function DeferredSection({
@@ -106,12 +106,12 @@ export default function App() {
   const [scrollSection, setScrollSection] = useState<PageId>('home');
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [downloadModalLoaded, setDownloadModalLoaded] = useState(false);
-  const [downloadTarget, setDownloadTarget] = useState<ApkTarget>('student');
+  const [downloadTarget, setDownloadTarget] = useState<DownloadModalTarget>('android');
   const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [portalModalLoaded, setPortalModalLoaded] = useState(false);
   const launchReady = true;
 
-  const openDownloadModal = useCallback((target: ApkTarget = 'student') => {
+  const openDownloadModal = useCallback((target: DownloadModalTarget = 'android') => {
     setDownloadTarget(target);
     setDownloadModalLoaded(true);
     setDownloadModalOpen(true);
@@ -255,7 +255,8 @@ export default function App() {
                   <HomeView
                     launchReady={launchReady}
                     onNavigate={navigate}
-                    onOpenDownload={() => openDownloadModal('student')}
+                    onOpenAndroidDownload={() => openDownloadModal('android')}
+                    onOpenWindowsDownload={() => openDownloadModal('windows')}
                     onOpenPortals={openPortalModal}
                   />
                 </div>

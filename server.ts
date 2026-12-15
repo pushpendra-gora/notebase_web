@@ -301,11 +301,18 @@ async function startServer() {
 
   const publicApkDir = path.resolve(__dirname, 'public/apk');
   const distApkDir = path.resolve(__dirname, 'dist/apk');
+  const publicExeDir = path.resolve(__dirname, 'public/exe');
+  const distExeDir = path.resolve(__dirname, 'dist/exe');
 
   const resolveActiveApkDir = () =>
     process.env.NODE_ENV === 'production' && fs.existsSync(distApkDir)
       ? distApkDir
       : publicApkDir;
+
+  const resolveActiveExeDir = () =>
+    process.env.NODE_ENV === 'production' && fs.existsSync(distExeDir)
+      ? distExeDir
+      : publicExeDir;
 
   // Always return fresh latest-APK metadata (never cached) from active APK directory
   app.get('/apk/latest.json', (_req, res) => {
@@ -315,46 +322,72 @@ async function startServer() {
     res.json(manifest);
   });
 
-  // Serve only real .apk files with no-cache, strict confinement, and attachment headers
-  app.use('/apk', (req, res, next) => {
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
+  const createInstallerMiddleware =
+    (
+      ext: '.apk' | '.exe',
+      contentType: string,
+      notFoundLabel: string,
+      resolveBaseDir: () => string,
+    ) =>
+    (req: Request, res: Response, next: () => void) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
 
-    const relativeReqPath = req.path.replace(/^\/+/, '');
-    if (!relativeReqPath || !relativeReqPath.toLowerCase().endsWith('.apk')) {
-      res.status(404).send('APK file not found');
-      return;
-    }
-
-    let decodedRelPath = relativeReqPath;
-    try {
-      decodedRelPath = decodeURIComponent(relativeReqPath);
-    } catch {
-      res.status(400).send('Invalid path');
-      return;
-    }
-
-    const baseDir = resolveActiveApkDir();
-    const resolvedFile = path.resolve(baseDir, decodedRelPath);
-    if (!resolvedFile.startsWith(baseDir + path.sep)) {
-      res.status(404).send('APK file not found');
-      return;
-    }
-
-    try {
-      if (!fs.statSync(resolvedFile).isFile()) {
-        res.status(404).send('APK file not found');
+      const relativeReqPath = req.path.replace(/^\/+/, '');
+      if (!relativeReqPath || !relativeReqPath.toLowerCase().endsWith(ext)) {
+        res.status(404).send(`${notFoundLabel} file not found`);
         return;
       }
-    } catch {
-      res.status(404).send('APK file not found');
-      return;
-    }
 
-    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-    res.setHeader('Content-Disposition', 'attachment');
-    next();
-  });
+      let decodedRelPath = relativeReqPath;
+      try {
+        decodedRelPath = decodeURIComponent(relativeReqPath);
+      } catch {
+        res.status(400).send('Invalid path');
+        return;
+      }
+
+      const baseDir = resolveBaseDir();
+      const resolvedFile = path.resolve(baseDir, decodedRelPath);
+      if (!resolvedFile.startsWith(baseDir + path.sep)) {
+        res.status(404).send(`${notFoundLabel} file not found`);
+        return;
+      }
+
+      try {
+        if (!fs.statSync(resolvedFile).isFile()) {
+          res.status(404).send(`${notFoundLabel} file not found`);
+          return;
+        }
+      } catch {
+        res.status(404).send(`${notFoundLabel} file not found`);
+        return;
+      }
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', 'attachment');
+      next();
+    };
+
+  // Serve only real .apk and .exe files with no-cache, strict confinement, and attachment headers
+  app.use(
+    '/apk',
+    createInstallerMiddleware(
+      '.apk',
+      'application/vnd.android.package-archive',
+      'APK',
+      resolveActiveApkDir,
+    ),
+  );
+  app.use(
+    '/exe',
+    createInstallerMiddleware(
+      '.exe',
+      'application/octet-stream',
+      'EXE',
+      resolveActiveExeDir,
+    ),
+  );
 
   // Entry route for the live NoteBase mobile embed
   app.get('/live-notebase', (req, res) => {
@@ -401,8 +434,8 @@ async function startServer() {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (req, res) => {
-      if (req.path.startsWith('/apk/')) {
-        res.status(404).send('APK file not found');
+      if (req.path.startsWith('/apk/') || req.path.startsWith('/exe/')) {
+        res.status(404).send('Installer file not found');
         return;
       }
       const indexFile = path.join(distDir, 'index.html');
