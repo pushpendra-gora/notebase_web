@@ -1,8 +1,14 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
+export interface PagesContext {
+  request: Request;
+  next: () => Promise<Response>;
+}
 
 const UPSTREAM_ORIGIN = 'https://notebase-sigma.vercel.app';
 const ALLOWED_PROXY_METHODS = new Set(['GET', 'HEAD', 'POST']);
 const MAX_POST_BYTES = 1024 * 1024;
+const MAX_RESPONSE_BYTES = 15 * 1024 * 1024;
+const UPSTREAM_TIMEOUT_MS = 15000;
+const MAX_REDIRECT_HOPS = 3;
 
 const FORWARDED_REQ_HEADERS = [
   'accept',
@@ -15,9 +21,6 @@ const FORWARDED_REQ_HEADERS = [
   'next-url',
 ];
 
-const UPSTREAM_TIMEOUT_MS = 15000;
-const MAX_REDIRECT_HOPS = 3;
-const MAX_RESPONSE_BYTES = 15 * 1024 * 1024;
 const ALLOWED_EXACT_PATHS = new Set(['/', '/logo.png', '/icon.png', '/manifest.json']);
 const ALLOWED_PATH_PREFIXES = ['/_next', '/results', '/preview', '/api'];
 
@@ -68,7 +71,7 @@ function isAllowedUpstreamPathname(pathname: string): boolean {
     return true;
   }
   return ALLOWED_PATH_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 
@@ -80,19 +83,19 @@ function relaxFrameCsp(csp: string): string {
     .join('; ');
 }
 
-async function readLimitedResponseBuffer(
-  upstream: globalThis.Response,
-  maxBytes: number
-): Promise<Buffer> {
-  const declaredLen = Number(upstream.headers.get('content-length') || '0');
+async function readLimitedBytes(
+  stream: ReadableStream<Uint8Array> | null,
+  maxBytes: number,
+  declaredLen = 0,
+): Promise<Uint8Array<ArrayBuffer>> {
   if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
-    throw new Error('Upstream response too large');
+    throw new Error('Payload exceeds size limit');
   }
-  if (!upstream.body) {
-    return Buffer.alloc(0);
+  if (!stream) {
+    return new Uint8Array(0);
   }
-  const reader = upstream.body.getReader();
-  const chunks: Buffer[] = [];
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
   let total = 0;
   try {
     while (true) {
@@ -101,22 +104,29 @@ async function readLimitedResponseBuffer(
       total += value.byteLength;
       if (total > maxBytes) {
         await reader.cancel();
-        throw new Error('Upstream response exceeded size limit');
+        throw new Error('Stream exceeded size limit');
       }
-      chunks.push(Buffer.from(value));
+      chunks.push(value);
     }
   } finally {
     reader.releaseLock();
   }
-  return Buffer.concat(chunks, total);
+
+  const out = new Uint8Array(new ArrayBuffer(total));
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
 }
 
 async function fetchSameOriginUpstream(
   initialUrl: URL,
   method: string,
-  headers: Record<string, string>,
-  body?: Uint8Array<ArrayBuffer>
-): Promise<globalThis.Response> {
+  headers: Headers,
+  body?: Uint8Array<ArrayBuffer>,
+): Promise<Response> {
   let currentUrl = initialUrl;
   let currentMethod = method;
   let currentBody = body;
@@ -125,7 +135,7 @@ async function fetchSameOriginUpstream(
     const response = await fetch(currentUrl.toString(), {
       method: currentMethod,
       headers,
-      body: currentBody && currentBody.length > 0 ? currentBody : undefined,
+      body: currentBody && currentBody.byteLength > 0 ? currentBody : undefined,
       redirect: 'manual',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
@@ -159,32 +169,24 @@ async function fetchSameOriginUpstream(
   throw new Error('Too many upstream redirects');
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  const method = (req.method || 'GET').toUpperCase();
+export async function proxyToNotebase(
+  request: Request,
+  options: { overridePath?: string; injectRootHistoryFix?: boolean } = {},
+): Promise<Response> {
+  const method = request.method.toUpperCase();
   if (!ALLOWED_PROXY_METHODS.has(method)) {
-    res.statusCode = 405;
-    res.end('Method Not Allowed');
-    return;
+    return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const parsedReqUrl = new URL(req.url || '/', 'http://localhost');
-  const isEntry = parsedReqUrl.searchParams.get('__nb_entry') === '1';
-  const rawOverride = parsedReqUrl.searchParams.get('__nb_path');
-
-  // Preserve all genuine query parameters while stripping internal rewrite params
-  parsedReqUrl.searchParams.delete('__nb_entry');
-  parsedReqUrl.searchParams.delete('__nb_path');
-  const cleanSearch = parsedReqUrl.searchParams.toString();
-  const basePath = isEntry ? '/' : rawOverride || '/';
-  const combinedPath = cleanSearch
-    ? `${basePath}${basePath.includes('?') ? '&' : '?'}${cleanSearch}`
+  const incomingUrl = new URL(request.url);
+  const basePath = options.overridePath ?? incomingUrl.pathname;
+  const combinedPath = incomingUrl.search
+    ? `${basePath}${basePath.includes('?') ? '&' : '?'}${incomingUrl.search.slice(1)}`
     : basePath;
 
   const targetPath = sanitizeUpstreamPath(combinedPath);
   if (!targetPath) {
-    res.statusCode = 400;
-    res.end('Invalid path');
-    return;
+    return new Response('Invalid path', { status: 400 });
   }
 
   const targetUrl = new URL(targetPath, UPSTREAM_ORIGIN);
@@ -192,60 +194,49 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     targetUrl.origin !== UPSTREAM_ORIGIN ||
     !isAllowedUpstreamPathname(targetUrl.pathname)
   ) {
-    res.statusCode = 400;
-    res.end('Invalid target');
-    return;
+    return new Response('Invalid target', { status: 400 });
   }
 
-  const safeUa =
-    typeof req.headers['user-agent'] === 'string'
-      ? sanitizeHeaderValue(req.headers['user-agent'], 512)
-      : null;
+  const rawUa = request.headers.get('user-agent');
+  const safeUa = rawUa ? sanitizeHeaderValue(rawUa, 512) : null;
 
-  const headers: Record<string, string> = {
-    'accept-encoding': 'identity',
-    'user-agent':
-      safeUa ??
+  const upstreamHeaders = new Headers();
+  upstreamHeaders.set('accept-encoding', 'identity');
+  upstreamHeaders.set(
+    'user-agent',
+    safeUa ??
       'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36',
-  };
+  );
 
   for (const name of FORWARDED_REQ_HEADERS) {
-    const val = req.headers[name];
-    if (typeof val === 'string') {
+    const val = request.headers.get(name);
+    if (val) {
       const safeVal = sanitizeHeaderValue(val);
       if (safeVal) {
-        headers[name] = safeVal;
+        upstreamHeaders.set(name, safeVal);
       }
     }
   }
 
   try {
-    let body: Buffer | undefined;
+    let body: Uint8Array<ArrayBuffer> | undefined;
     if (method === 'POST') {
-      const chunks: Buffer[] = [];
-      let totalBytes = 0;
-      for await (const chunk of req) {
-        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-        totalBytes += buf.length;
-        if (totalBytes > MAX_POST_BYTES) {
-          res.statusCode = 413;
-          res.end('Payload Too Large');
-          return;
-        }
-        chunks.push(buf);
+      const declaredReqLen = Number(request.headers.get('content-length') || '0');
+      try {
+        body = await readLimitedBytes(request.body, MAX_POST_BYTES, declaredReqLen);
+      } catch {
+        return new Response('Payload Too Large', { status: 413 });
       }
-      body = Buffer.concat(chunks);
     }
 
     const upstream = await fetchSameOriginUpstream(
       targetUrl,
       method,
-      headers,
-      body && body.length > 0 ? new Uint8Array(body) : undefined
+      upstreamHeaders,
+      body,
     );
 
-    res.statusCode = upstream.status;
-
+    const respHeaders = new Headers();
     upstream.headers.forEach((value, key) => {
       const lower = key.toLowerCase();
       if (
@@ -254,58 +245,59 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         lower === 'content-length' ||
         lower === 'transfer-encoding' ||
         lower === 'connection' ||
-        lower === 'set-cookie'
+        lower === 'set-cookie' ||
+        lower === 'cache-control'
       ) {
         return;
       }
       if (lower === 'content-security-policy') {
         const relaxed = relaxFrameCsp(value);
         if (relaxed) {
-          res.setHeader('content-security-policy', relaxed);
+          respHeaders.set('content-security-policy', relaxed);
         }
         return;
       }
-      if (lower === 'cache-control') {
-        return;
-      }
-      res.setHeader(key, value);
+      respHeaders.set(key, value);
     });
 
     if (targetUrl.pathname.startsWith('/_next/static/')) {
-      res.setHeader('cache-control', 'public, max-age=31536000, immutable');
+      respHeaders.set('cache-control', 'public, max-age=31536000, immutable');
     } else if (
       targetUrl.pathname === '/logo.png' ||
       targetUrl.pathname === '/icon.png' ||
       targetUrl.pathname === '/manifest.json'
     ) {
-      res.setHeader('cache-control', 'public, max-age=86400, stale-while-revalidate=86400');
+      respHeaders.set('cache-control', 'public, max-age=86400, stale-while-revalidate=86400');
     } else {
       const upstreamCc = upstream.headers.get('cache-control');
       if (upstreamCc) {
-        res.setHeader('cache-control', upstreamCc);
+        respHeaders.set('cache-control', upstreamCc);
       }
     }
 
     if (method === 'HEAD') {
-      res.end();
-      return;
+      return new Response(null, { status: upstream.status, headers: respHeaders });
     }
 
-    const payload = await readLimitedResponseBuffer(upstream, MAX_RESPONSE_BYTES);
+    const declaredRespLen = Number(upstream.headers.get('content-length') || '0');
+    const payload = await readLimitedBytes(
+      upstream.body,
+      MAX_RESPONSE_BYTES,
+      declaredRespLen,
+    );
+
     const contentType = upstream.headers.get('content-type') || '';
-    if (isEntry && contentType.includes('text/html')) {
-      let html = payload.toString('utf8');
+    if (options.injectRootHistoryFix && contentType.includes('text/html')) {
+      let html = new TextDecoder().decode(payload);
       const rootFixScript =
         "<script>try{if(window.location.pathname==='/live-notebase'){window.history.replaceState(null,'','/');}}catch(e){}</script>";
       html = html.replace(/<head(\s[^>]*)?>/i, (match) => `${match}${rootFixScript}`);
-      res.end(html);
-      return;
+      return new Response(html, { status: upstream.status, headers: respHeaders });
     }
 
-    res.end(payload);
+    return new Response(payload, { status: upstream.status, headers: respHeaders });
   } catch (err) {
-    console.error('NoteBase Vercel proxy error:', err);
-    res.statusCode = 502;
-    res.end('Unable to reach NoteBase live portal.');
+    console.error('NoteBase Cloudflare proxy error:', err);
+    return new Response('Unable to reach NoteBase live portal.', { status: 502 });
   }
 }

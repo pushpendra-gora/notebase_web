@@ -7,6 +7,7 @@ coverage/
 
 # Deployment & Platform Caches
 .vercel/
+.wrangler/
 .aistudio/
 public/assets/aistudio/
 

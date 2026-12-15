@@ -3,31 +3,32 @@
 Official web showcase and Android APK download portal for **NoteBase** (Government Engineering College Barmer), created by **Pushpendra Gora**.
 
 ## Tech Stack
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4
-- **3D & Motion**: Three.js (`Text3D`, `NoteBaseIcon3D`, `StudyStack3D`, `Logo3DMedallion`), Motion (`motion/react`)
-- **Live App Preview Proxy**: Express (`server.ts` for local dev) + Vercel Serverless Function (`api/notebase-proxy.ts` + `vercel.json` for production)
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4
+- **3D & Motion**: Three.js (`Text3D`, `NoteBaseIcon3D`, `StudyStack3D`, `Logo3DMedallion`, `Logo3DShowcase`), Motion (`motion/react`)
+- **Hosting & Live Preview Proxy**: Cloudflare Pages + Cloudflare Pages Functions (`functions/` + `cloudflare/notebaseProxy.ts` + `public/_headers`), plus Express (`server.ts`) for local dev
 
 ## Project Structure
 ```text
-├── api/
-│   └── notebase-proxy.ts      # Vercel Serverless proxy for live NoteBase mobile embed
+├── cloudflare/
+│   └── notebaseProxy.ts       # Shared Web-Standard proxy helper for Cloudflare Pages Functions
+├── functions/                 # Cloudflare Pages Functions for live NoteBase mobile preview (/live-notebase)
 ├── public/
-│   ├── apk/                   # Drop both APKs here before committing to GitHub:
-│   │   ├── NoteBase-v1.0.0.apk
-│   │   └── NoteBase-Coordinator-v1.0.0.apk
-│   └── notebase-icon.png      # App icon, favicon & WhatsApp/OpenGraph preview image
+│   ├── _headers               # Cloudflare Pages security, caching & APK download headers
+│   ├── apk/                   # Android APKs served directly via Cloudflare Pages CDN
+│   │   ├── NoteBase-Student.apk
+│   │   └── NoteBase-Coordinator.apk
+│   └── notebase-icon.png      # App icon, favicon & OpenGraph preview image
 ├── src/
 │   ├── assets/                # Bundled 3D display font
 │   ├── components/            # Page views, interactive 3D canvases & UI components
 │   ├── config/                # Central NoteBase app/APK links, branches & specs
-│   ├── hooks/                 # Batched 60fps scroll-scrubbing engine
+│   ├── hooks/                 # Batched 60fps scroll-scrubbing & APK manifest hooks
 │   ├── App.tsx                # Unified scroll-spy SPA + direct section routes
 │   ├── index.css              # Tailwind v4 theme & surface styles
 │   └── main.tsx               # React entry point
 ├── index.html                 # SEO, OpenGraph & JSON-LD metadata
 ├── server.ts                  # Local dev server (port 3000)
-├── vercel.json                # Vercel build, caching & rewrite configuration
-└── vite.config.ts             # Vite build configuration
+└── vite.config.ts             # Vite build + Rolldown code splitting + APK manifest generator
 ```
 
 ## Local Development
@@ -43,17 +44,11 @@ npm run lint
 npm run build
 ```
 
-## Deploy to Vercel via GitHub
-1. Push this repository to GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial NoteBase web release"
-   git branch -M main
-   git remote add origin <YOUR_GITHUB_REPO_URL>
-   git push -u origin main
-   ```
-2. Open [Vercel](https://vercel.com/new) and import your GitHub repository.
-3. Keep the auto-detected settings (`Framework: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
-4. **No environment variables are required** — click **Deploy**.
-   - `vercel.json` and `api/notebase-proxy.ts` automatically handle both SPA routes and the live 3D mobile NoteBase preview (`/live-notebase`).
+## Deploy to Cloudflare Pages via GitHub
+1. Open [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Select repository `pushpendra-gora/notebase_web` (`main` branch).
+3. Use these build settings:
+   - **Framework preset**: `Vite` (or `None`)
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+4. **No environment variables are required** — click **Save and Deploy**.

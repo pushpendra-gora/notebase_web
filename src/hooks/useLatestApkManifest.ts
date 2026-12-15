@@ -147,7 +147,18 @@ export async function triggerDirectApkDownload(
   }
 
   if (url.startsWith('/')) {
-    clickDownloadAnchor(url, fileName);
+    const separator = url.includes('?') ? '&' : '?';
+    const resolvedUrl = `${url}${separator}t=${Date.now()}`;
+    try {
+      const headRes = await fetch(resolvedUrl, { method: 'HEAD', cache: 'no-store' });
+      const contentType = (headRes.headers.get('content-type') || '').toLowerCase();
+      if (!headRes.ok || contentType.includes('text/html')) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+    clickDownloadAnchor(resolvedUrl, fileName);
     return true;
   }
 

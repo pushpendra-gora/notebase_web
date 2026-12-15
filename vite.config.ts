@@ -11,8 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig(() => {
   const rawSiteUrl =
     process.env.VITE_SITE_URL ||
-    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-    process.env.VERCEL_URL ||
+    process.env.CF_PAGES_URL ||
     process.env.APP_URL ||
     '';
   let normalizedOrigin = '';

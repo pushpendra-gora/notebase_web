@@ -60,9 +60,9 @@ export function Navbar({
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -22 }}
-      animate={launchReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -22 }}
-      transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: -10 }}
+      animate={launchReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className={`sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-200 ${
         scrolled
           ? 'bg-white border-slate-200/90 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.16)]'
@@ -74,9 +74,9 @@ export function Navbar({
         <div className="flex items-center justify-start">
           <motion.button
             type="button"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={launchReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={launchReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => handleSelect('home')}
             className="flex items-center gap-2.5 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] rounded-xl cursor-pointer group"
           >

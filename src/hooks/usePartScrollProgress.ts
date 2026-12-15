@@ -239,7 +239,7 @@ export function useScrollScrubRef(
         }
 
         const prev = sampleRef.current.arrange;
-        const lambda = !hasLaunchedRef.current && targetSample.arrange > prev ? 5.2 : 12.5;
+        const lambda = !hasLaunchedRef.current && targetSample.arrange > prev ? 9.5 : 16.5;
         const alpha = 1 - Math.exp(-lambda * dt);
         let next = prev + (targetSample.arrange - prev) * alpha;
 

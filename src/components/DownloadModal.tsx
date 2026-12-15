@@ -100,8 +100,12 @@ export function DownloadModal({
       return;
     }
 
-    setProgress(65);
-    const started = await triggerDirectApkDownload(target, manifest);
+    setProgress(50);
+    const latestManifest = await refresh();
+    if (!isCurrentRequest()) return;
+
+    setProgress(75);
+    const started = await triggerDirectApkDownload(target, latestManifest ?? manifest);
     if (!isCurrentRequest()) return;
 
     if (!started) {

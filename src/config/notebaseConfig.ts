@@ -14,17 +14,15 @@ export const NOTEBASE_CONFIG = {
   fileSize: '1.55 MB',
   minAndroid: 'Android 10+',
   packageName: 'NoteBase-Student.apk',
-  // Direct GitHub CDN download URLs from the isolated `apks` branch (zero Vercel bandwidth)
-  apkDownloadUrl:
-    'https://raw.githubusercontent.com/pushpendra-gora/notebase_web/apks/NoteBase-Student.apk',
+  // Hosted directly on Cloudflare Pages static CDN (unlimited free bandwidth)
+  apkDownloadUrl: '/apk/NoteBase-Student.apk',
   coordinatorApk: {
     appName: 'NoteBase Coordinator',
     version: 'Latest',
     fileSize: '1.55 MB',
     minAndroid: 'Android 10+',
     packageName: 'NoteBase-Coordinator.apk',
-    apkDownloadUrl:
-      'https://raw.githubusercontent.com/pushpendra-gora/notebase_web/apks/NoteBase-Coordinator.apk',
+    apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
   },
 } as const;
 
