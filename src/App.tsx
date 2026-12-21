@@ -4,6 +4,7 @@
  */
 
 import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
@@ -111,6 +112,7 @@ export default function App() {
   const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [portalModalLoaded, setPortalModalLoaded] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const launchReady = !showSplash;
 
   const handleSplashComplete = useCallback(() => {
@@ -226,6 +228,16 @@ export default function App() {
     const timer = window.setTimeout(wakeScrollTasks, 220);
     return () => window.clearTimeout(timer);
   }, [activePage, launchReady]);
+
+  useEffect(() => {
+    const onScrollTopToggle = () => {
+      const next = window.scrollY > 420;
+      setShowBackToTop((prev) => (prev === next ? prev : next));
+    };
+    onScrollTopToggle();
+    window.addEventListener('scroll', onScrollTopToggle, { passive: true });
+    return () => window.removeEventListener('scroll', onScrollTopToggle);
+  }, []);
 
   const navActivePage: PageId = activePage === 'home' ? scrollSection : activePage;
 
@@ -356,6 +368,26 @@ export default function App() {
           />
         </Suspense>
       )}
+
+      {/* Floating Back-to-Top Quick Action */}
+      <AnimatePresence>
+        {launchReady && showBackToTop && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.85, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Scroll back to top"
+            className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[#111827] text-white border border-white/15 shadow-[0_14px_30px_-8px_rgba(15,23,42,0.45)] hover:bg-[#1E293B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 cursor-pointer"
+          >
+            <ArrowUp className="h-4 w-4 stroke-[2.4]" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

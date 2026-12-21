@@ -286,7 +286,7 @@ export function FeaturesView({
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
                   {spec.label}
                 </p>
-                <p className="mt-1.5 font-display text-[16px] font-bold text-[#0F172A] tabular-nums">
+                <p className="mt-1.5 font-display text-[16px] font-bold text-[#0F172A] transition-colors duration-200 hover:text-[#4F46E5] tabular-nums">
                   {spec.value}
                 </p>
               </ScrollReveal>
@@ -312,9 +312,16 @@ export function FeaturesView({
               <h3 className="font-display text-sm font-bold text-[#0F172A] uppercase tracking-wider">
                 1st Year Groups (Sem 1–2)
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                {FIRST_YEAR_GROUPS.join(' · ')}
-              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {FIRST_YEAR_GROUPS.map((group) => (
+                  <span
+                    key={group}
+                    className="inline-flex items-center rounded-xl bg-[#FBFAFE] border border-slate-200/85 px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5]"
+                  >
+                    {group}
+                  </span>
+                ))}
+              </div>
             </ScrollReveal>
 
             <ScrollReveal
@@ -327,9 +334,16 @@ export function FeaturesView({
               <h3 className="font-display text-sm font-bold text-[#0F172A] uppercase tracking-wider">
                 2nd–4th Year Engineering Branches (Sem 3–8)
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                {ENGINEERING_BRANCHES.join(' · ')}
-              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {ENGINEERING_BRANCHES.map((branch) => (
+                  <span
+                    key={branch}
+                    className="inline-flex items-center rounded-xl bg-[#FBFAFE] border border-slate-200/85 px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5]"
+                  >
+                    {branch}
+                  </span>
+                ))}
+              </div>
             </ScrollReveal>
           </div>
         </div>

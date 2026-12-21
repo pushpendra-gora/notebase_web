@@ -24,6 +24,11 @@
     overflow-x: clip;
   }
 
+  ::selection {
+    background-color: #e0e7ff;
+    color: #3730a3;
+  }
+
   h1,
   h2,
   h3,

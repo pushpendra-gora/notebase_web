@@ -287,10 +287,10 @@ export function DownloadModal({
                       type="button"
                       disabled={stage === 'downloading'}
                       onClick={() => void triggerOptionDownload(option)}
-                      className="group w-full text-left flex items-start justify-between gap-3 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80 hover:bg-white hover:border-[#111827] hover:shadow-sm disabled:opacity-70 transition-all cursor-pointer"
+                      className="group nb-card-sheen w-full text-left flex items-start justify-between gap-3 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80 hover:bg-white hover:border-[#111827] hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] disabled:opacity-70 transition-all duration-200 cursor-pointer"
                     >
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 text-[#0F172A] group-hover:bg-[#111827] group-hover:text-white group-hover:border-[#111827] transition-colors">
+                      <div className="relative z-10 flex items-start gap-3 min-w-0">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 text-[#0F172A] group-hover:bg-[#111827] group-hover:text-white group-hover:border-[#111827] group-hover:scale-110 group-hover:-rotate-3 transition-all duration-200">
                           <RoleIcon className="h-5 w-5" />
                         </div>
                         <div className="min-w-0">
@@ -310,7 +310,7 @@ export function DownloadModal({
                           </p>
                         </div>
                       </div>
-                      <Download className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0F172A] mt-1 transition-colors" />
+                      <Download className="relative z-10 h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0F172A] group-hover:translate-y-0.5 mt-1 transition-all duration-200" />
                     </button>
                   );
                 })}
@@ -373,7 +373,7 @@ export function DownloadModal({
                   type="button"
                   onClick={() => void triggerOptionDownload(singleOption)}
                   disabled={stage === 'downloading'}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-6px_rgba(15,23,42,0.4)] transition-all hover:bg-[#1F2937] disabled:opacity-70 cursor-pointer"
+                  className="group nb-btn-sheen w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-6px_rgba(15,23,42,0.4)] transition-all duration-200 hover:bg-[#1F2937] hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
                 >
                   {isWindowsMode ? (
                     <Monitor className="h-4 w-4" />

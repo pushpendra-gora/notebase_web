@@ -380,11 +380,17 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#ECE8FF]/70 blur-3xl"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full nb-aura-drift"
+        style={{
+          background: 'radial-gradient(circle, rgba(236,232,255,0.7) 0%, transparent 70%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#E8EFFE]/70 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full nb-aura-drift-alt"
+        style={{
+          background: 'radial-gradient(circle, rgba(232,239,254,0.7) 0%, transparent 70%)',
+        }}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
@@ -494,8 +500,8 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
               enabled={launchReady}
               className="mt-8 w-full"
             >
-              <div className="group w-full rounded-2xl bg-white border border-slate-200/85 p-5 shadow-[0_14px_34px_-16px_rgba(15,23,42,0.14),0_4px_0_0_#F1F5F9] transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_22px_40px_-18px_rgba(37,99,235,0.2)]">
-                <div className="flex items-center gap-3.5">
+              <div className="group nb-card-sheen w-full rounded-2xl bg-white border border-slate-200/85 p-5 shadow-[0_14px_34px_-16px_rgba(15,23,42,0.14),0_4px_0_0_#F1F5F9] transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_22px_40px_-18px_rgba(37,99,235,0.2)]">
+                <div className="relative z-10 flex items-center gap-3.5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-transform duration-300 group-hover:scale-110">
                     <Code2 className="h-5 w-5" />
                   </div>
@@ -647,11 +653,11 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                   enabled={launchReady}
                   className={dividerClasses}
                 >
-                  <div className="group flex items-start gap-3.5 px-5 py-5 transition-colors duration-200 hover:bg-slate-50/70 rounded-2xl">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-110">
+                  <div className="group nb-card-sheen flex items-start gap-3.5 px-5 py-5 transition-colors duration-200 hover:bg-slate-50/70 rounded-2xl">
+                    <div className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-110 group-hover:-rotate-3">
                       <Icon className="h-5 w-5 stroke-[2]" />
                     </div>
-                    <div>
+                    <div className="relative z-10">
                       <h3 className="font-display text-[15px] font-bold text-[#0F172A]">
                         {title}
                       </h3>

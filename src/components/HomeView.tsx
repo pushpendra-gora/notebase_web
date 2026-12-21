@@ -188,10 +188,12 @@ export function HomeView({
                   immediate
                   className="pr-3 sm:pr-4"
                 >
-                  <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A]">
-                    8 Sems
-                  </p>
-                  <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">1st to 4th Year</p>
+                  <div className="group transition-transform duration-200 hover:-translate-y-0.5">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                      8 Sems
+                    </p>
+                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">1st to 4th Year</p>
+                  </div>
                 </ScrollReveal>
                 <ScrollReveal
                   direction="up"
@@ -201,10 +203,12 @@ export function HomeView({
                   immediate
                   className="px-3 sm:px-4"
                 >
-                  <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A]">
-                    7 Branches
-                  </p>
-                  <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">+ 1st Yr Groups</p>
+                  <div className="group transition-transform duration-200 hover:-translate-y-0.5">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                      7 Branches
+                    </p>
+                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">+ 1st Yr Groups</p>
+                  </div>
                 </ScrollReveal>
                 <ScrollReveal
                   direction="left"
@@ -214,10 +218,12 @@ export function HomeView({
                   immediate
                   className="pl-3 sm:pl-4"
                 >
-                  <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A]">
-                    100% Free
-                  </p>
-                  <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">Offline &amp; Ad-Free</p>
+                  <div className="group transition-transform duration-200 hover:-translate-y-0.5">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                      100% Free
+                    </p>
+                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">Offline &amp; Ad-Free</p>
+                  </div>
                 </ScrollReveal>
               </div>
             </div>
