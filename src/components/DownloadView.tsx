@@ -90,12 +90,12 @@ function HighlightTile({
     <div ref={triggerRef}>
       <div
         ref={innerRef}
-        className="flex flex-col items-center text-center gap-2.5 rounded-2xl bg-white border border-slate-200/80 px-3 py-4 shadow-[0_8px_18px_-12px_rgba(15,23,42,0.14)] opacity-0 will-change-transform"
+        className="group nb-card-sheen flex flex-col items-center text-center gap-2.5 rounded-2xl bg-white border border-slate-200/80 px-3 py-4 shadow-[0_8px_18px_-12px_rgba(15,23,42,0.14)] opacity-0 will-change-transform transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_14px_26px_-14px_rgba(79,70,229,0.22)]"
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+        <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-200 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-110 group-hover:-rotate-3">
           <Icon className="h-5 w-5 stroke-[2]" />
         </div>
-        <span className="text-xs font-semibold text-[#0F172A] leading-snug">
+        <span className="relative z-10 text-xs font-semibold text-[#0F172A] leading-snug">
           {label}
         </span>
       </div>
@@ -145,7 +145,10 @@ export function DownloadView({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#ECE8FF]/70 blur-3xl"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full nb-aura-drift"
+        style={{
+          background: 'radial-gradient(circle, rgba(236,232,255,0.7) 0%, transparent 70%)',
+        }}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
@@ -237,27 +240,27 @@ export function DownloadView({
                 <button
                   type="button"
                   onClick={() => onOpenDownload('windows-student')}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Monitor className="h-4 w-4 text-[#0F172A]" />
+                  <Monitor className="h-4 w-4 text-[#0F172A] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
                   Student EXE
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onOpenDownload('windows-coordinator')}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Monitor className="h-4 w-4 text-[#0F172A]" />
+                  <Monitor className="h-4 w-4 text-[#0F172A] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
                   Coordinator EXE
                 </button>
 
                 <button
                   type="button"
                   onClick={handleHowToInstall}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Info className="h-4 w-4 text-[#0F172A]" />
+                  <Info className="h-4 w-4 text-[#0F172A] transition-transform duration-200 group-hover:scale-110 group-hover:rotate-12" />
                   How to Install?
                 </button>
               </div>
@@ -342,9 +345,9 @@ export function DownloadView({
                     delay={idx * 0.06}
                     enabled={launchReady}
                   >
-                    <div className="flex items-center justify-between px-5 lg:px-6 py-5">
+                    <div className="group flex items-center justify-between px-5 lg:px-6 py-5 transition-colors duration-200 hover:bg-slate-50/70">
                       <div className="flex items-start gap-3.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111827] text-xs font-bold text-white tabular-nums shadow-xs">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111827] text-xs font-bold text-white tabular-nums shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:bg-[#4F46E5]">
                           {item.step}
                         </span>
                         <div className="min-w-0">
@@ -360,7 +363,7 @@ export function DownloadView({
                       {idx < INSTALLATION_STEPS.length - 1 && (
                         <div
                           aria-hidden="true"
-                          className="hidden md:flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ml-2"
+                          className="hidden md:flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ml-2 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#4F46E5]"
                         >
                           <ArrowRight className="h-3.5 w-3.5" />
                         </div>

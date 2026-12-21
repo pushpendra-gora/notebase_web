@@ -52,6 +52,93 @@
   border-radius: 9999px;
 }
 
+/* Scroll-independent, GPU-composited ambient & micro-interaction animations */
+@keyframes nb-aura-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+@keyframes nb-aura-drift-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(1.05);
+  }
+}
+
+@keyframes nb-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.nb-aura-drift {
+  animation: nb-aura-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nb-aura-drift-alt {
+  animation: nb-aura-drift-alt 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nb-pulse-ring {
+  animation: nb-pulse-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Diagonal glossy hover sheen using pseudo-element so layout & scroll stay untouched */
+.nb-btn-sheen,
+.nb-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.nb-btn-sheen::after,
+.nb-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nb-btn-sheen::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+}
+
+.nb-card-sheen::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(238, 242, 255, 0.65) 50%,
+    transparent 100%
+  );
+}
+
+.nb-btn-sheen:hover::after,
+.nb-card-sheen:hover::after {
+  transform: translate3d(120%, 0, 0) skewX(-18deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

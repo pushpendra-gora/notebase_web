@@ -41,7 +41,10 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
               onClick={() => onNavigate('home')}
               className="group flex items-center gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] rounded-xl"
             >
-              <BrandLogo size="sm" />
+              <BrandLogo
+                size="sm"
+                className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
+              />
               <span className="font-display text-xl font-extrabold tracking-tight text-[#0F172A]">
                 {NOTEBASE_CONFIG.appName}
               </span>
@@ -105,10 +108,10 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
                   href={NOTEBASE_CONFIG.webAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
                 >
                   <span>Student Web Portal</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                  <ExternalLink className="h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F172A]" />
                 </a>
               </li>
               <li>
@@ -116,43 +119,43 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
                   href={NOTEBASE_CONFIG.coordinatorPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
                 >
                   <span>Coordinator Portal</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                  <ExternalLink className="h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F172A]" />
                 </a>
               </li>
               <li className="pt-1 flex flex-col items-start gap-2">
                 <button
                   type="button"
                   onClick={() => onOpenDownload('student')}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E293B] cursor-pointer tabular-nums"
+                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1E293B] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
                   <span>NoteBase Student APK ({studentVersion})</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenDownload('coordinator')}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E293B] cursor-pointer tabular-nums"
+                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1E293B] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
                   <span>NoteBase Coordinator APK ({coordinatorVersion})</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenDownload('windows-student')}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-colors hover:bg-slate-50 cursor-pointer tabular-nums"
+                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-all duration-200 hover:bg-slate-50 hover:border-indigo-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
                 >
-                  <Monitor className="h-3.5 w-3.5" />
+                  <Monitor className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
                   <span>NoteBase Student EXE (Windows)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenDownload('windows-coordinator')}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-colors hover:bg-slate-50 cursor-pointer tabular-nums"
+                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-all duration-200 hover:bg-slate-50 hover:border-indigo-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
                 >
-                  <Monitor className="h-3.5 w-3.5" />
+                  <Monitor className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
                   <span>NoteBase Coordinator EXE (Windows)</span>
                 </button>
               </li>

@@ -63,14 +63,14 @@ export function HomeView({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full"
+        className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full nb-aura-drift"
         style={{
           background: 'radial-gradient(circle, rgba(235,229,255,0.65) 0%, transparent 70%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-40 right-1/4 h-80 w-80 rounded-full"
+        className="pointer-events-none absolute top-40 right-1/4 h-80 w-80 rounded-full nb-aura-drift-alt"
         style={{
           background: 'radial-gradient(circle, rgba(230,238,255,0.55) 0%, transparent 70%)',
         }}
@@ -90,7 +90,11 @@ export function HomeView({
                 immediate
                 className="mb-2"
               >
-                <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#4F46E5]">
+                <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#4F46E5]">
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="nb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#6366F1]" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4F46E5]" />
+                  </span>
                   Government Engineering College Barmer
                 </p>
               </ScrollReveal>
@@ -157,18 +161,18 @@ export function HomeView({
                   <button
                     type="button"
                     onClick={onOpenWindowsDownload}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Monitor className="h-4 w-4 stroke-[2.2] text-[#0F172A]" />
+                    <Monitor className="h-4 w-4 stroke-[2.2] text-[#0F172A] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
                     Download for Windows
                   </button>
 
                   <button
                     type="button"
                     onClick={onOpenPortals}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#0F172A]" />
+                    <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#0F172A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     Portal Links
                   </button>
                 </div>
@@ -262,10 +266,10 @@ export function HomeView({
                 <button
                   type="button"
                   onClick={() => onNavigate('features')}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors cursor-pointer"
+                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors cursor-pointer"
                 >
                   <span>See all features</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </button>
               </ScrollReveal>
             </div>
@@ -281,20 +285,20 @@ export function HomeView({
                 enabled={launchReady}
                 className="h-full"
               >
-                <div className="group relative h-full rounded-3xl bg-[#FBFAFE] p-7 border border-slate-200/80 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.16)] transition-all duration-200 hover:-translate-y-1 hover:bg-white hover:border-indigo-200 hover:shadow-[0_22px_38px_-18px_rgba(79,70,229,0.2)]">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/80 text-[#0F172A] shadow-2xs transition-colors duration-200 group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A]">
+                <div className="group nb-card-sheen relative h-full rounded-3xl bg-[#FBFAFE] p-7 border border-slate-200/80 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:border-indigo-200 hover:shadow-[0_22px_38px_-18px_rgba(79,70,229,0.22)]">
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/80 text-[#0F172A] shadow-2xs transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A] group-hover:scale-110 group-hover:-rotate-6">
                       <Icon className="h-5 w-5 stroke-[2]" />
                     </div>
-                    <span className="font-display text-xs font-extrabold tracking-widest text-slate-300 group-hover:text-[#4F46E5] transition-colors tabular-nums">
+                    <span className="font-display text-xs font-extrabold tracking-widest text-slate-300 group-hover:text-[#4F46E5] group-hover:scale-110 transition-all duration-200 tabular-nums">
                       {number}
                     </span>
                   </div>
 
-                  <h3 className="mt-6 font-display text-lg font-bold text-[#0F172A]">
+                  <h3 className="relative z-10 mt-6 font-display text-lg font-bold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors duration-200">
                     {title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+                  <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#475569]">
                     {description}
                   </p>
                 </div>

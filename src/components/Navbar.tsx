@@ -82,7 +82,7 @@ export function Navbar({
           >
             <BrandLogo
               size="md"
-              className="transition-transform duration-200 group-hover:scale-105"
+              className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
             />
             <span className="font-display text-xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
               {NOTEBASE_CONFIG.appName}
@@ -98,9 +98,10 @@ export function Navbar({
           {NAV_ITEMS.map((item) => {
             const isActive = activePage === item.id;
             return (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 onClick={() => handleSelect(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative px-4 py-1.5 rounded-full text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] ${
@@ -115,7 +116,7 @@ export function Navbar({
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </nav>

@@ -95,10 +95,10 @@ export function PortalLinksModal({ open, onClose }: PortalLinksModalProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onClose}
-                  className="group flex items-start justify-between gap-3 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80 hover:bg-white hover:border-[#111827] hover:shadow-sm transition-all"
+                  className="group nb-card-sheen flex items-start justify-between gap-3 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80 hover:bg-white hover:border-[#111827] hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] transition-all duration-200"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 text-[#0F172A] group-hover:bg-[#111827] group-hover:text-white group-hover:border-[#111827] transition-colors">
+                  <div className="relative z-10 flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 text-[#0F172A] group-hover:bg-[#111827] group-hover:text-white group-hover:border-[#111827] group-hover:scale-110 group-hover:-rotate-3 transition-all duration-200">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
@@ -108,7 +108,7 @@ export function PortalLinksModal({ open, onClose }: PortalLinksModalProps) {
                       </p>
                     </div>
                   </div>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0F172A] mt-1 transition-colors" />
+                  <ExternalLink className="relative z-10 h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0F172A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 mt-1 transition-all duration-200" />
                 </a>
               ))}
             </div>
