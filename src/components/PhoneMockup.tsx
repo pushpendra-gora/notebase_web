@@ -5,7 +5,6 @@ import {
   animate,
   motion,
   useMotionValue,
-  useScroll,
   useSpring,
   useTransform,
 } from 'motion/react';
@@ -27,13 +26,26 @@ const DEFAULT_ROT_Y = -14;
 const DEFAULT_ROT_X = 7;
 const DRAG_THRESHOLD_PX = 5;
 
-// Solid rounded titanium mid-layers bridging front (+8px) and back (-8px) with half the composite cost
-const CHASSIS_SLICES = [8, 4, 0, -4, -8];
+// Lightweight 3D titanium mid-layers bridging front (+8px) and back (-8px)
+const CHASSIS_SLICES = [6, 0, -6];
 
 function formatDeviceTime(date: Date): string {
   const hours = date.getHours() % 12 || 12;
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${hours}:${minutes}`;
+}
+
+function DeviceClock() {
+  const [deviceTime, setDeviceTime] = useState(() => formatDeviceTime(new Date()));
+
+  useEffect(() => {
+    const syncClock = () => setDeviceTime(formatDeviceTime(new Date()));
+    syncClock();
+    const timer = window.setInterval(syncClock, 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <span>{deviceTime}</span>;
 }
 
 export function PhoneMockup({
@@ -46,25 +58,9 @@ export function PhoneMockup({
   const [loadTimedOut, setLoadTimedOut] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [show3DLogo, setShow3DLogo] = useState(false);
-  const [deviceTime, setDeviceTime] = useState(() => formatDeviceTime(new Date()));
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const scrubWrapRef = useRef<HTMLDivElement>(null);
-
-  // Subtle scroll-linked floating parallax as user scrolls past the hero
-  const { scrollYProgress } = useScroll({
-    target: wrapperRef,
-    offset: ['start end', 'end start'],
-  });
-  const parallaxY = useTransform(scrollYProgress, [0, 1], [16, -24]);
-
-  // Keep phone status bar synced with the user's live local device clock
-  useEffect(() => {
-    const syncClock = () => setDeviceTime(formatDeviceTime(new Date()));
-    syncClock();
-    const timer = window.setInterval(syncClock, 5000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   // Show a helpful direct-open fallback if the embedded live portal is unreachable after 10s
   useEffect(() => {
@@ -410,12 +406,9 @@ export function PhoneMockup({
 
   return (
     <div ref={wrapperRef} className="relative flex flex-col items-center justify-center py-2">
-      <motion.div style={{ y: parallaxY }}>
         <div
           ref={scrubWrapRef}
-          className={`relative flex flex-col items-center justify-center will-change-transform ${
-            scrollScrub ? 'opacity-0' : ''
-          }`}
+          className="relative flex flex-col items-center justify-center will-change-transform"
         >
         <motion.div
           initial={scrollScrub ? false : { opacity: 0, x: 46, y: 44, scale: 0.86 }}
@@ -533,7 +526,7 @@ export function PhoneMockup({
               <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[35px] bg-[#f3effb]">
                 {/* Top Android Status Bar */}
                 <div className="relative z-20 flex items-center justify-between px-5 pt-2.5 pb-1.5 bg-[#f3effb] text-[11px] font-semibold text-slate-800 tabular-nums select-none shrink-0">
-                  <span>{deviceTime}</span>
+                  <DeviceClock />
                   <span
                     aria-hidden="true"
                     className="absolute left-1/2 top-2 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#0F1117]"
@@ -714,7 +707,6 @@ export function PhoneMockup({
       </div>
         </motion.div>
         </div>
-      </motion.div>
     </div>
   );
 }

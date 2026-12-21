@@ -3,13 +3,14 @@ import {
   ArrowRight,
   Download,
   Info,
+  Monitor,
   Shield,
   Smartphone,
   WifiOff,
   Zap,
 } from 'lucide-react';
 import {
-  ApkTarget,
+  DownloadModalTarget,
   INSTALLATION_STEPS,
   NOTEBASE_CONFIG,
 } from '../config/notebaseConfig';
@@ -27,7 +28,7 @@ const StudyStack3D = lazy(() =>
 interface DownloadViewProps {
   launchReady?: boolean;
   asSection?: boolean;
-  onOpenDownload: (target?: ApkTarget) => void;
+  onOpenDownload: (target?: DownloadModalTarget) => void;
 }
 
 const HIGHLIGHTS = [
@@ -232,6 +233,24 @@ export function DownloadView({
                   <Download className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
                   Coordinator APK
                 </Button3D>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenDownload('windows-student')}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Monitor className="h-4 w-4 text-[#0F172A]" />
+                  Student EXE
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenDownload('windows-coordinator')}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Monitor className="h-4 w-4 text-[#0F172A]" />
+                  Coordinator EXE
+                </button>
 
                 <button
                   type="button"
