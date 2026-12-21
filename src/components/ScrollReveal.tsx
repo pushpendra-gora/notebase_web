@@ -122,6 +122,8 @@ export function ScrollReveal({
       if (scatter < 0.001) {
         inner.style.transform = 'none';
         inner.style.opacity = '1';
+      } else if (arrange <= 0.002) {
+        inner.style.opacity = '0';
       } else {
         inner.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
         inner.style.opacity = opacity.toFixed(3);

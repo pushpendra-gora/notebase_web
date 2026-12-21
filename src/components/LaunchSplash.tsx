@@ -7,7 +7,7 @@ interface LaunchSplashProps {
   onComplete: () => void;
 }
 
-const SPLASH_DURATION_MS = 1150;
+const SPLASH_DURATION_MS = 950;
 
 export function LaunchSplash({ onComplete }: LaunchSplashProps) {
   const completedRef = useRef(false);
@@ -30,24 +30,21 @@ export function LaunchSplash({ onComplete }: LaunchSplashProps) {
       return;
     }
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const timer = window.setTimeout(finish, SPLASH_DURATION_MS);
 
     return () => {
       window.clearTimeout(timer);
-      document.body.style.overflow = prevOverflow;
     };
   }, []);
 
   return (
     <motion.div
       key="launch-splash"
-      initial={{ y: '0%' }}
+      initial={{ opacity: 1 }}
       exit={{
-        y: '-100%',
-        transition: { duration: 0.48, ease: [0.76, 0, 0.24, 1] },
+        opacity: 0,
+        scale: 1.02,
+        transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
       }}
       aria-hidden="true"
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#FBFAFE] select-none pointer-events-none"
@@ -78,10 +75,10 @@ export function LaunchSplash({ onComplete }: LaunchSplashProps) {
       >
         <div style={{ perspective: 1000 }} className="relative flex items-center justify-center">
           <motion.div
-            initial={{ opacity: 0, scale: 0.68, rotateY: -220, rotateX: 16 }}
-            animate={{ opacity: 1, scale: [0.68, 1.06, 1], rotateY: 0, rotateX: 0 }}
+            initial={{ opacity: 0, scale: 0.88, rotateY: -90, rotateX: 8 }}
+            animate={{ opacity: 1, scale: 1, rotateY: 0, rotateX: 0 }}
             transition={{
-              duration: 0.86,
+              duration: 0.7,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="rounded-[30px] bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#070B14] p-3.5 shadow-[0_28px_56px_-16px_rgba(15,23,42,0.45)] ring-1 ring-white/20"

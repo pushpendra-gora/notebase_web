@@ -14,7 +14,6 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 import { Logo3DMedallion } from './Logo3DMedallion';
@@ -157,12 +156,6 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
     tgtTiltY: 0,
     radius: 152,
   });
-
-  const { scrollYProgress } = useScroll({
-    target: orbitStageRef,
-    offset: ['start end', 'end start'],
-  });
-  const orbitParallaxY = useTransform(scrollYProgress, [0, 1], [6, -16]);
 
   // 60fps Zero-Re-Render Circular Orbit + Real-Time Scroll-Scrubbed Mid-Air Scattering
   useEffect(() => {
@@ -540,9 +533,8 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
             ref={orbitStageRef}
             className="lg:col-span-6 flex items-center justify-center lg:pt-6"
           >
-            <motion.div
+            <div
               ref={wheelRef}
-              style={{ y: orbitParallaxY }}
               onPointerDown={handleStagePointerDown}
               onPointerMove={handleStagePointerMove}
               onPointerUp={handleStagePointerUp}
@@ -628,7 +620,7 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
 

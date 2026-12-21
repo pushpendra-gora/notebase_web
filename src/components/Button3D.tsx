@@ -16,7 +16,7 @@ interface Button3DProps {
 }
 
 const DRAG_THRESHOLD_PX = 6;
-const EXTRUSION_SLICES = [6, 4.6, 3.2, 1.8, 0.4, -1, -2.4, -3.8, -5.2, -6.2];
+const EXTRUSION_SLICES = [6, 3, 0, -3, -6];
 
 export function Button3D({
   onClick,
@@ -114,28 +114,22 @@ export function Button3D({
     const triggerDampedOscillation = () => {
       if (stateRef.current.active) return;
       stopReturnAnims();
-      const oscTimes = [0, 0.15, 0.31, 0.47, 0.63, 0.78, 0.9, 1];
+      const oscTimes = [0, 0.2, 0.42, 0.65, 0.84, 1];
       returnAnimsRef.current = [
-        animate(targetRotY, [0, -22, 18, -12, 7.5, -3.5, 1.4, 0], {
-          duration: 1.55,
+        animate(targetRotY, [0, -16, 12, -7, 2.5, 0], {
+          duration: 0.95,
           delay: oscillateDelay,
           times: oscTimes,
           ease: 'easeInOut',
         }),
-        animate(targetRotZ, [0, -6, 5, -3.4, 2.0, -1.0, 0.4, 0], {
-          duration: 1.55,
+        animate(targetRotZ, [0, -4.2, 3.2, -1.8, 0.7, 0], {
+          duration: 0.95,
           delay: oscillateDelay,
           times: oscTimes,
           ease: 'easeInOut',
         }),
-        animate(targetRotX, [0, 9, -6.5, 4.2, -2.4, 1.1, -0.4, 0], {
-          duration: 1.55,
-          delay: oscillateDelay,
-          times: oscTimes,
-          ease: 'easeInOut',
-        }),
-        animate(targetLift, [0, -6, 2.5, -3.5, 1.5, -0.9, 0.3, 0], {
-          duration: 1.55,
+        animate(targetLift, [0, -4.5, 1.8, -2, 0.6, 0], {
+          duration: 0.95,
           delay: oscillateDelay,
           times: oscTimes,
           ease: 'easeInOut',
@@ -320,7 +314,7 @@ export function Button3D({
         <span
           aria-hidden="true"
           style={{ transform: 'translateZ(-14px) translateY(8px)' }}
-          className={`pointer-events-none absolute inset-0 bg-slate-900/30 blur-md ${radiusClass}`}
+          className={`pointer-events-none absolute inset-0 bg-slate-900/20 shadow-[0_8px_18px_rgba(15,23,42,0.22)] ${radiusClass}`}
         />
 
         {/* Dense Solid 3D Extruded Depth Slices (watertight rounded edges) */}

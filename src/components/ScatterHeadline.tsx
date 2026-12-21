@@ -69,7 +69,8 @@ interface TokenNode {
   kind: 'word' | 'space';
   value: string;
   className?: string;
-  chars?: Array<{ ch: string; letterIndex: number; vectorIndex: number }>;
+  wordIndex?: number;
+  vectorIndex?: number;
 }
 
 export function ScatterHeadline({
@@ -85,7 +86,7 @@ export function ScatterHeadline({
 }: ScatterHeadlineProps) {
   const HeadingTag = as;
   const triggerRef = useRef<HTMLElement | null>(null);
-  const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const curArrangeRef = useRef(immediate ? 1 : 0);
   const hasSettledOnceRef = useRef(immediate);
 
@@ -93,7 +94,7 @@ export function ScatterHeadline({
     .map((seg) => `${seg.text}\u0000${seg.className ?? ''}`)
     .join('\u0001');
 
-  const { fullText, tokens, totalLetters } = useMemo(() => {
+  const { fullText, tokens, totalWords } = useMemo(() => {
     const parsedSegments: HeadlineSegment[] = segmentsKey
       .split('\u0001')
       .map((entry) => {
@@ -105,7 +106,6 @@ export function ScatterHeadline({
       });
 
     const builtTokens: TokenNode[] = [];
-    let letterIndex = 0;
     let wordIndex = 0;
     let combined = '';
 
@@ -117,18 +117,14 @@ export function ScatterHeadline({
         if (/^\s+$/.test(part)) {
           builtTokens.push({ kind: 'space', value: part });
         } else {
-          const chars = Array.from(part).map((ch) => {
-            // Prime stride guarantees adjacent letters always fly in from contrasting sides
-            const vectorIndex = (letterIndex * 3 + wordIndex * 2) % LETTER_VECTORS.length;
-            const entry = { ch, letterIndex, vectorIndex };
-            letterIndex += 1;
-            return entry;
-          });
+          // Prime stride guarantees adjacent words always fly in from contrasting sides
+          const vectorIndex = (wordIndex * 3) % LETTER_VECTORS.length;
           builtTokens.push({
             kind: 'word',
             value: part,
             className: seg.className,
-            chars,
+            wordIndex,
+            vectorIndex,
           });
           wordIndex += 1;
         }
@@ -138,12 +134,12 @@ export function ScatterHeadline({
     return {
       fullText: combined,
       tokens: builtTokens,
-      totalLetters: letterIndex,
+      totalWords: wordIndex,
     };
   }, [segmentsKey]);
 
-  // Keep refs array length synchronized with total letters
-  letterRefs.current.length = totalLetters;
+  // Keep refs array length synchronized with total words
+  wordRefs.current.length = totalWords;
 
   useEffect(() => {
     const prefersReduced =
@@ -151,8 +147,8 @@ export function ScatterHeadline({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
-      for (let i = 0; i < totalLetters; i += 1) {
-        const el = letterRefs.current[i];
+      for (let i = 0; i < totalWords; i += 1) {
+        const el = wordRefs.current[i];
         if (el) {
           el.style.transform = 'none';
           el.style.opacity = '1';
@@ -163,16 +159,14 @@ export function ScatterHeadline({
 
     const baseAmp = INTENSITY_SCALE[intensity];
     const stagger = Math.min(delay * 0.85, 0.18);
-    // Spread per-letter flight across a graceful cascade while keeping every letter synchronized to scroll
-    const letterStaggerSpan = totalLetters > 1 ? Math.min(0.36, 0.16 + totalLetters * 0.007) : 0;
+    // Spread per-word flight across a graceful cascade while keeping every word synchronized to scroll
+    const wordStaggerSpan = totalWords > 1 ? Math.min(0.32, 0.14 + totalWords * 0.025) : 0;
 
     // Precompute vector indices once per mount
     const vectorIndices: number[] = [];
     for (const tok of tokens) {
-      if (tok.kind === 'word' && tok.chars) {
-        for (const c of tok.chars) {
-          vectorIndices.push(c.vectorIndex);
-        }
+      if (tok.kind === 'word' && tok.vectorIndex !== undefined) {
+        vectorIndices.push(tok.vectorIndex);
       }
     }
 
@@ -181,12 +175,12 @@ export function ScatterHeadline({
       const amp = baseAmp * viewportScale;
       const yBias = exitSide === 'top' ? -18 * amp : 18 * amp;
 
-      for (let i = 0; i < totalLetters; i += 1) {
-        const el = letterRefs.current[i];
+      for (let i = 0; i < totalWords; i += 1) {
+        const el = wordRefs.current[i];
         if (!el) continue;
 
-        const offset = totalLetters > 1 ? (i / (totalLetters - 1)) * letterStaggerSpan : 0;
-        const rawT = clamp01((clamped - offset) / Math.max(0.001, 1 - letterStaggerSpan));
+        const offset = totalWords > 1 ? (i / (totalWords - 1)) * wordStaggerSpan : 0;
+        const rawT = clamp01((clamped - offset) / Math.max(0.001, 1 - wordStaggerSpan));
 
         if (rawT >= 0.998) {
           el.style.transform = 'none';
@@ -194,16 +188,12 @@ export function ScatterHeadline({
           continue;
         }
 
-        const vec = LETTER_VECTORS[vectorIndices[i] ?? (i % LETTER_VECTORS.length)];
-
         if (rawT <= 0.002) {
-          const sx = vec.dx * amp;
-          const sy = vec.dy * amp + yBias;
           el.style.opacity = '0';
-          el.style.transform = `perspective(900px) translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotateX(${(vec.rotX * amp).toFixed(1)}deg) rotateY(${(vec.rotY * amp).toFixed(1)}deg) rotateZ(${(vec.rotZ * amp).toFixed(1)}deg) scale(0.46)`;
           continue;
         }
 
+        const vec = LETTER_VECTORS[vectorIndices[i] ?? (i % LETTER_VECTORS.length)];
         const eased = easeOutQuart(rawT);
         const inv = 1 - eased;
         const arc = Math.sin(Math.PI * eased);
@@ -271,7 +261,7 @@ export function ScatterHeadline({
     });
 
     return unsub;
-  }, [tokens, totalLetters, enabled, delay, intensity]);
+  }, [tokens, totalWords, enabled, delay, intensity]);
 
   const innerContent = (
     <>
@@ -284,19 +274,12 @@ export function ScatterHeadline({
           return (
             <span
               key={`wd-${tokIdx}`}
-              className={`inline-block whitespace-nowrap ${tok.className ?? ''}`}
+              ref={(el) => {
+                wordRefs.current[tok.wordIndex!] = el;
+              }}
+              className={`inline-block whitespace-nowrap ${tok.className ?? ''} ${immediate ? '' : 'opacity-0'}`}
             >
-              {tok.chars!.map((c) => (
-                <span
-                  key={c.letterIndex}
-                  ref={(el) => {
-                    letterRefs.current[c.letterIndex] = el;
-                  }}
-                  className={`inline-block ${immediate ? '' : 'opacity-0'}`}
-                >
-                  {c.ch}
-                </span>
-              ))}
+              {tok.value}
             </span>
           );
         })}
