@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Monitor, Phone } from 'lucide-react';
+import { Download, ExternalLink, Monitor, Phone, Smartphone } from 'lucide-react';
 import { DownloadModalTarget, NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
 import { useLatestApkManifest } from '../hooks/useLatestApkManifest';
 import { BrandLogo } from './BrandLogo';
@@ -17,6 +17,11 @@ const NAV_LINKS: { id: PageId; label: string }[] = [
   { id: 'about', label: 'About' },
 ];
 
+const PORTAL_LINKS = [
+  { label: 'Student Web Portal', url: NOTEBASE_CONFIG.webAppUrl },
+  { label: 'Coordinator Portal', url: NOTEBASE_CONFIG.coordinatorPortalUrl },
+] as const;
+
 export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) {
   const year = new Date().getFullYear();
   const { manifest } = useLatestApkManifest();
@@ -24,17 +29,35 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
   const coordinatorVersion =
     manifest?.coordinator?.version ?? NOTEBASE_CONFIG.coordinatorApk.version;
 
+  const androidDownloads: Array<{
+    target: DownloadModalTarget;
+    label: string;
+    meta: string;
+  }> = [
+    { target: 'student', label: 'Student APK', meta: studentVersion },
+    { target: 'coordinator', label: 'Coordinator APK', meta: coordinatorVersion },
+  ];
+
+  const windowsDownloads: Array<{
+    target: DownloadModalTarget;
+    label: string;
+    meta: string;
+  }> = [
+    { target: 'windows-student', label: 'Student EXE', meta: 'Win' },
+    { target: 'windows-coordinator', label: 'Coordinator EXE', meta: 'Win' },
+  ];
+
   return (
     <footer className="bg-[#F3F4F6] text-[#475569] border-t border-slate-200/90">
       <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 sm:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Brand & Mission */}
           <ScrollReveal
             direction="right"
             distance={32}
             duration={0.55}
             isFooter
-            className="md:col-span-5 flex flex-col items-start"
+            className="sm:col-span-2 lg:col-span-4 flex flex-col items-start"
           >
             <button
               type="button"
@@ -60,10 +83,10 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
           <ScrollReveal
             direction="up"
             distance={28}
-            delay={0.07}
+            delay={0.05}
             duration={0.55}
             isFooter
-            className="md:col-span-3"
+            className="lg:col-span-2"
           >
             <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
               Navigation
@@ -90,76 +113,101 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
             </ul>
           </ScrollReveal>
 
-          {/* Live Portals & Android App */}
+          {/* Live Web Portals */}
+          <ScrollReveal
+            direction="up"
+            distance={28}
+            delay={0.09}
+            duration={0.55}
+            isFooter
+            className="lg:col-span-2"
+          >
+            <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+              Web Portals
+            </h3>
+            <ul className="mt-4 space-y-2.5">
+              {PORTAL_LINKS.map(({ label, url }) => (
+                <li key={label}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
+                  >
+                    <span>{label}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F172A]" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </ScrollReveal>
+
+          {/* Organized App Downloads (Android & Windows) */}
           <ScrollReveal
             direction="left"
             distance={32}
             delay={0.12}
             duration={0.55}
             isFooter
-            className="md:col-span-4"
+            className="sm:col-span-2 lg:col-span-4"
           >
             <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              Portals &amp; App
+              App Downloads
             </h3>
-            <ul className="mt-4 space-y-2.5">
-              <li>
-                <a
-                  href={NOTEBASE_CONFIG.webAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
-                >
-                  <span>Student Web Portal</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F172A]" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={NOTEBASE_CONFIG.coordinatorPortalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
-                >
-                  <span>Coordinator Portal</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F172A]" />
-                </a>
-              </li>
-              <li className="pt-1 flex flex-col items-start gap-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenDownload('student')}
-                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1E293B] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
-                >
-                  <Download className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
-                  <span>NoteBase Student APK ({studentVersion})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDownload('coordinator')}
-                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1E293B] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
-                >
-                  <Download className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
-                  <span>NoteBase Coordinator APK ({coordinatorVersion})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDownload('windows-student')}
-                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-all duration-200 hover:bg-slate-50 hover:border-indigo-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
-                >
-                  <Monitor className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
-                  <span>NoteBase Student EXE (Windows)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDownload('windows-coordinator')}
-                  className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-all duration-200 hover:bg-slate-50 hover:border-indigo-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
-                >
-                  <Monitor className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
-                  <span>NoteBase Coordinator EXE (Windows)</span>
-                </button>
-              </li>
-            </ul>
+
+            <div className="mt-4 space-y-3.5">
+              {/* Android APKs */}
+              <div>
+                <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <Smartphone className="h-3.5 w-3.5 text-[#0F172A]" />
+                  Android (.apk)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {androidDownloads.map(({ target, label, meta }) => (
+                    <button
+                      key={target}
+                      type="button"
+                      onClick={() => onOpenDownload(target)}
+                      className="group nb-btn-sheen inline-flex items-center justify-between gap-2 rounded-xl bg-[#111827] px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#1E293B] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <Download className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
+                        <span className="truncate">{label}</span>
+                      </span>
+                      <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/90">
+                        {meta}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Windows Installers */}
+              <div>
+                <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <Monitor className="h-3.5 w-3.5 text-[#0F172A]" />
+                  Windows (.exe)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {windowsDownloads.map(({ target, label, meta }) => (
+                    <button
+                      key={target}
+                      type="button"
+                      onClick={() => onOpenDownload(target)}
+                      className="group nb-btn-sheen inline-flex items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-[#0F172A] border border-slate-300 shadow-xs transition-all duration-200 hover:bg-slate-50 hover:border-indigo-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums"
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <Monitor className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
+                        <span className="truncate">{label}</span>
+                      </span>
+                      <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                        {meta}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </ScrollReveal>
         </div>
 
