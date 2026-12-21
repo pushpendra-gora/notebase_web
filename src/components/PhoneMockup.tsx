@@ -113,7 +113,7 @@ export function PhoneMockup({
     const wrapped = ((((deg + 180) % 360) + 360) % 360) - 180;
     return wrapped;
   });
-  const sheenX = useTransform(wrappedRotY, [-90, 90], ['130%', '-30%']);
+  const sheenX = useTransform(wrappedRotY, [-90, 90], [260, -140]);
   const shadowShiftX = useTransform(wrappedRotY, [-90, 90], [32, -32]);
 
   const stopReturnAnims = useCallback(() => {
@@ -167,7 +167,9 @@ export function PhoneMockup({
     [stopReturnAnims, targetRotX, targetRotY]
   );
 
-  // Continuous scroll-scrubbing for 3D Phone + full 360° spin on every screen entry
+  const lastScrubScatterRef = useRef(-1);
+
+  // Continuous scroll-scrubbing for 3D Phone (play entrance tilt once; no sudden jump on re-scroll)
   useScrollScrubRef(
     wrapperRef,
     { isStage: true, enabled: scrollScrub && launchReady },
@@ -188,6 +190,10 @@ export function PhoneMockup({
 
       const eased = 1 - Math.pow(1 - clamp01(p), 3);
       const scatter = 1 - eased;
+      if (Math.abs(scatter - lastScrubScatterRef.current) < 0.0008) {
+        return;
+      }
+      lastScrubScatterRef.current = scatter;
 
       if (scrubWrapRef.current) {
         const tx = 110 * scatter;
@@ -202,14 +208,11 @@ export function PhoneMockup({
         scrubWrapRef.current.style.opacity = clamp01(p / 0.38).toFixed(3);
       }
 
-      // Whenever the phone enters the viewport (initial launch or scrolling back onto screen), perform a full 360° spin first
       if (p >= 0.26 && !wasOnScreenRef.current) {
         wasOnScreenRef.current = true;
         if (!dragStateRef.current.active) {
           triggerFull360Spin();
         }
-      } else if (p <= 0.14 && wasOnScreenRef.current) {
-        wasOnScreenRef.current = false;
       }
 
       if (!dragStateRef.current.active) {
@@ -428,7 +431,7 @@ export function PhoneMockup({
       <div
         onPointerDown={handleStagePointerDown}
         onDoubleClick={() => smoothReturnHome(1.2)}
-        className={`relative flex items-center justify-center py-3 sm:py-6 px-2 sm:px-6 select-none touch-none [perspective:1400px] ${
+        className={`relative flex items-center justify-center py-3 sm:py-6 px-2 sm:px-6 select-none touch-pan-y [perspective:1400px] ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -612,8 +615,8 @@ export function PhoneMockup({
                   {/* Subtle Specular Glass Reflection Across Screen */}
                   <motion.div
                     aria-hidden="true"
-                    style={{ left: sheenX }}
-                    className="pointer-events-none absolute top-0 -bottom-10 w-24 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    style={{ x: sheenX }}
+                    className="pointer-events-none absolute top-0 left-0 -bottom-10 w-24 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
                   />
 
                   {/* Interactive 3D NoteBase Logo Showcase triggered on Search touch */}

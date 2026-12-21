@@ -302,7 +302,7 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
       const tiltSettled = Math.abs(st.curTiltX) < 0.05 && Math.abs(st.curTiltY) < 0.05;
       const shouldContinue = prefersReducedMotion
         ? st.dragging || !tiltSettled
-        : isNearViewport || globalP > 0.002 || st.dragging;
+        : isNearViewport || st.dragging;
 
       if (shouldContinue) {
         frameId = requestAnimationFrame(tick);

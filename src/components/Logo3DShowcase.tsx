@@ -611,7 +611,7 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative flex-1 flex flex-col items-center justify-center touch-none ${
+        className={`relative flex-1 flex flex-col items-center justify-center touch-pan-y ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >

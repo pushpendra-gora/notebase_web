@@ -1264,10 +1264,13 @@ export function StudyStack3D({
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastRenderedHidden = false;
+    let lastScrubP = -1;
     sim.applyScrollScrub = (scrollP: number) => {
       const clamped = prefersReducedMotion ? 1 : clamp01(scrollP);
       const hidden = clamped <= 0.002;
       if (hidden && lastRenderedHidden) return;
+      if (Math.abs(clamped - lastScrubP) < 0.0008) return;
+      lastScrubP = clamped;
       lastRenderedHidden = hidden;
       sim.scrollProgress = clamped;
       sim.launchActive = false;
@@ -2086,7 +2089,7 @@ export function StudyStack3D({
             onPointerCancel={handlePointerUp}
             onPointerLeave={handlePointerLeave}
             onContextMenu={(e) => e.preventDefault()}
-            className={`relative z-10 w-[88%] sm:w-full mx-auto h-[350px] sm:h-[480px] touch-none overflow-visible ${cursorClass}`}
+            className={`relative z-10 w-[88%] sm:w-full mx-auto h-[350px] sm:h-[480px] touch-pan-y overflow-visible ${cursorClass}`}
           >
             <div
               ref={mountRef}
@@ -2125,7 +2128,7 @@ export function StudyStack3D({
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerLeave}
         onContextMenu={(e) => e.preventDefault()}
-        className={`relative z-10 w-[88%] sm:w-full mx-auto h-[350px] sm:h-[480px] touch-none overflow-visible ${cursorClass}`}
+        className={`relative z-10 w-[88%] sm:w-full mx-auto h-[350px] sm:h-[480px] touch-pan-y overflow-visible ${cursorClass}`}
       >
         <div
           ref={mountRef}

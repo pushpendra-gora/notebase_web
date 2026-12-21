@@ -670,7 +670,7 @@ export function Logo3DMedallion({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onContextMenu={(e) => e.preventDefault()}
-      className={`relative select-none touch-none ${className} ${
+      className={`relative select-none touch-pan-y ${className} ${
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >

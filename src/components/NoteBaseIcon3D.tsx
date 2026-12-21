@@ -403,6 +403,7 @@ export function NoteBaseIcon3D({
       requestRender();
     };
 
+    let lastScrubP = -1;
     st.applyScrollScrub = (p: number) => {
       st.scrollRawP = p;
       if (!st.introInitialized) {
@@ -421,6 +422,8 @@ export function NoteBaseIcon3D({
       st.assembleProgress = st.introActive ? p * st.introProgress : p;
       const hidden = st.assembleProgress <= 0.002 && !st.introActive;
       if (hidden && lastRenderedHidden) return;
+      if (!st.introActive && Math.abs(st.assembleProgress - lastScrubP) < 0.0008) return;
+      lastScrubP = st.assembleProgress;
       lastRenderedHidden = hidden;
       applyPartAssembly(st.assembleProgress);
       requestRender();
@@ -670,7 +673,7 @@ export function NoteBaseIcon3D({
         onPointerCancel={handlePointerUp}
         onContextMenu={(e) => e.preventDefault()}
         aria-label="Interactive 3D NoteBase Icon"
-        className={`relative h-full w-full select-none touch-none overflow-visible ${
+        className={`relative h-full w-full select-none touch-pan-y overflow-visible ${
           scrollScrub ? 'opacity-0' : ''
         } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       >

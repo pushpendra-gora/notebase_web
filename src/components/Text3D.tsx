@@ -595,6 +595,7 @@ export function Text3D({
     st.introProgress = playIntroOnMount ? 0 : 1;
 
     let lastRenderedHidden = false;
+    let lastScrubP = -1;
     st.applyScrollScrub = (p: number) => {
       st.scrollProgress = p;
       if (playIntroOnMount && !st.introInitialized) {
@@ -611,6 +612,8 @@ export function Text3D({
       const effectiveP = st.introActive ? p * st.introProgress : p;
       const hidden = effectiveP <= 0.002 && !st.introActive;
       if (hidden && lastRenderedHidden) return;
+      if (!st.introActive && Math.abs(effectiveP - lastScrubP) < 0.0008) return;
+      lastScrubP = effectiveP;
       lastRenderedHidden = hidden;
       applyScrubPose(effectiveP);
       st.requestRender();
@@ -1049,7 +1052,7 @@ export function Text3D({
             onPointerCancel={handlePointerUp}
             onDoubleClick={() => startGlideHome(1.2)}
             onContextMenu={(e) => e.preventDefault()}
-            className={`relative w-full select-none touch-none ${stageClassName} ${
+            className={`relative w-full select-none touch-pan-y ${stageClassName} ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
@@ -1106,7 +1109,7 @@ export function Text3D({
         onPointerCancel={handlePointerUp}
         onDoubleClick={() => startGlideHome(1.2)}
         onContextMenu={(e) => e.preventDefault()}
-        className={`relative w-full select-none touch-none ${stageClassName} ${
+        className={`relative w-full select-none touch-pan-y ${stageClassName} ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
