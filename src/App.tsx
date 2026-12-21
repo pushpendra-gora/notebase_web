@@ -7,6 +7,7 @@ import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useRef, u
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
+import { LaunchSplash } from './components/LaunchSplash';
 import { Navbar } from './components/Navbar';
 import { DownloadModalTarget, PageId } from './config/notebaseConfig';
 import { useNearViewport, wakeScrollTasks } from './hooks/usePartScrollProgress';
@@ -109,7 +110,12 @@ export default function App() {
   const [downloadTarget, setDownloadTarget] = useState<DownloadModalTarget>('android');
   const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [portalModalLoaded, setPortalModalLoaded] = useState(false);
-  const launchReady = true;
+  const [showSplash, setShowSplash] = useState(true);
+  const launchReady = !showSplash;
+
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
 
   const openDownloadModal = useCallback((target: DownloadModalTarget = 'android') => {
     setDownloadTarget(target);
@@ -225,6 +231,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBFAFE] text-[#0F172A]">
+      {/* Fast 60fps Studio Launch Curtain */}
+      <AnimatePresence>
+        {showSplash && <LaunchSplash onComplete={handleSplashComplete} />}
+      </AnimatePresence>
+
       {/* Subtle 2px Studio Scroll Progress Bar */}
       <motion.div
         aria-hidden="true"
