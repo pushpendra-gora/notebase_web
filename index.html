@@ -9,7 +9,21 @@
       name="description"
       content="Access Notes, PYQs, Lab Manual, and Video Lectures across 4 years, 8 semesters, and 7 engineering branches — free, offline-ready, and no login."
     />
-    <meta name="theme-color" content="#111827" />
+    <meta name="theme-color" content="#4F46E5" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('notebase-theme');
+          if (t === 'studio' || t === 'ocean' || t === 'emerald' || t === 'midnight') {
+            document.documentElement.setAttribute('data-theme', t);
+          } else {
+            document.documentElement.setAttribute('data-theme', 'studio');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'studio');
+        }
+      })();
+    </script>
 
     <!-- OpenGraph / WhatsApp / Telegram / Discord / LinkedIn Link Preview -->
     <meta property="og:type" content="website" />

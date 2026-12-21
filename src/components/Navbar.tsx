@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Palette, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
+import { THEME_OPTIONS, useTheme } from '../hooks/useTheme';
 import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
@@ -24,6 +25,7 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { theme, cycleTheme, currentTheme } = useTheme();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -121,8 +123,38 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Right: Mobile Drawer Toggle */}
+        {/* Right: 4-Theme Toggle Pill & Mobile Drawer Toggle */}
         <div className="flex items-center justify-end gap-2">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={cycleTheme}
+            title={`Switch theme (Current: ${currentTheme.label})`}
+            aria-label={`Switch theme, current theme is ${currentTheme.label}`}
+            className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-slate-100/80 px-3 py-1.5 text-xs font-semibold text-[#0F172A] border border-slate-200/80 shadow-2xs transition-all duration-200 hover:bg-white hover:border-indigo-200 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+          >
+            <Palette className="h-3.5 w-3.5 shrink-0 text-[#4F46E5] transition-transform duration-300 group-hover:rotate-12" />
+            <span className="hidden sm:inline-block min-w-[52px] text-left">
+              {currentTheme.label}
+            </span>
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {THEME_OPTIONS.map((opt) => {
+                const isSelected = opt.id === theme;
+                return (
+                  <span
+                    key={opt.id}
+                    style={{ backgroundColor: opt.dotColor }}
+                    className={`rounded-full transition-all duration-200 ${
+                      isSelected
+                        ? 'h-2.5 w-2.5 ring-2 ring-white shadow-xs scale-110'
+                        : 'h-1.5 w-1.5 opacity-45 group-hover:opacity-75'
+                    }`}
+                  />
+                );
+              })}
+            </span>
+          </motion.button>
+
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

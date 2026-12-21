@@ -147,7 +147,7 @@ export function DownloadView({
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full nb-aura-drift"
         style={{
-          background: 'radial-gradient(circle, rgba(236,232,255,0.7) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
         }}
       />
 

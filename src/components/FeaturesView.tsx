@@ -168,14 +168,14 @@ export function FeaturesView({
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full nb-aura-drift"
         style={{
-          background: 'radial-gradient(circle, rgba(236,232,255,0.65) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
         }}
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full nb-aura-drift-alt"
         style={{
-          background: 'radial-gradient(circle, rgba(232,239,254,0.65) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--nb-aura-2) 0%, transparent 70%)',
         }}
       />
 

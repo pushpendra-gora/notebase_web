@@ -29,7 +29,7 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
 
   return (
     <div
-      className={`overflow-hidden bg-white ring-1 ring-slate-200/80 shadow-sm shrink-0 flex items-center justify-center ${SIZE_CLASSES[size]} ${className}`}
+      className={`nb-preserve-light overflow-hidden bg-white ring-1 ring-slate-200/80 shadow-sm shrink-0 flex items-center justify-center ${SIZE_CLASSES[size]} ${className}`}
     >
       <img
         src={NOTEBASE_CONFIG.logoPath}

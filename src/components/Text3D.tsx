@@ -5,6 +5,7 @@ import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { motion } from 'motion/react';
 import displayFontJson from '../assets/displayExtraBoldFont.json';
 import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { getActiveTheme, getThemeOption } from '../hooks/useTheme';
 import { detectSoftwareGl } from '../utils/noteBaseLogo3D';
 
 interface Text3DProps {
@@ -820,6 +821,25 @@ export function Text3D({
 
     st.requestRender = requestRender;
 
+    const applyThemeMaterials = () => {
+      const opt = getThemeOption(getActiveTheme());
+      if (opt.isDark) {
+        faceMaterial.color.setHex(0xf8fafc);
+        sideMaterial.color.setHex(0x94a3b8);
+      } else {
+        faceMaterial.color.setHex(0x05070c);
+        sideMaterial.color.setHex(0x131b2b);
+      }
+      rimLight.color.setHex(opt.accentHex);
+    };
+    applyThemeMaterials();
+
+    const handleThemeChange = () => {
+      applyThemeMaterials();
+      requestRender();
+    };
+    window.addEventListener('notebase-theme-change', handleThemeChange);
+
     updateSizeAndFraming();
 
     const resizeObserver = new ResizeObserver(() => {
@@ -829,6 +849,7 @@ export function Text3D({
 
     return () => {
       disposed = true;
+      window.removeEventListener('notebase-theme-change', handleThemeChange);
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       resizeObserver.disconnect();

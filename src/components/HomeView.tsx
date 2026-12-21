@@ -65,14 +65,14 @@ export function HomeView({
         aria-hidden="true"
         className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full nb-aura-drift"
         style={{
-          background: 'radial-gradient(circle, rgba(235,229,255,0.65) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
         }}
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-40 right-1/4 h-80 w-80 rounded-full nb-aura-drift-alt"
         style={{
-          background: 'radial-gradient(circle, rgba(230,238,255,0.55) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--nb-aura-2) 0%, transparent 70%)',
         }}
       />
 
@@ -90,7 +90,7 @@ export function HomeView({
                 immediate
                 className="mb-2"
               >
-                <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#4F46E5]">
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#4F46E5] border border-slate-200/80 shadow-xs">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="nb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#6366F1]" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4F46E5]" />

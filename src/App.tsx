@@ -248,11 +248,14 @@ export default function App() {
         {showSplash && <LaunchSplash onComplete={handleSplashComplete} />}
       </AnimatePresence>
 
-      {/* Subtle 2px Studio Scroll Progress Bar */}
+      {/* Subtle 2.5px Studio Scroll Progress Bar */}
       <motion.div
         aria-hidden="true"
-        style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#60A5FA] pointer-events-none"
+        style={{
+          scaleX,
+          background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
+        }}
+        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left pointer-events-none"
       />
 
       <Navbar

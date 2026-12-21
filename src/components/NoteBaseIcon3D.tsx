@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
+import { getActiveTheme, getThemeOption } from '../hooks/useTheme';
 import {
   buildNoteBaseLineSculpture,
   createSoftShadowTexture,
@@ -137,6 +138,17 @@ export function NoteBaseIcon3D({
 
     // 4. Sculpted 3D NoteBase Line Logo (18 individual flying pieces) + Grounding Contact Shadow
     const sculpture = buildNoteBaseLineSculpture();
+    const applyIconTheme = () => {
+      const opt = getThemeOption(getActiveTheme());
+      sculpture.setThemeStyle(opt.isDark);
+      rimLight.color.setHex(opt.accentHex);
+    };
+    applyIconTheme();
+    const handleIconThemeChange = () => {
+      applyIconTheme();
+      st.requestRender();
+    };
+    window.addEventListener('notebase-theme-change', handleIconThemeChange);
     const logoPivot = new THREE.Group();
     logoPivot.add(sculpture.root);
     logoPivot.position.y = 0.08;
@@ -498,6 +510,7 @@ export function NoteBaseIcon3D({
 
     return () => {
       disposed = true;
+      window.removeEventListener('notebase-theme-change', handleIconThemeChange);
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       ro.disconnect();

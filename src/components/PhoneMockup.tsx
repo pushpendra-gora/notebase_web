@@ -526,7 +526,7 @@ export function PhoneMockup({
             {/* Matte Obsidian Bezel */}
             <div className="relative h-full w-full rounded-[42.5px] bg-[#11131A] p-[7.5px]">
               {/* Phone Screen Container */}
-              <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[35px] bg-[#f3effb]">
+              <div className="nb-preserve-light relative flex h-full w-full flex-col overflow-hidden rounded-[35px] bg-[#f3effb]">
                 {/* Top Android Status Bar */}
                 <div className="relative z-20 flex items-center justify-between px-5 pt-2.5 pb-1.5 bg-[#f3effb] text-[11px] font-semibold text-slate-800 tabular-nums select-none shrink-0">
                   <DeviceClock />
