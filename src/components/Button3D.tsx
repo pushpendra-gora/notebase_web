@@ -323,7 +323,7 @@ export function Button3D({
             key={z}
             aria-hidden="true"
             style={{ transform: `translateZ(${z}px)` }}
-            className={`pointer-events-none absolute inset-0 border ${
+            className={`nb-btn3d-side pointer-events-none absolute inset-0 border ${
               z > 0
                 ? 'bg-[#1F2937] border-slate-600/50'
                 : 'bg-[#090D16] border-slate-800/70'
@@ -338,7 +338,7 @@ export function Button3D({
             transform: 'rotateY(180deg) translateZ(7px)',
             backfaceVisibility: 'hidden',
           }}
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1F2937] to-[#0F172A] border border-white/15 text-xs font-bold tracking-wider text-white/85 ${radiusClass}`}
+          className={`nb-btn3d-side pointer-events-none absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1F2937] to-[#0F172A] border border-white/15 text-xs font-bold tracking-wider text-white/85 ${radiusClass}`}
         >
           NoteBase APK
         </span>
@@ -349,7 +349,7 @@ export function Button3D({
             transform: 'translateZ(7px)',
             backfaceVisibility: 'hidden',
           }}
-          className={`group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-gradient-to-b from-[#232A3B] via-[#111827] to-[#080C15] border border-white/20 text-base font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_28px_-10px_rgba(15,23,42,0.5)] whitespace-nowrap shrink-0 ${radiusClass} ${className}`}
+          className={`nb-btn3d-face group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-gradient-to-b from-[#232A3B] via-[#111827] to-[#080C15] border border-white/20 text-base font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_28px_-10px_rgba(15,23,42,0.5)] whitespace-nowrap shrink-0 ${radiusClass} ${className}`}
         >
           <span
             aria-hidden="true"

@@ -140,7 +140,7 @@ export function NoteBaseIcon3D({
     const sculpture = buildNoteBaseLineSculpture();
     const applyIconTheme = () => {
       const opt = getThemeOption(getActiveTheme());
-      sculpture.setThemeStyle(opt.isDark);
+      sculpture.setThemeStyle(opt.faceHex, opt.coilHex);
       rimLight.color.setHex(opt.accentHex);
     };
     applyIconTheme();

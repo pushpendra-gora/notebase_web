@@ -64,7 +64,7 @@ export interface SculpturePiece {
 export function buildNoteBaseLineSculpture(): {
   root: THREE.Group;
   pieces: SculpturePiece[];
-  setThemeStyle: (isDark: boolean) => void;
+  setThemeStyle: (faceHex: number, coilHex: number) => void;
   dispose: () => void;
 } {
   const root = new THREE.Group();
@@ -410,10 +410,10 @@ export function buildNoteBaseLineSculpture(): {
   return {
     root,
     pieces,
-    setThemeStyle: (isDark: boolean) => {
-      mainMat.color.setHex(isDark ? 0xf8fafc : 0x0b1120);
-      coilMat.color.setHex(isDark ? 0xcbd5e1 : 0x111827);
-      foldMat.color.setHex(isDark ? 0x94a3b8 : 0x0f172a);
+    setThemeStyle: (faceHex: number, coilHex: number) => {
+      mainMat.color.setHex(faceHex);
+      coilMat.color.setHex(coilHex);
+      foldMat.color.setHex(coilHex);
     },
     dispose: () => {
       geometries.forEach((g) => g.dispose());

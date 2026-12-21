@@ -24,25 +24,31 @@
 }
 
 [data-theme='ocean'] {
-  --nb-canvas: #f2f8ff;
-  --nb-footer: #e7f1fd;
+  --nb-canvas: #e6f2ff;
+  --nb-surface: #f7fbff;
+  --nb-footer: #d9ebff;
+  --nb-ink: #082f49;
+  --nb-muted: #335c7d;
   --nb-accent: #0284c7;
   --nb-accent-2: #0ea5e9;
-  --nb-accent-soft: #e0f2fe;
-  --nb-aura-1: rgba(186, 230, 253, 0.68);
-  --nb-aura-2: rgba(191, 219, 254, 0.62);
-  --nb-ring-soft: rgba(2, 132, 199, 0.16);
+  --nb-accent-soft: #bae6fd;
+  --nb-aura-1: rgba(56, 189, 248, 0.32);
+  --nb-aura-2: rgba(14, 165, 233, 0.25);
+  --nb-ring-soft: rgba(2, 132, 199, 0.24);
 }
 
 [data-theme='emerald'] {
-  --nb-canvas: #f3fbf7;
-  --nb-footer: #e6f5ee;
+  --nb-canvas: #e6f6ee;
+  --nb-surface: #f6fcf9;
+  --nb-footer: #d7efe3;
+  --nb-ink: #064e3b;
+  --nb-muted: #2d6a56;
   --nb-accent: #059669;
-  --nb-accent-2: #0d9488;
-  --nb-accent-soft: #d1fae5;
-  --nb-aura-1: rgba(167, 243, 208, 0.6);
-  --nb-aura-2: rgba(204, 251, 241, 0.6);
-  --nb-ring-soft: rgba(5, 150, 105, 0.16);
+  --nb-accent-2: #10b981;
+  --nb-accent-soft: #a7f3d0;
+  --nb-aura-1: rgba(16, 185, 129, 0.28);
+  --nb-aura-2: rgba(20, 184, 166, 0.24);
+  --nb-ring-soft: rgba(5, 150, 105, 0.24);
 }
 
 [data-theme='midnight'] {
@@ -199,9 +205,47 @@
   background-color: var(--nb-canvas) !important;
 }
 
+[data-theme='ocean'] .bg-white:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-white\/95:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-white\/85:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-\[\#F8FAFC\]:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-white:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-white\/95:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-white\/85:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-\[\#F8FAFC\]:not(.nb-preserve-light) {
+  background-color: var(--nb-surface) !important;
+}
+
 [data-theme='ocean'] .bg-\[\#F3F4F6\],
 [data-theme='emerald'] .bg-\[\#F3F4F6\] {
   background-color: var(--nb-footer) !important;
+}
+
+[data-theme='ocean'] .bg-slate-100:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-slate-100\/80:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-\[\#EFF6FF\]:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-\[\#EFF6FF\]\/85:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-\[\#DBEAFE\]\/75:not(.nb-preserve-light),
+[data-theme='ocean'] .bg-\[\#BFDBFE\]\/55:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-slate-100:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-slate-100\/80:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-\[\#EFF6FF\]:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-\[\#EFF6FF\]\/85:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-\[\#DBEAFE\]\/75:not(.nb-preserve-light),
+[data-theme='emerald'] .bg-\[\#BFDBFE\]\/55:not(.nb-preserve-light) {
+  background-color: var(--nb-accent-soft) !important;
+}
+
+[data-theme='ocean'] .text-\[\#0F172A\]:not(.nb-preserve-light *):not(.nb-preserve-light),
+[data-theme='emerald'] .text-\[\#0F172A\]:not(.nb-preserve-light *):not(.nb-preserve-light) {
+  color: var(--nb-ink) !important;
+}
+
+[data-theme='ocean'] .text-\[\#475569\]:not(.nb-preserve-light *),
+[data-theme='ocean'] .text-\[\#334155\]:not(.nb-preserve-light *),
+[data-theme='emerald'] .text-\[\#475569\]:not(.nb-preserve-light *),
+[data-theme='emerald'] .text-\[\#334155\]:not(.nb-preserve-light *) {
+  color: var(--nb-muted) !important;
 }
 
 [data-theme='ocean'] .text-\[\#4F46E5\],
@@ -211,19 +255,87 @@
   color: var(--nb-accent) !important;
 }
 
-[data-theme='ocean'] .bg-\[\#EFF6FF\],
-[data-theme='emerald'] .bg-\[\#EFF6FF\] {
-  background-color: var(--nb-accent-soft) !important;
-}
-
 [data-theme='ocean'] .bg-\[\#4F46E5\],
-[data-theme='emerald'] .bg-\[\#4F46E5\] {
+[data-theme='ocean'] .bg-\[\#111827\]:not(.nb-preserve-light *),
+[data-theme='emerald'] .bg-\[\#4F46E5\],
+[data-theme='emerald'] .bg-\[\#111827\]:not(.nb-preserve-light *) {
   background-color: var(--nb-accent) !important;
 }
 
 [data-theme='ocean'] .bg-\[\#6366F1\],
 [data-theme='emerald'] .bg-\[\#6366F1\] {
   background-color: var(--nb-accent-2) !important;
+}
+
+[data-theme='ocean'] .border-slate-200\/70,
+[data-theme='ocean'] .border-slate-200\/75,
+[data-theme='ocean'] .border-slate-200\/80,
+[data-theme='ocean'] .border-slate-200\/85,
+[data-theme='ocean'] .border-slate-200\/90,
+[data-theme='ocean'] .border-blue-300\/70,
+[data-theme='emerald'] .border-slate-200\/70,
+[data-theme='emerald'] .border-slate-200\/75,
+[data-theme='emerald'] .border-slate-200\/80,
+[data-theme='emerald'] .border-slate-200\/85,
+[data-theme='emerald'] .border-slate-200\/90,
+[data-theme='emerald'] .border-blue-300\/70 {
+  border-color: var(--nb-ring-soft) !important;
+}
+
+[data-theme='ocean'] .surface-grid {
+  background-image: radial-gradient(rgba(2, 132, 199, 0.12) 1px, transparent 1px);
+}
+
+[data-theme='emerald'] .surface-grid {
+  background-image: radial-gradient(rgba(5, 150, 105, 0.12) 1px, transparent 1px);
+}
+
+[data-theme='ocean'] .nb-btn3d-face {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 52%, #075985 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 28px -10px rgba(2, 132, 199, 0.45) !important;
+}
+
+[data-theme='ocean'] .nb-btn3d-side {
+  background-color: #0c4a6e !important;
+  border-color: rgba(125, 211, 252, 0.4) !important;
+}
+
+[data-theme='emerald'] .nb-btn3d-face {
+  background: linear-gradient(180deg, #10b981 0%, #059669 52%, #064e3b 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 28px -10px rgba(5, 150, 105, 0.45) !important;
+}
+
+[data-theme='emerald'] .nb-btn3d-side {
+  background-color: #064e3b !important;
+  border-color: rgba(110, 231, 183, 0.4) !important;
+}
+
+[data-theme='midnight'] .nb-btn3d-face {
+  background: linear-gradient(180deg, #6366f1 0%, #4f46e5 52%, #312e81 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 14px 28px -10px rgba(79, 70, 229, 0.52) !important;
+}
+
+[data-theme='midnight'] .nb-btn3d-side {
+  background-color: #312e81 !important;
+  border-color: rgba(165, 180, 252, 0.4) !important;
+}
+
+[data-theme='ocean'] .nb-card-sheen::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(14, 165, 233, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+[data-theme='emerald'] .nb-card-sheen::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(16, 185, 129, 0.14) 50%,
+    transparent 100%
+  );
 }
 
 [data-theme='midnight'] .bg-\[\#FBFAFE\] {

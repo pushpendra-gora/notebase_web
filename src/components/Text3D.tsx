@@ -823,13 +823,8 @@ export function Text3D({
 
     const applyThemeMaterials = () => {
       const opt = getThemeOption(getActiveTheme());
-      if (opt.isDark) {
-        faceMaterial.color.setHex(0xf8fafc);
-        sideMaterial.color.setHex(0x94a3b8);
-      } else {
-        faceMaterial.color.setHex(0x05070c);
-        sideMaterial.color.setHex(0x131b2b);
-      }
+      faceMaterial.color.setHex(opt.faceHex);
+      sideMaterial.color.setHex(opt.sideHex);
       rimLight.color.setHex(opt.accentHex);
     };
     applyThemeMaterials();
