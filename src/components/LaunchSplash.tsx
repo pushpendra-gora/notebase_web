@@ -83,7 +83,7 @@ export function LaunchSplash({ onComplete }: LaunchSplashProps) {
             }}
             className="rounded-[30px] bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#070B14] p-3.5 shadow-[0_28px_56px_-16px_rgba(15,23,42,0.45)] ring-1 ring-white/20"
           >
-            <div className="rounded-[20px] bg-white p-2 shadow-inner">
+            <div className="nb-preserve-light rounded-[20px] bg-white p-2 shadow-inner">
               <BrandLogo size="xl" className="ring-0 shadow-none" />
             </div>
           </motion.div>
@@ -130,7 +130,10 @@ export function LaunchSplash({ onComplete }: LaunchSplashProps) {
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.92, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#0F172A] via-[#4F46E5] to-[#2563EB]"
+            style={{
+              background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
+            }}
+            className="h-full w-full origin-left rounded-full"
           />
         </div>
       </motion.div>

@@ -229,7 +229,10 @@ export function FeaturesView({
             >
               <div
                 aria-hidden="true"
-                className="mx-auto lg:mx-0 mt-6 h-1 w-14 rounded-full bg-gradient-to-r from-[#0F172A] via-[#4F46E5] to-[#0F172A]"
+                style={{
+                  background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2), var(--nb-accent))',
+                }}
+                className="mx-auto lg:mx-0 mt-6 h-1 w-14 rounded-full"
               />
             </ScrollReveal>
           </div>
