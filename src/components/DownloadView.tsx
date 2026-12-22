@@ -289,20 +289,14 @@ export function DownloadView({
           </div>
 
           {/* Right Interactive 3D Study Book Stack & Graduation Cap with Real-Time Scroll-Scrubbing */}
-          <div ref={stackStageRef} className="lg:col-span-5 flex flex-col items-center lg:items-end">
-            <div className="flex flex-col items-center w-full">
-              {stackNearViewport ? (
-                <Suspense fallback={<div className="h-[340px] sm:h-[380px] w-full" />}>
-                  <StudyStack3D launchReady={launchReady} scrollScrub />
-                </Suspense>
-              ) : (
-                <div className="h-[340px] sm:h-[380px] w-full" />
-              )}
-              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#475569] border border-slate-200/80 shadow-2xs select-none">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" aria-hidden="true" />
-                Drag 3D study stack to rotate
-              </p>
-            </div>
+          <div ref={stackStageRef} className="lg:col-span-5 flex justify-center lg:justify-end">
+            {stackNearViewport ? (
+              <Suspense fallback={<div className="h-[340px] sm:h-[380px] w-full" />}>
+                <StudyStack3D launchReady={launchReady} scrollScrub />
+              </Suspense>
+            ) : (
+              <div className="h-[340px] sm:h-[380px] w-full" />
+            )}
           </div>
         </div>
 

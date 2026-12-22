@@ -229,21 +229,15 @@ export function HomeView({
             </div>
 
             {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing & Theme Spotlight */}
-            <div className="relative z-10 lg:col-span-6 flex flex-col items-center lg:items-end">
-              <div className="relative flex flex-col items-center">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
-                  style={{
-                    background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
-                  }}
-                />
-                <PhoneMockup launchReady={launchReady} scrollScrub />
-                <p className="relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#475569] border border-slate-200/80 shadow-2xs select-none">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" aria-hidden="true" />
-                  Drag to rotate 3D phone · Tap screen for live app
-                </p>
-              </div>
+            <div className="relative z-10 lg:col-span-6 flex justify-center lg:justify-end">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
+                style={{
+                  background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
+                }}
+              />
+              <PhoneMockup launchReady={launchReady} scrollScrub />
             </div>
           </div>
         </div>
