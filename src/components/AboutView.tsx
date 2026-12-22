@@ -627,10 +627,6 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                 ))}
               </div>
             </div>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#475569] border border-slate-200/80 shadow-2xs select-none">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" aria-hidden="true" />
-              Drag 3D ring to rotate · Hover cards to pause
-            </p>
           </div>
         </div>
 
