@@ -32,7 +32,13 @@ interface DownloadModalProps {
 }
 
 interface InstallerOption {
-  id: 'student' | 'coordinator' | 'windows-student' | 'windows-coordinator';
+  id:
+    | 'student'
+    | 'coordinator'
+    | 'admin'
+    | 'windows-student'
+    | 'windows-coordinator'
+    | 'windows-admin';
   title: string;
   appName: string;
   version: string;
@@ -122,11 +128,38 @@ export function DownloadModal({
     isApk: false,
   };
 
+  const adminApkOption: InstallerOption = {
+    id: 'admin',
+    title: 'Admin APK',
+    appName: NOTEBASE_CONFIG.adminApk.appName,
+    version: NOTEBASE_CONFIG.adminApk.version,
+    fileSize: NOTEBASE_CONFIG.adminApk.fileSize,
+    minOs: NOTEBASE_CONFIG.adminApk.minAndroid,
+    packageName: NOTEBASE_CONFIG.adminApk.packageName,
+    downloadUrl: NOTEBASE_CONFIG.adminApk.apkDownloadUrl,
+    summary: 'Admin Android app to oversee and manage NoteBase operations.',
+    isApk: false,
+  };
+
+  const adminExeOption: InstallerOption = {
+    id: 'windows-admin',
+    title: 'Admin Setup (.exe)',
+    appName: NOTEBASE_CONFIG.windowsExe.admin.appName,
+    version: NOTEBASE_CONFIG.windowsExe.admin.version,
+    fileSize: NOTEBASE_CONFIG.windowsExe.admin.fileSize,
+    minOs: NOTEBASE_CONFIG.windowsExe.admin.minOs,
+    packageName: NOTEBASE_CONFIG.windowsExe.admin.packageName,
+    downloadUrl: NOTEBASE_CONFIG.windowsExe.admin.downloadUrl,
+    summary: 'Desktop Windows installer for NoteBase administration.',
+    isApk: false,
+  };
+
   const isPicker = target === 'android' || target === 'windows';
   const isWindowsMode =
     target === 'windows' ||
     target === 'windows-student' ||
-    target === 'windows-coordinator';
+    target === 'windows-coordinator' ||
+    target === 'windows-admin';
 
   const pickerOptions =
     target === 'android'
@@ -135,14 +168,15 @@ export function DownloadModal({
         ? [studentExeOption, coordinatorExeOption]
         : [];
 
-  const singleOption: InstallerOption =
-    target === 'coordinator'
-      ? coordinatorApkOption
-      : target === 'windows-student'
-        ? studentExeOption
-        : target === 'windows-coordinator'
-          ? coordinatorExeOption
-          : studentApkOption;
+  const singleOptionsByTarget: Record<string, InstallerOption> = {
+    student: studentApkOption,
+    coordinator: coordinatorApkOption,
+    admin: adminApkOption,
+    'windows-student': studentExeOption,
+    'windows-coordinator': coordinatorExeOption,
+    'windows-admin': adminExeOption,
+  };
+  const singleOption: InstallerOption = singleOptionsByTarget[target] ?? studentApkOption;
 
   useEffect(() => {
     downloadReqIdRef.current += 1;

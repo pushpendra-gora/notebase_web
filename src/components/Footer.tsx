@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Monitor, Phone, Smartphone } from 'lucide-react';
+import { Download, ExternalLink, Monitor, Phone, ShieldCheck, Smartphone } from 'lucide-react';
 import { DownloadModalTarget, NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
 import { useLatestApkManifest } from '../hooks/useLatestApkManifest';
 import { BrandLogo } from './BrandLogo';
@@ -45,6 +45,16 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
   }> = [
     { target: 'windows-student', label: 'Student EXE', meta: 'Win' },
     { target: 'windows-coordinator', label: 'Coordinator EXE', meta: 'Win' },
+  ];
+
+  const adminDownloads: Array<{
+    target: DownloadModalTarget;
+    label: string;
+    meta: string;
+    isExe: boolean;
+  }> = [
+    { target: 'admin', label: 'Admin APK', meta: 'APK', isExe: false },
+    { target: 'windows-admin', label: 'Admin EXE', meta: 'Win', isExe: true },
   ];
 
   return (
@@ -201,6 +211,46 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
                         <span className="truncate">{label}</span>
                       </span>
                       <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                        {meta}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Admin Installers (Footer Only) */}
+              <div>
+                <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#0F172A]" />
+                  Admin (.apk / .exe)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {adminDownloads.map(({ target, label, meta, isExe }) => (
+                    <button
+                      key={target}
+                      type="button"
+                      onClick={() => onOpenDownload(target)}
+                      className={`group nb-btn-sheen inline-flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer tabular-nums ${
+                        isExe
+                          ? 'bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50 hover:border-indigo-200'
+                          : 'bg-[#111827] text-white hover:bg-[#1E293B]'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        {isExe ? (
+                          <Monitor className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
+                        )}
+                        <span className="truncate">{label}</span>
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                          isExe
+                            ? 'bg-slate-100 text-slate-600'
+                            : 'bg-white/15 text-white/90'
+                        }`}
+                      >
                         {meta}
                       </span>
                     </button>
