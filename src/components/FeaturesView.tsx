@@ -1,17 +1,20 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   BookOpen,
   CloudUpload,
+  ExternalLink,
   FileText,
   Layers,
   Shield,
   WifiOff,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ENGINEERING_BRANCHES,
   FEATURES_LIST,
   FIRST_YEAR_GROUPS,
   FeatureItem,
+  NOTEBASE_CONFIG,
   PLATFORM_SPECS,
 } from '../config/notebaseConfig';
 import { clamp01, useNearViewport, useScrollScrubRef } from '../hooks/usePartScrollProgress';
@@ -149,6 +152,27 @@ export function FeaturesView({
   const dividerLineRef = useRef<HTMLDivElement>(null);
   const iconStageRef = useRef<HTMLDivElement>(null);
   const iconNearViewport = useNearViewport(iconStageRef, '500px 0px');
+  const [selectedTrack, setSelectedTrack] = useState<string>(ENGINEERING_BRANCHES[0]);
+  const isFirstYear = (FIRST_YEAR_GROUPS as readonly string[]).includes(selectedTrack);
+
+  const renderTrackChip = (name: string) => {
+    const active = selectedTrack === name;
+    return (
+      <button
+        key={name}
+        type="button"
+        aria-pressed={active}
+        onClick={() => setSelectedTrack(name)}
+        className={`inline-flex items-center rounded-xl px-3 py-1.5 text-xs font-semibold border shadow-2xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:scale-[0.97] ${
+          active
+            ? 'bg-[#111827] text-white border-[#111827] shadow-sm'
+            : 'bg-[#FBFAFE] text-[#0F172A] border-slate-200/85 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5]'
+        }`}
+      >
+        {name}
+      </button>
+    );
+  };
 
   useScrollScrubRef(dividerRef, { enabled: launchReady }, (p) => {
     const line = dividerLineRef.current;
@@ -316,14 +340,7 @@ export function FeaturesView({
                 1st Year Groups (Sem 1–2)
               </h3>
               <div className="mt-3 flex flex-wrap gap-2">
-                {FIRST_YEAR_GROUPS.map((group) => (
-                  <span
-                    key={group}
-                    className="inline-flex items-center rounded-xl bg-[#FBFAFE] border border-slate-200/85 px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5]"
-                  >
-                    {group}
-                  </span>
-                ))}
+                {FIRST_YEAR_GROUPS.map(renderTrackChip)}
               </div>
             </ScrollReveal>
 
@@ -338,17 +355,40 @@ export function FeaturesView({
                 2nd–4th Year Engineering Branches (Sem 3–8)
               </h3>
               <div className="mt-3 flex flex-wrap gap-2">
-                {ENGINEERING_BRANCHES.map((branch) => (
-                  <span
-                    key={branch}
-                    className="inline-flex items-center rounded-xl bg-[#FBFAFE] border border-slate-200/85 px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5]"
-                  >
-                    {branch}
-                  </span>
-                ))}
+                {ENGINEERING_BRANCHES.map(renderTrackChip)}
               </div>
             </ScrollReveal>
           </div>
+
+          {/* Interactive Selected Branch / Group Quick Summary Bar */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedTrack}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-[#FBFAFE] border border-slate-200/80 px-5 py-4"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4F46E5]">
+                  {isFirstYear ? '1st Year Foundation · Sem 1–2' : 'Branch Resources · Sem 3–8'}
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-[#0F172A]">
+                  {selectedTrack} — Notes, PYQs, Lab Manuals &amp; Topic Lectures Ready
+                </p>
+              </div>
+              <a
+                href={NOTEBASE_CONFIG.webAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group nb-btn-sheen inline-flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0 rounded-xl bg-[#111827] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+              >
+                <span>Open in Portal</span>
+                <ExternalLink className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

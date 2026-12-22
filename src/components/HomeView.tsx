@@ -228,8 +228,15 @@ export function HomeView({
               </div>
             </div>
 
-            {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing */}
+            {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing & Theme Spotlight */}
             <div className="relative z-10 lg:col-span-6 flex justify-center lg:justify-end">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
+                style={{
+                  background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
+                }}
+              />
               <PhoneMockup launchReady={launchReady} scrollScrub />
             </div>
           </div>

@@ -549,6 +549,18 @@ html[data-theme]:not([data-theme='studio']):not([data-theme='midnight']) .nb-car
   --tw-ring-color: rgba(129, 140, 248, 0.45) !important;
 }
 
+html[data-theme]:not([data-theme='studio']) [aria-pressed='true'] {
+  background-color: var(--nb-accent) !important;
+  border-color: var(--nb-accent) !important;
+  color: #ffffff !important;
+}
+
+[data-theme='midnight'] [aria-pressed='true'] {
+  background-color: #4f46e5 !important;
+  border-color: #6366f1 !important;
+  color: #ffffff !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
