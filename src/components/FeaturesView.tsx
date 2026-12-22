@@ -114,6 +114,12 @@ function FeatureCardItem({
             className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
           >
             <span className="block h-full w-full -translate-x-full bg-gradient-to-r from-transparent via-blue-50/75 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+            <span
+              style={{
+                background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
+              }}
+              className="absolute top-0 inset-x-7 h-[2.5px] rounded-full origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
+            />
           </span>
 
           <div className="relative z-10">

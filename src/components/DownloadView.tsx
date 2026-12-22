@@ -1,9 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  ChevronDown,
   Download,
-  HelpCircle,
   Info,
   Monitor,
   Shield,
@@ -11,7 +9,6 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   DownloadModalTarget,
   INSTALLATION_STEPS,
@@ -40,25 +37,6 @@ const HIGHLIGHTS = [
   { label: 'No Login · Ad-Free', icon: Shield },
   { label: 'Fast & Lightweight', icon: Zap },
 ];
-
-const DOWNLOAD_FAQS = [
-  {
-    q: 'Is NoteBase free and safe to install?',
-    a: 'Yes, 100% free, ad-free, and requires no login. Official Student and Coordinator APK/EXE installers are served directly over HTTPS.',
-  },
-  {
-    q: 'Do downloaded notes & PYQs work offline?',
-    a: 'Yes! Once opened or downloaded inside the app, your PDFs stay saved on your device so you can revise anytime without internet.',
-  },
-  {
-    q: 'Student vs Coordinator app — what is the difference?',
-    a: 'Student app is built for reading Notes, PYQs, Lab Manuals, and Lectures. Coordinator app lets authorized coordinators upload and manage subject resources.',
-  },
-  {
-    q: 'How can I request missing notes or report an issue?',
-    a: 'You can send a note request right from the app menu or reach out directly via the contact details in the About section.',
-  },
-] as const;
 
 const TILE_SCATTER: readonly { x: number; y: number; rot: number }[] = [
   { x: -105, y: -56, rot: -16 },
@@ -135,7 +113,6 @@ export function DownloadView({
   const stackNearViewport = useNearViewport(stackStageRef, '500px 0px');
   const highlightTimerRef = useRef<number | null>(null);
   const [highlightSteps, setHighlightSteps] = useState(false);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const { manifest } = useLatestApkManifest();
   const liveFileSize = manifest?.student?.sizeLabel ?? NOTEBASE_CONFIG.fileSize;
   const liveVersion = manifest?.student?.version ?? NOTEBASE_CONFIG.version;
@@ -312,14 +289,20 @@ export function DownloadView({
           </div>
 
           {/* Right Interactive 3D Study Book Stack & Graduation Cap with Real-Time Scroll-Scrubbing */}
-          <div ref={stackStageRef} className="lg:col-span-5 flex justify-center lg:justify-end">
-            {stackNearViewport ? (
-              <Suspense fallback={<div className="h-[340px] sm:h-[380px] w-full" />}>
-                <StudyStack3D launchReady={launchReady} scrollScrub />
-              </Suspense>
-            ) : (
-              <div className="h-[340px] sm:h-[380px] w-full" />
-            )}
+          <div ref={stackStageRef} className="lg:col-span-5 flex flex-col items-center lg:items-end">
+            <div className="flex flex-col items-center w-full">
+              {stackNearViewport ? (
+                <Suspense fallback={<div className="h-[340px] sm:h-[380px] w-full" />}>
+                  <StudyStack3D launchReady={launchReady} scrollScrub />
+                </Suspense>
+              ) : (
+                <div className="h-[340px] sm:h-[380px] w-full" />
+              )}
+              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#475569] border border-slate-200/80 shadow-2xs select-none">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" aria-hidden="true" />
+                Drag 3D study stack to rotate
+              </p>
+            </div>
           </div>
         </div>
 
@@ -398,74 +381,6 @@ export function DownloadView({
             </div>
           </div>
         </div>
-
-        {/* Quick Student FAQ Accordion */}
-        <ScrollReveal
-          direction="up"
-          distance={30}
-          delay={0.06}
-          enabled={launchReady}
-          className="mt-8"
-        >
-          <div className="rounded-3xl bg-white border border-slate-200/85 p-6 sm:p-8 shadow-[0_14px_34px_-16px_rgba(15,23,42,0.14),0_4px_0_0_#F1F5F9]">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
-                <HelpCircle className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#2563EB]">
-                  Quick Answers
-                </p>
-                <h3 className="font-display text-base font-bold text-[#0F172A]">
-                  Frequently Asked Questions
-                </h3>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {DOWNLOAD_FAQS.map((item, idx) => {
-                const isOpen = openFaqIdx === idx;
-                return (
-                  <div
-                    key={item.q}
-                    className="rounded-2xl bg-[#FBFAFE] border border-slate-200/80 overflow-hidden transition-colors hover:border-indigo-200"
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer"
-                    >
-                      <span className="font-display text-xs sm:text-sm font-bold text-[#0F172A]">
-                        {item.q}
-                      </span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-[#4F46E5]' : ''
-                        }`}
-                      />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                          className="overflow-hidden"
-                        >
-                          <p className="px-4 pb-3.5 text-xs leading-relaxed text-[#475569]">
-                            {item.a}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </ScrollReveal>
       </div>
     </section>
   );

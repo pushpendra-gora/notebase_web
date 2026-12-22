@@ -229,15 +229,21 @@ export function HomeView({
             </div>
 
             {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing & Theme Spotlight */}
-            <div className="relative z-10 lg:col-span-6 flex justify-center lg:justify-end">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
-                style={{
-                  background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
-                }}
-              />
-              <PhoneMockup launchReady={launchReady} scrollScrub />
+            <div className="relative z-10 lg:col-span-6 flex flex-col items-center lg:items-end">
+              <div className="relative flex flex-col items-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
+                  style={{
+                    background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
+                  }}
+                />
+                <PhoneMockup launchReady={launchReady} scrollScrub />
+                <p className="relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#475569] border border-slate-200/80 shadow-2xs select-none">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" aria-hidden="true" />
+                  Drag to rotate 3D phone · Tap screen for live app
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -299,6 +305,13 @@ export function HomeView({
                 className="h-full"
               >
                 <div className="group nb-card-sheen relative h-full rounded-3xl bg-[#FBFAFE] p-7 border border-slate-200/80 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:border-indigo-200 hover:shadow-[0_22px_38px_-18px_rgba(79,70,229,0.22)]">
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
+                    }}
+                    className="pointer-events-none absolute top-0 inset-x-7 h-[2.5px] rounded-full origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
+                  />
                   <div className="relative z-10 flex items-center justify-between">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/80 text-[#0F172A] shadow-2xs transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A] group-hover:scale-110 group-hover:-rotate-6">
                       <Icon className="h-5 w-5 stroke-[2]" />
