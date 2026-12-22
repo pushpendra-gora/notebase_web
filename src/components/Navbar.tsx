@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Menu, Palette, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Menu, Palette, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { NOTEBASE_CONFIG, PageId } from '../config/notebaseConfig';
 import { THEME_OPTIONS, useTheme } from '../hooks/useTheme';
@@ -24,8 +24,28 @@ export function Navbar({
   launchReady = true,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { theme, cycleTheme, currentTheme } = useTheme();
+  const themePickerRef = useRef<HTMLDivElement>(null);
+  const { theme, setTheme, cycleTheme, currentTheme } = useTheme();
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (themePickerRef.current && !themePickerRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThemeMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [themeMenuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -123,37 +143,95 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Right: 4-Theme Toggle Pill & Mobile Drawer Toggle */}
+        {/* Right: 8-Theme Switcher (1-Click Cycle + Palette Popover) & Mobile Drawer Toggle */}
         <div className="flex items-center justify-end gap-2">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            onClick={cycleTheme}
-            title={`Switch theme (Current: ${currentTheme.label})`}
-            aria-label={`Switch theme, current theme is ${currentTheme.label}`}
-            className="group nb-btn-sheen inline-flex items-center gap-2 rounded-full bg-slate-100/80 px-3 py-1.5 text-xs font-semibold text-[#0F172A] border border-slate-200/80 shadow-2xs transition-all duration-200 hover:bg-white hover:border-indigo-200 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
-          >
-            <Palette className="h-3.5 w-3.5 shrink-0 text-[#4F46E5] transition-transform duration-300 group-hover:rotate-12" />
-            <span className="hidden sm:inline-block min-w-[52px] text-left">
-              {currentTheme.label}
-            </span>
-            <span className="flex items-center gap-1" aria-hidden="true">
-              {THEME_OPTIONS.map((opt) => {
-                const isSelected = opt.id === theme;
-                return (
-                  <span
-                    key={opt.id}
-                    style={{ backgroundColor: opt.dotColor }}
-                    className={`rounded-full transition-all duration-200 ${
-                      isSelected
-                        ? 'h-2.5 w-2.5 ring-2 ring-white shadow-xs scale-110'
-                        : 'h-1.5 w-1.5 opacity-45 group-hover:opacity-75'
-                    }`}
-                  />
-                );
-              })}
-            </span>
-          </motion.button>
+          <div ref={themePickerRef} className="relative flex items-center">
+            <div className="inline-flex items-center rounded-full bg-slate-100/80 p-0.5 border border-slate-200/80 shadow-2xs">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={cycleTheme}
+                title={`Switch theme (Current: ${currentTheme.label})`}
+                aria-label={`Cycle theme, current theme is ${currentTheme.label}`}
+                className="group nb-btn-sheen inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-[#0F172A] transition-colors duration-200 hover:bg-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              >
+                <Palette className="h-3.5 w-3.5 shrink-0 text-[#4F46E5] transition-transform duration-300 group-hover:rotate-12" />
+                <span
+                  style={{ backgroundColor: currentTheme.dotColor }}
+                  className="h-2.5 w-2.5 rounded-full ring-2 ring-white shadow-2xs shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline-block min-w-[52px] text-left">
+                  {currentTheme.label}
+                </span>
+              </motion.button>
+
+              <button
+                type="button"
+                onClick={() => setThemeMenuOpen((prev) => !prev)}
+                aria-label="Open theme selector"
+                aria-expanded={themeMenuOpen}
+                className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:bg-white hover:text-[#0F172A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              >
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    themeMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {themeMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  role="menu"
+                  aria-label="Choose website theme"
+                  className="absolute right-0 top-full mt-2 z-50 w-56 rounded-2xl bg-white p-2 border border-slate-200/85 shadow-[0_20px_44px_-12px_rgba(15,23,42,0.22)]"
+                >
+                  <p className="px-2 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Themes ({THEME_OPTIONS.length})
+                  </p>
+                  <div className="grid grid-cols-2 gap-1">
+                    {THEME_OPTIONS.map((opt) => {
+                      const isSelected = opt.id === theme;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            setTheme(opt.id);
+                            setThemeMenuOpen(false);
+                          }}
+                          className={`flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-slate-100 text-[#0F172A] ring-1 ring-slate-200/90'
+                              : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span
+                              style={{ backgroundColor: opt.dotColor }}
+                              className="h-2.5 w-2.5 rounded-full shrink-0 shadow-2xs"
+                            />
+                            <span className="truncate">{opt.label}</span>
+                          </span>
+                          {isSelected && (
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#4F46E5]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           <button
             type="button"

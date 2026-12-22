@@ -14,11 +14,8 @@
       (function () {
         try {
           var t = localStorage.getItem('notebase-theme');
-          if (t === 'studio' || t === 'ocean' || t === 'emerald' || t === 'midnight') {
-            document.documentElement.setAttribute('data-theme', t);
-          } else {
-            document.documentElement.setAttribute('data-theme', 'studio');
-          }
+          var valid = ['studio', 'ocean', 'emerald', 'sunset', 'royal', 'rose', 'amber', 'midnight'];
+          document.documentElement.setAttribute('data-theme', valid.indexOf(t) !== -1 ? t : 'studio');
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'studio');
         }

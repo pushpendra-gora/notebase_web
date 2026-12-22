@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeId = 'studio' | 'ocean' | 'emerald' | 'midnight';
+export type ThemeId =
+  | 'studio'
+  | 'ocean'
+  | 'emerald'
+  | 'sunset'
+  | 'royal'
+  | 'rose'
+  | 'amber'
+  | 'midnight';
 
 export interface ThemeOption {
   id: ThemeId;
@@ -49,6 +57,50 @@ export const THEME_OPTIONS: readonly ThemeOption[] = [
     isDark: false,
   },
   {
+    id: 'sunset',
+    label: 'Sunset',
+    swatch: '#EA580C',
+    dotColor: '#F97316',
+    accentHex: 0xfb923c,
+    faceHex: 0x431407,
+    sideHex: 0xea580c,
+    coilHex: 0xc2410c,
+    isDark: false,
+  },
+  {
+    id: 'royal',
+    label: 'Royal',
+    swatch: '#7C3AED',
+    dotColor: '#A855F7',
+    accentHex: 0xc084fc,
+    faceHex: 0x2e1065,
+    sideHex: 0x7c3aed,
+    coilHex: 0x6d28d9,
+    isDark: false,
+  },
+  {
+    id: 'rose',
+    label: 'Crimson',
+    swatch: '#E11D48',
+    dotColor: '#F43F5E',
+    accentHex: 0xfb7185,
+    faceHex: 0x4c0519,
+    sideHex: 0xe11d48,
+    coilHex: 0xbe123c,
+    isDark: false,
+  },
+  {
+    id: 'amber',
+    label: 'Amber',
+    swatch: '#D97706',
+    dotColor: '#F59E0B',
+    accentHex: 0xfbbf24,
+    faceHex: 0x451a03,
+    sideHex: 0xd97706,
+    coilHex: 0xb45309,
+    isDark: false,
+  },
+  {
     id: 'midnight',
     label: 'Midnight',
     swatch: '#0F172A',
@@ -64,7 +116,7 @@ export const THEME_OPTIONS: readonly ThemeOption[] = [
 const STORAGE_KEY = 'notebase-theme';
 
 export function isValidTheme(value: string | null | undefined): value is ThemeId {
-  return value === 'studio' || value === 'ocean' || value === 'emerald' || value === 'midnight';
+  return THEME_OPTIONS.some((t) => t.id === value);
 }
 
 export function getThemeOption(id: ThemeId): ThemeOption {
