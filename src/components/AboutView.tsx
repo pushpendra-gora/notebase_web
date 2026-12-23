@@ -439,9 +439,10 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                   enabled={launchReady}
                   className="font-semibold text-[#0F172A]"
                 />{' '}
-                for engineering students. It brings handwritten notes, previous year
-                question papers, lab manuals, and helpful video lectures together for every
-                semester — completely free, offline-ready, and ad-free.
+                for engineering students of Government Engineering College Barmer (GEC
+                Barmer / gecbmr). It brings handwritten notes, previous year question
+                papers, lab manuals, and helpful video lectures together for every semester
+                — completely free, offline-ready, and ad-free.
               </p>
             </ScrollReveal>
 

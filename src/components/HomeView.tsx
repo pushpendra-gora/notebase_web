@@ -131,8 +131,9 @@ export function HomeView({
                 className="mt-4 max-w-md"
               >
                 <p className="text-base sm:text-[17px] leading-relaxed text-[#475569]">
-                  From your first semester to your final year, find all your academic
-                  resources in one place. No login, no hassle — just learning.
+                  From your first semester to your final year at GEC Barmer (gecbmr), find
+                  all your academic resources in one place. No login, no hassle — just
+                  learning.
                 </p>
               </ScrollReveal>
 

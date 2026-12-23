@@ -84,8 +84,9 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
             </button>
 
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-[#475569]">
-              A dedicated learning platform for engineering students, offering academic
-              resources across 4 years, 8 semesters, and 7 branches.
+              A dedicated learning platform for Government Engineering College Barmer (GEC
+              Barmer · gecbmr) students, offering academic resources across 4 years, 8
+              semesters, and 7 branches.
             </p>
           </ScrollReveal>
 
