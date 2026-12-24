@@ -39,7 +39,7 @@ export const NOTEBASE_CONFIG = {
     student: {
       appName: 'NoteBase Student',
       version: 'Latest',
-      fileSize: '96 KB',
+      fileSize: '98 KB',
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Student-Setup.exe',
       downloadUrl: '/exe/NoteBase-Student-Setup.exe',
@@ -47,7 +47,7 @@ export const NOTEBASE_CONFIG = {
     coordinator: {
       appName: 'NoteBase Coordinator',
       version: 'Latest',
-      fileSize: '97 KB',
+      fileSize: '99 KB',
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Coordinator-Setup.exe',
       downloadUrl: '/exe/NoteBase-Coordinator-Setup.exe',
@@ -55,7 +55,7 @@ export const NOTEBASE_CONFIG = {
     admin: {
       appName: 'NoteBase Admin',
       version: 'Latest',
-      fileSize: '96 KB',
+      fileSize: '98 KB',
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Admin-Setup.exe',
       downloadUrl: '/exe/NoteBase-Admin-Setup.exe',
