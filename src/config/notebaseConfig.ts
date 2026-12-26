@@ -1,8 +1,7 @@
 export type PageId = 'home' | 'features' | 'download' | 'about';
 export type ApkTarget = 'student' | 'coordinator';
-export type AdminTarget = 'admin' | 'windows-admin';
-export type WindowsTarget = 'windows-student' | 'windows-coordinator' | 'windows-admin';
-export type DownloadModalTarget = 'android' | 'windows' | ApkTarget | WindowsTarget | AdminTarget;
+export type WindowsTarget = 'windows-student' | 'windows-coordinator';
+export type DownloadModalTarget = 'android' | 'windows' | ApkTarget | WindowsTarget;
 
 export const NOTEBASE_CONFIG = {
   appName: 'NoteBase',
@@ -27,14 +26,6 @@ export const NOTEBASE_CONFIG = {
     packageName: 'NoteBase-Coordinator.apk',
     apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
   },
-  adminApk: {
-    appName: 'NoteBase Admin',
-    version: 'Latest',
-    fileSize: '1.56 MB',
-    minAndroid: 'Android 10+',
-    packageName: 'NoteBase-Admin.apk',
-    apkDownloadUrl: '/apk/NoteBase-Admin.apk',
-  },
   windowsExe: {
     student: {
       appName: 'NoteBase Student',
@@ -51,14 +42,6 @@ export const NOTEBASE_CONFIG = {
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Coordinator-Setup.exe',
       downloadUrl: '/exe/NoteBase-Coordinator-Setup.exe',
-    },
-    admin: {
-      appName: 'NoteBase Admin',
-      version: 'Latest',
-      fileSize: '102 KB',
-      minOs: 'Windows 10+',
-      packageName: 'NoteBase-Admin-Setup.exe',
-      downloadUrl: '/exe/NoteBase-Admin-Setup.exe',
     },
   },
 } as const;
