@@ -332,17 +332,17 @@
   will-change: transform, opacity;
 }
 
-/* Translucent section bands so the live background shines softly across sections */
+/* Translucent section bands so the live background & cursor effects shine across sections */
 .nb-live-band {
-  background-color: rgba(255, 255, 255, 0.62);
+  background-color: rgba(255, 255, 255, 0.44);
 }
 
 html[data-theme]:not([data-theme='studio']):not([data-theme='midnight']) .nb-live-band {
-  background-color: color-mix(in srgb, var(--nb-surface) 64%, transparent) !important;
+  background-color: color-mix(in srgb, var(--nb-surface) 46%, transparent) !important;
 }
 
 [data-theme='midnight'] .nb-live-band {
-  background-color: rgba(15, 23, 42, 0.48) !important;
+  background-color: rgba(15, 23, 42, 0.36) !important;
 }
 
 /* Diagonal glossy hover sheen using pseudo-element so layout & scroll stay untouched */
