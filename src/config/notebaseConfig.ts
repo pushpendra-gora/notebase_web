@@ -14,7 +14,7 @@ export const NOTEBASE_CONFIG = {
   webAppUrl: 'https://notebase-sigma.vercel.app/',
   coordinatorPortalUrl: 'https://notebase-sigma.vercel.app/coordinator',
   version: 'Latest',
-  fileSize: '1.55 MB',
+  fileSize: '1.56 MB',
   minAndroid: 'Android 10+',
   packageName: 'NoteBase-Student.apk',
   // Hosted directly on Cloudflare Pages static CDN (unlimited free bandwidth)
@@ -22,7 +22,7 @@ export const NOTEBASE_CONFIG = {
   coordinatorApk: {
     appName: 'NoteBase Coordinator',
     version: 'Latest',
-    fileSize: '1.55 MB',
+    fileSize: '1.56 MB',
     minAndroid: 'Android 10+',
     packageName: 'NoteBase-Coordinator.apk',
     apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
@@ -30,7 +30,7 @@ export const NOTEBASE_CONFIG = {
   adminApk: {
     appName: 'NoteBase Admin',
     version: 'Latest',
-    fileSize: '1.55 MB',
+    fileSize: '1.56 MB',
     minAndroid: 'Android 10+',
     packageName: 'NoteBase-Admin.apk',
     apkDownloadUrl: '/apk/NoteBase-Admin.apk',
@@ -39,7 +39,7 @@ export const NOTEBASE_CONFIG = {
     student: {
       appName: 'NoteBase Student',
       version: 'Latest',
-      fileSize: '98 KB',
+      fileSize: '102 KB',
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Student-Setup.exe',
       downloadUrl: '/exe/NoteBase-Student-Setup.exe',
@@ -47,7 +47,7 @@ export const NOTEBASE_CONFIG = {
     coordinator: {
       appName: 'NoteBase Coordinator',
       version: 'Latest',
-      fileSize: '99 KB',
+      fileSize: '102 KB',
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Coordinator-Setup.exe',
       downloadUrl: '/exe/NoteBase-Coordinator-Setup.exe',
@@ -55,7 +55,7 @@ export const NOTEBASE_CONFIG = {
     admin: {
       appName: 'NoteBase Admin',
       version: 'Latest',
-      fileSize: '98 KB',
+      fileSize: '102 KB',
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Admin-Setup.exe',
       downloadUrl: '/exe/NoteBase-Admin-Setup.exe',
