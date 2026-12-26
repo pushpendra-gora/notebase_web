@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Download,
-  ExternalLink,
   GraduationCap,
   Monitor,
   ShieldCheck,
@@ -361,57 +360,45 @@ export function DownloadModal({
             {stage === 'unavailable' && (
               <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200/80 px-3 py-2.5 text-xs text-amber-900 leading-relaxed">
                 <strong>{downloadedName || singleOption.packageName}</strong> could not
-                be downloaded right now. Please try again or open the Web Portal below.
+                be downloaded right now. Please try again in a moment.
               </div>
             )}
 
             {/* Primary & Secondary Actions */}
-            <div className="mt-6 flex flex-col gap-2.5">
-              {!isPicker && stage !== 'complete' && (
-                <button
-                  type="button"
-                  onClick={() => void triggerOptionDownload(singleOption)}
-                  disabled={stage === 'downloading'}
-                  className="group nb-btn-sheen w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-6px_rgba(15,23,42,0.4)] transition-all duration-200 hover:bg-[#1F2937] hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
-                >
-                  {isWindowsMode ? (
-                    <Monitor className="h-4 w-4" />
-                  ) : (
-                    <Smartphone className="h-4 w-4" />
-                  )}
-                  {stage === 'downloading'
-                    ? 'Starting Download…'
-                    : `Download ${isWindowsMode ? 'Setup (.exe)' : 'APK'} (${singleOption.version})`}
-                </button>
-              )}
+            {((!isPicker && stage !== 'complete') || (!isWindowsMode && stage === 'complete')) && (
+              <div className="mt-6 flex flex-col gap-2.5">
+                {!isPicker && stage !== 'complete' && (
+                  <button
+                    type="button"
+                    onClick={() => void triggerOptionDownload(singleOption)}
+                    disabled={stage === 'downloading'}
+                    className="group nb-btn-sheen w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-6px_rgba(15,23,42,0.4)] transition-all duration-200 hover:bg-[#1F2937] hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
+                  >
+                    {isWindowsMode ? (
+                      <Monitor className="h-4 w-4" />
+                    ) : (
+                      <Smartphone className="h-4 w-4" />
+                    )}
+                    {stage === 'downloading'
+                      ? 'Starting Download…'
+                      : `Download ${isWindowsMode ? 'Setup (.exe)' : 'APK'} (${singleOption.version})`}
+                  </button>
+                )}
 
-              {!isWindowsMode && stage === 'complete' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onNavigate('download');
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#1F2937] transition-all cursor-pointer"
-                >
-                  View Installation Steps
-                </button>
-              )}
-
-              <a
-                href={
-                  target === 'coordinator' || target === 'windows-coordinator'
-                    ? NOTEBASE_CONFIG.coordinatorPortalUrl
-                    : NOTEBASE_CONFIG.webAppUrl
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors"
-              >
-                Open Web Portal
-                <ExternalLink className="h-3.5 w-3.5 text-[#111827]" />
-              </a>
-            </div>
+                {!isWindowsMode && stage === 'complete' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onNavigate('download');
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#1F2937] transition-all cursor-pointer"
+                  >
+                    View Installation Steps
+                  </button>
+                )}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
