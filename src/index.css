@@ -544,6 +544,10 @@ html[data-theme]:not([data-theme='studio']):not([data-theme='midnight']) .nb-car
   background-color: #ffffff !important;
 }
 
+[data-theme='midnight'] header.backdrop-blur-md {
+  background-color: rgba(11, 17, 32, 0.82) !important;
+}
+
 [data-theme='midnight'] nav [aria-current='page'] > .bg-white {
   background-color: #312e81 !important;
   --tw-ring-color: rgba(129, 140, 248, 0.45) !important;

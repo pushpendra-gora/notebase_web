@@ -179,21 +179,22 @@ export function HomeView({
                 </div>
               </ScrollReveal>
 
-              {/* Architectural 3-Column Metric Bar — Each Metric Scrubs Independently */}
-              <div className="mt-10 w-full max-w-md pt-6 border-t border-slate-200/80 grid grid-cols-3 divide-x divide-slate-200/80 tabular-nums">
+              {/* Architectural 3-Column Metric Cards — Each Metric Scrubs Independently */}
+              <div className="mt-9 w-full max-w-lg grid grid-cols-3 gap-2.5 sm:gap-3.5 tabular-nums">
                 <ScrollReveal
                   direction="right"
                   distance={34}
                   delay={0.03}
                   enabled={launchReady}
                   immediate
-                  className="pr-3 sm:pr-4"
                 >
-                  <div className="group transition-transform duration-200 hover:-translate-y-0.5">
-                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                  <div className="group nb-card-sheen h-full rounded-2xl bg-white/85 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-3.5 shadow-[0_8px_20px_-14px_rgba(15,23,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
+                    <p className="relative z-10 font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
                       8 Sems
                     </p>
-                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">1st to 4th Year</p>
+                    <p className="relative z-10 mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                      1st to 4th Year
+                    </p>
                   </div>
                 </ScrollReveal>
                 <ScrollReveal
@@ -202,13 +203,14 @@ export function HomeView({
                   delay={0.09}
                   enabled={launchReady}
                   immediate
-                  className="px-3 sm:px-4"
                 >
-                  <div className="group transition-transform duration-200 hover:-translate-y-0.5">
-                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                  <div className="group nb-card-sheen h-full rounded-2xl bg-white/85 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-3.5 shadow-[0_8px_20px_-14px_rgba(15,23,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
+                    <p className="relative z-10 font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
                       7 Branches
                     </p>
-                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">+ 1st Yr Groups</p>
+                    <p className="relative z-10 mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                      + 1st Yr Groups
+                    </p>
                   </div>
                 </ScrollReveal>
                 <ScrollReveal
@@ -217,13 +219,14 @@ export function HomeView({
                   delay={0.15}
                   enabled={launchReady}
                   immediate
-                  className="pl-3 sm:pl-4"
                 >
-                  <div className="group transition-transform duration-200 hover:-translate-y-0.5">
-                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                  <div className="group nb-card-sheen h-full rounded-2xl bg-white/85 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-3.5 shadow-[0_8px_20px_-14px_rgba(15,23,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
+                    <p className="relative z-10 font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
                       100% Free
                     </p>
-                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">Offline &amp; Ad-Free</p>
+                    <p className="relative z-10 mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                      Offline &amp; Ad-Free
+                    </p>
                   </div>
                 </ScrollReveal>
               </div>
@@ -311,7 +314,7 @@ export function HomeView({
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/80 text-[#0F172A] shadow-2xs transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A] group-hover:scale-110 group-hover:-rotate-6">
                       <Icon className="h-5 w-5 stroke-[2]" />
                     </div>
-                    <span className="font-display text-xs font-extrabold tracking-widest text-slate-300 group-hover:text-[#4F46E5] group-hover:scale-110 transition-all duration-200 tabular-nums">
+                    <span className="inline-flex items-center rounded-full bg-slate-100/80 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-widest text-slate-500 border border-slate-200/70 group-hover:text-[#4F46E5] group-hover:scale-105 transition-all duration-200 tabular-nums">
                       {number}
                     </span>
                   </div>

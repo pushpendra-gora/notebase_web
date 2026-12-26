@@ -266,24 +266,24 @@ export function DownloadView({
               </div>
             </ScrollReveal>
 
-            {/* Clean unboxed spec line */}
+            {/* Crisp spec metadata pills */}
             <ScrollReveal
               direction="up"
               distance={26}
               delay={0.11}
               enabled={launchReady}
-              className="mt-4"
+              className="mt-5"
             >
-              <div className="flex flex-wrap items-center gap-3 text-sm text-[#475569] tabular-nums">
-                <span>Version: {liveVersion}</span>
-                <span aria-hidden="true" className="text-slate-300">
-                  |
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#475569] tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-white/85 px-3 py-1 border border-slate-200/80 shadow-2xs">
+                  Version: {liveVersion}
                 </span>
-                <span>File Size: {liveFileSize}</span>
-                <span aria-hidden="true" className="text-slate-300">
-                  |
+                <span className="inline-flex items-center rounded-full bg-white/85 px-3 py-1 border border-slate-200/80 shadow-2xs">
+                  File Size: {liveFileSize}
                 </span>
-                <span>{NOTEBASE_CONFIG.minAndroid}</span>
+                <span className="inline-flex items-center rounded-full bg-white/85 px-3 py-1 border border-slate-200/80 shadow-2xs">
+                  {NOTEBASE_CONFIG.minAndroid}
+                </span>
               </div>
             </ScrollReveal>
           </div>

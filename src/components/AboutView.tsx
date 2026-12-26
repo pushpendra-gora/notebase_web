@@ -510,22 +510,22 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
                       Created By
                     </p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <p className="font-display text-base font-bold text-[#0F172A]">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <p className="font-display text-base font-bold text-[#0F172A] mr-1">
                         {NOTEBASE_CONFIG.creatorName}
                       </p>
                       <a
                         href={`tel:+91${NOTEBASE_CONFIG.contactPhone}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] hover:text-[#334155] hover:underline transition-colors tabular-nums"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FBFAFE] border border-slate-200/80 px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5] transition-all tabular-nums"
                       >
-                        <Phone className="h-3.5 w-3.5 shrink-0" />
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
                         <span>{NOTEBASE_CONFIG.contactPhone}</span>
                       </a>
                       <a
                         href={`mailto:${NOTEBASE_CONFIG.contactEmail}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] hover:text-[#334155] hover:underline transition-colors break-all"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FBFAFE] border border-slate-200/80 px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5] transition-all break-all"
                       >
-                        <Mail className="h-3.5 w-3.5 shrink-0" />
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
                         <span>{NOTEBASE_CONFIG.contactEmail}</span>
                       </a>
                     </div>

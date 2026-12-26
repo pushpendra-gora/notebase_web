@@ -127,7 +127,7 @@ function FeatureCardItem({
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-110 group-hover:-rotate-3">
                 <FeatureIcon iconKey={feature.iconKey} />
               </div>
-              <span className="font-display text-xs font-extrabold tracking-widest text-slate-300 group-hover:text-[#2563EB] transition-colors duration-200 tabular-nums">
+              <span className="inline-flex items-center rounded-full bg-slate-100/80 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-widest text-slate-500 border border-slate-200/70 group-hover:text-[#2563EB] group-hover:scale-105 transition-all duration-200 tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>
             </div>
@@ -292,7 +292,7 @@ export function FeaturesView({
 
         {/* Clean White Academic Coverage Showcase — Every Spec & Branch Group Scroll-Scrubs Independently */}
         <div className="mt-12 rounded-[32px] bg-white border border-slate-200/85 shadow-[0_18px_40px_-18px_rgba(15,23,42,0.14),0_4px_0_0_#F1F5F9] p-7 sm:p-10 text-[#0F172A]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pb-8">
             {PLATFORM_SPECS.map((spec, idx) => (
               <ScrollReveal
                 key={spec.label}
@@ -300,13 +300,16 @@ export function FeaturesView({
                 distance={36}
                 delay={idx * 0.05}
                 enabled={launchReady}
+                className="h-full"
               >
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                  {spec.label}
-                </p>
-                <p className="mt-1.5 font-display text-[16px] font-bold text-[#0F172A] transition-colors duration-200 hover:text-[#4F46E5] tabular-nums">
-                  {spec.value}
-                </p>
+                <div className="group nb-card-sheen h-full rounded-2xl bg-[#FBFAFE] border border-slate-200/80 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
+                  <p className="relative z-10 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                    {spec.label}
+                  </p>
+                  <p className="relative z-10 mt-1.5 font-display text-[15px] font-bold text-[#0F172A] transition-colors duration-200 group-hover:text-[#4F46E5] tabular-nums">
+                    {spec.value}
+                  </p>
+                </div>
               </ScrollReveal>
             ))}
           </div>
