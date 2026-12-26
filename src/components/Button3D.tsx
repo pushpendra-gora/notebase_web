@@ -13,6 +13,8 @@ interface Button3DProps {
   /** Optional delay (seconds) before oscillation begins */
   oscillateDelay?: number;
   launchReady?: boolean;
+  /** Label shown on the 3D button's reverse face when flipped */
+  backLabel?: string;
 }
 
 const DRAG_THRESHOLD_PX = 6;
@@ -27,6 +29,7 @@ export function Button3D({
   oscillateOnEnter = false,
   oscillateDelay = 0.08,
   launchReady = true,
+  backLabel = 'NoteBase APK',
 }: Button3DProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -340,7 +343,7 @@ export function Button3D({
           }}
           className={`nb-btn3d-side pointer-events-none absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1F2937] to-[#0F172A] border border-white/15 text-xs font-bold tracking-wider text-white/85 ${radiusClass}`}
         >
-          NoteBase APK
+          {backLabel}
         </span>
 
         {/* Crisp Anodized Obsidian Front Face (+7px Z) */}

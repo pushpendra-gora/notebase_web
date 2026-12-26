@@ -159,14 +159,18 @@ export function HomeView({
                     Download for Android
                   </Button3D>
 
-                  <button
-                    type="button"
+                  <Button3D
                     onClick={onOpenWindowsDownload}
-                    className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    rounded="2xl"
+                    oscillateOnEnter
+                    oscillateDelay={0.42}
+                    launchReady={launchReady}
+                    backLabel="NoteBase EXE"
+                    className="px-5 py-3.5 text-sm sm:text-base"
                   >
-                    <Monitor className="h-4 w-4 stroke-[2.2] text-[#0F172A] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" />
+                    <Monitor className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
                     Download for Windows
-                  </button>
+                  </Button3D>
 
                   <button
                     type="button"
