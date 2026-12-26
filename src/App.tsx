@@ -52,6 +52,9 @@ const DownloadModal = lazy(() =>
 const PortalLinksModal = lazy(() =>
   import('./components/PortalLinksModal').then((mod) => ({ default: mod.PortalLinksModal })),
 );
+const AdminModal = lazy(() =>
+  import('./components/AdminModal').then((mod) => ({ default: mod.AdminModal })),
+);
 
 const VALID_PAGES: PageId[] = ['home', 'features', 'download', 'about'];
 
@@ -111,6 +114,8 @@ export default function App() {
   const [downloadTarget, setDownloadTarget] = useState<DownloadModalTarget>('android');
   const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [portalModalLoaded, setPortalModalLoaded] = useState(false);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [adminModalLoaded, setAdminModalLoaded] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const launchReady = !showSplash;
@@ -128,6 +133,11 @@ export default function App() {
   const openPortalModal = useCallback(() => {
     setPortalModalLoaded(true);
     setPortalModalOpen(true);
+  }, []);
+
+  const openAdminModal = useCallback(() => {
+    setAdminModalLoaded(true);
+    setAdminModalOpen(true);
   }, []);
 
   const { scrollYProgress } = useScroll();
@@ -361,6 +371,7 @@ export default function App() {
         activePage={navActivePage}
         onNavigate={navigate}
         onOpenDownload={openDownloadModal}
+        onOpenAdmin={openAdminModal}
       />
 
       {downloadModalLoaded && (
@@ -379,6 +390,15 @@ export default function App() {
           <PortalLinksModal
             open={portalModalOpen}
             onClose={() => setPortalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {adminModalLoaded && (
+        <Suspense fallback={null}>
+          <AdminModal
+            open={adminModalOpen}
+            onClose={() => setAdminModalOpen(false)}
           />
         </Suspense>
       )}

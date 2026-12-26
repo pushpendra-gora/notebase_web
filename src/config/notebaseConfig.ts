@@ -12,6 +12,7 @@ export const NOTEBASE_CONFIG = {
   logoPath: '/notebase-icon.png',
   webAppUrl: 'https://notebase-sigma.vercel.app/',
   coordinatorPortalUrl: 'https://notebase-sigma.vercel.app/coordinator',
+  adminPortalUrl: 'https://notebase-sigma.vercel.app/admin',
   version: 'Latest',
   fileSize: '1.56 MB',
   minAndroid: 'Android 10+',
@@ -25,6 +26,14 @@ export const NOTEBASE_CONFIG = {
     minAndroid: 'Android 10+',
     packageName: 'NoteBase-Coordinator.apk',
     apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
+  },
+  adminApk: {
+    appName: 'NoteBase Admin',
+    version: 'Latest',
+    fileSize: '1.56 MB',
+    minAndroid: 'Android 10+',
+    packageName: 'NoteBase-Admin.apk',
+    apkDownloadUrl: '/apk/NoteBase-Admin.apk',
   },
   windowsExe: {
     student: {
@@ -42,6 +51,14 @@ export const NOTEBASE_CONFIG = {
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Coordinator-Setup.exe',
       downloadUrl: '/exe/NoteBase-Coordinator-Setup.exe',
+    },
+    admin: {
+      appName: 'NoteBase Admin',
+      version: 'Latest',
+      fileSize: '102 KB',
+      minOs: 'Windows 10+',
+      packageName: 'NoteBase-Admin-Setup.exe',
+      downloadUrl: '/exe/NoteBase-Admin-Setup.exe',
     },
   },
 } as const;

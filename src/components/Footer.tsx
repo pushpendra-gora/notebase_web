@@ -8,6 +8,7 @@ interface FooterProps {
   activePage: PageId;
   onNavigate: (page: PageId) => void;
   onOpenDownload: (target?: DownloadModalTarget) => void;
+  onOpenAdmin: () => void;
 }
 
 const NAV_LINKS: { id: PageId; label: string }[] = [
@@ -22,7 +23,7 @@ const PORTAL_LINKS = [
   { label: 'Coordinator Portal', url: NOTEBASE_CONFIG.coordinatorPortalUrl },
 ] as const;
 
-export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) {
+export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: FooterProps) {
   const year = new Date().getFullYear();
   const { manifest } = useLatestApkManifest();
   const studentVersion = manifest?.student?.version ?? NOTEBASE_CONFIG.version;
@@ -226,6 +227,16 @@ export function Footer({ activePage, onNavigate, onOpenDownload }: FooterProps) 
               rights reserved.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="font-semibold text-[#475569] hover:text-[#0F172A] hover:underline transition-colors cursor-pointer"
+              >
+                Admin
+              </button>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
               <span>
                 Designed &amp; Built by{' '}
                 <span className="font-semibold text-[#0F172A]">
