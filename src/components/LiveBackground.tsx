@@ -1,25 +1,29 @@
 import { useEffect, useRef } from 'react';
 import { getActiveTheme, getThemeOption } from '../hooks/useTheme';
 
-interface ShootingComet {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  length: number;
-  life: number;
-  maxLife: number;
-  accent: 0 | 1;
+interface MeshOrb {
+  baseX: number;
+  baseY: number;
+  ampX: number;
+  ampY: number;
+  freqX: number;
+  freqY: number;
+  phase: number;
+  radiusRatio: number;
+  tint: 0 | 1 | 2;
 }
 
-interface TapHalo {
-  x: number;
-  y: number;
+interface GlassPane {
+  xRatio: number;
+  yRatio: number;
+  size: number;
+  depth: number;
+  rot: number;
+  rotSpeed: number;
+  driftSpeed: number;
+  phase: number;
   radius: number;
-  maxRadius: number;
-  life: number;
-  maxLife: number;
-  accent: 0 | 1;
+  tint: 0 | 1;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -29,25 +33,59 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+function blendRgb(
+  a: [number, number, number],
+  b: [number, number, number],
+  t: number,
+): [number, number, number] {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+  ];
+}
+
 function resolveThemePalette() {
   const opt = getThemeOption(getActiveTheme());
-  return {
-    c1: hexToRgb(opt.swatch),
-    c2: hexToRgb(opt.dotColor),
-    isDark: opt.isDark,
-  };
+  const c1 = hexToRgb(opt.swatch);
+  const c2 = hexToRgb(opt.dotColor);
+  // Complementary studio highlight tint
+  const c3 = opt.isDark
+    ? blendRgb(c2, [56, 189, 248], 0.45)
+    : blendRgb(c1, [236, 72, 153], 0.24);
+  return { c1, c2, c3, isDark: opt.isDark };
+}
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
 }
 
 /**
- * Dynamic live studio wallpaper:
- * - 3 layered flowing Liquid Silk Aurora Waves with luminous crests (react smoothly to desktop pointer swell)
- * - Counter-rotating subtle geometric Orbital Rings with gliding satellite glints
- * - Periodic diagonal Shooting Light Comets that sweep softly across the canvas
- * - Clean tap/click prism pulse on both mobile and desktop
+ * Spatial Dynamic Studio Wallpaper:
+ * - Organic flowing Lissajous liquid mesh color pools (vivid across all 8 themes)
+ * - Sweeping diagonal volumetric studio light beams
+ * - Zero-gravity tumbling 3D frosted glass tiles with spatial depth parallax on desktop
  */
 export function LiveBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -86,99 +124,57 @@ export function LiveBackground() {
     };
     resize();
 
-    const comets: ShootingComet[] = [];
-    const halos: TapHalo[] = [];
+    // 5 rich organic mesh pools moving along smooth Lissajous figure-8 orbits
+    const meshOrbs: MeshOrb[] = [
+      { baseX: 0.18, baseY: 0.22, ampX: 0.16, ampY: 0.14, freqX: 0.23, freqY: 0.17, phase: 0.0, radiusRatio: 0.44, tint: 0 },
+      { baseX: 0.82, baseY: 0.28, ampX: 0.15, ampY: 0.18, freqX: 0.19, freqY: 0.25, phase: 1.7, radiusRatio: 0.46, tint: 1 },
+      { baseX: 0.52, baseY: 0.54, ampX: 0.22, ampY: 0.15, freqX: 0.15, freqY: 0.21, phase: 3.1, radiusRatio: 0.42, tint: 2 },
+      { baseX: 0.22, baseY: 0.82, ampX: 0.18, ampY: 0.12, freqX: 0.21, freqY: 0.16, phase: 4.5, radiusRatio: 0.4, tint: 1 },
+      { baseX: 0.8, baseY: 0.78, ampX: 0.16, ampY: 0.15, freqX: 0.17, freqY: 0.22, phase: 5.4, radiusRatio: 0.43, tint: 0 },
+    ];
+
+    // Zero-gravity floating frosted glass rounded-square panes framed around the canvas
+    const paneCount = width < 640 ? 6 : 9;
+    const allPanes: readonly GlassPane[] = [
+      { xRatio: 0.08, yRatio: 0.18, size: 54, depth: 0.9, rot: 0.3, rotSpeed: 0.14, driftSpeed: 0.35, phase: 0.4, radius: 16, tint: 0 },
+      { xRatio: 0.91, yRatio: 0.16, size: 62, depth: 1.1, rot: -0.4, rotSpeed: -0.11, driftSpeed: 0.28, phase: 1.6, radius: 18, tint: 1 },
+      { xRatio: 0.06, yRatio: 0.62, size: 46, depth: 0.65, rot: 0.7, rotSpeed: 0.16, driftSpeed: 0.4, phase: 2.5, radius: 14, tint: 1 },
+      { xRatio: 0.93, yRatio: 0.56, size: 58, depth: 0.95, rot: -0.2, rotSpeed: -0.13, driftSpeed: 0.31, phase: 3.7, radius: 16, tint: 0 },
+      { xRatio: 0.24, yRatio: 0.88, size: 50, depth: 0.8, rot: 0.5, rotSpeed: 0.12, driftSpeed: 0.33, phase: 4.9, radius: 15, tint: 0 },
+      { xRatio: 0.78, yRatio: 0.86, size: 64, depth: 1.15, rot: -0.6, rotSpeed: -0.15, driftSpeed: 0.27, phase: 5.8, radius: 20, tint: 1 },
+      { xRatio: 0.48, yRatio: 0.12, size: 40, depth: 0.55, rot: 0.25, rotSpeed: 0.18, driftSpeed: 0.38, phase: 1.1, radius: 12, tint: 1 },
+      { xRatio: 0.35, yRatio: 0.44, size: 36, depth: 0.5, rot: -0.5, rotSpeed: -0.16, driftSpeed: 0.42, phase: 2.9, radius: 11, tint: 0 },
+      { xRatio: 0.66, yRatio: 0.42, size: 42, depth: 0.6, rot: 0.4, rotSpeed: 0.13, driftSpeed: 0.36, phase: 4.1, radius: 13, tint: 1 },
+    ];
+    const panes = allPanes.slice(0, paneCount);
 
     const pointer = {
-      x: width * 0.5,
-      y: height * 0.45,
-      curX: width * 0.5,
-      curY: height * 0.45,
+      normX: 0,
+      normY: 0,
+      curX: 0,
+      curY: 0,
       active: false,
-      downX: 0,
-      downY: 0,
-    };
-
-    const spawnComet = () => {
-      if (comets.length >= 3) return;
-      const fromLeft = Math.random() > 0.35;
-      const startX = fromLeft ? Math.random() * width * 0.65 : width * (0.35 + Math.random() * 0.65);
-      const startY = Math.random() * height * 0.45;
-      const angle = (fromLeft ? 0.42 : Math.PI - 0.42) + (Math.random() - 0.5) * 0.22;
-      const speed = width < 640 ? 4.2 : 5.6;
-      comets.push({
-        x: startX,
-        y: startY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        length: width < 640 ? 70 : 110,
-        life: 0,
-        maxLife: 46 + Math.random() * 20,
-        accent: Math.random() > 0.5 ? 0 : 1,
-      });
-    };
-
-    // Start with one graceful comet shortly after load
-    let nextCometAt = performance.now() + 700;
-
-    const triggerHalo = (x: number, y: number) => {
-      if (halos.length >= 4) halos.shift();
-      halos.push({
-        x,
-        y,
-        radius: 6,
-        maxRadius: width < 640 ? 90 : 130,
-        life: 0,
-        maxLife: 42,
-        accent: halos.length % 2 === 0 ? 0 : 1,
-      });
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (!hasFinePointer || e.pointerType === 'touch') return;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
+      pointer.normX = (e.clientX / Math.max(1, width) - 0.5) * 2;
+      pointer.normY = (e.clientY / Math.max(1, height) - 0.5) * 2;
       pointer.active = true;
     };
 
     const onPointerLeave = () => {
       pointer.active = false;
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      pointer.downX = e.clientX;
-      pointer.downY = e.clientY;
-      if (e.pointerType !== 'touch' && hasFinePointer) {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        pointer.active = true;
-        triggerHalo(e.clientX, e.clientY);
-      }
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      if (e.pointerType !== 'touch') return;
-      const dx = e.clientX - pointer.downX;
-      const dy = e.clientY - pointer.downY;
-      if (dx * dx + dy * dy < 64) {
-        triggerHalo(e.clientX, e.clientY);
-      }
+      pointer.normX = 0;
+      pointer.normY = 0;
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
 
     let rafId = 0;
     let lastTime = performance.now();
-
-    const waveSpecs = [
-      { baseYRatio: 0.34, amp: 34, freq: 0.0042, speed: 0.85, phase: 0, accent: 0 as const, fillAlpha: 0.065, strokeAlpha: 0.22 },
-      { baseYRatio: 0.56, amp: 44, freq: 0.0034, speed: -0.68, phase: 2.1, accent: 1 as const, fillAlpha: 0.075, strokeAlpha: 0.26 },
-      { baseYRatio: 0.78, amp: 30, freq: 0.0048, speed: 0.62, phase: 4.3, accent: 0 as const, fillAlpha: 0.06, strokeAlpha: 0.2 },
-    ];
 
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 16.67, 2.4);
@@ -189,191 +185,116 @@ export function LiveBackground() {
         return;
       }
 
-      if (hasFinePointer) {
-        pointer.curX += (pointer.x - pointer.curX) * Math.min(1, 0.14 * dt);
-        pointer.curY += (pointer.y - pointer.curY) * Math.min(1, 0.14 * dt);
-      }
-
-      const spot = spotlightRef.current;
-      if (spot) {
-        if (hasFinePointer && pointer.active) {
-          spot.style.transform = `translate3d(${(pointer.curX - 230).toFixed(1)}px, ${(pointer.curY - 230).toFixed(1)}px, 0)`;
-          spot.style.opacity = '0.85';
-        } else {
-          spot.style.opacity = '0';
-        }
-      }
+      const ease = Math.min(1, 0.08 * dt);
+      pointer.curX += (pointer.normX - pointer.curX) * ease;
+      pointer.curY += (pointer.normY - pointer.curY) * ease;
 
       ctx.clearRect(0, 0, width, height);
 
-      const { c1, c2, isDark } = palette;
+      const { c1, c2, c3, isDark } = palette;
+      const paletteList = [c1, c2, c3];
       const tSec = now * 0.001;
+      const minDim = Math.min(width, height);
+      const maxDim = Math.max(width, height);
 
-      // 1. Subtle rotating architectural orbital rings + gliding satellite glints
-      const cx = width * 0.5;
-      const cy = height * 0.48;
-      const baseOrbitR = Math.min(width, height) * (width < 640 ? 0.42 : 0.38);
+      // 1. Vivid Lissajous Liquid Mesh Gradient Pools
+      for (let i = 0; i < meshOrbs.length; i += 1) {
+        const orb = meshOrbs[i];
+        const px =
+          (orb.baseX +
+            Math.sin(tSec * orb.freqX + orb.phase) * orb.ampX +
+            pointer.curX * 0.035) *
+          width;
+        const py =
+          (orb.baseY +
+            Math.cos(tSec * orb.freqY + orb.phase) * orb.ampY +
+            pointer.curY * 0.035) *
+          height;
+        const r = Math.max(240, maxDim * orb.radiusRatio);
+        const rgb = paletteList[orb.tint];
+        const centerAlpha = isDark ? 0.34 : 0.28;
 
-      for (let ringIdx = 0; ringIdx < 2; ringIdx += 1) {
-        const rx = baseOrbitR * (ringIdx === 0 ? 1.0 : 1.38);
-        const ry = rx * (ringIdx === 0 ? 0.54 : 0.46);
-        const tilt = (ringIdx === 0 ? -0.24 : 0.22) + Math.sin(tSec * 0.2 + ringIdx) * 0.06;
-        const rgb = ringIdx === 0 ? c1 : c2;
-        const ringAlpha = isDark ? 0.18 : 0.14;
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
+        grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${centerAlpha})`);
+        grad.addColorStop(0.45, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(centerAlpha * 0.45).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Sweeping Volumetric Diagonal Light Beams
+      ctx.save();
+      for (let b = 0; b < 3; b += 1) {
+        const sweep = Math.sin(tSec * (0.24 + b * 0.07) + b * 2.1);
+        const beamX = width * (0.2 + b * 0.32 + sweep * 0.12) + pointer.curX * (18 + b * 10);
+        const beamWidth = Math.max(120, minDim * (0.22 + b * 0.05));
+        const rgb = b === 1 ? c2 : c1;
+        const beamAlpha = (isDark ? 0.12 : 0.11) * (0.65 + 0.35 * Math.cos(tSec * 0.4 + b));
 
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(tilt);
+        ctx.translate(beamX, height * 0.5);
+        ctx.rotate(-0.42 + Math.sin(tSec * 0.15 + b) * 0.04);
 
-        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${ringAlpha})`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        const beamGrad = ctx.createLinearGradient(-beamWidth, 0, beamWidth, 0);
+        beamGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+        beamGrad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${beamAlpha.toFixed(3)})`);
+        beamGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
 
-        // Gliding orbital satellite light along the arc
-        const satAngle = tSec * (ringIdx === 0 ? 0.42 : -0.31) + ringIdx * 2.4;
-        const sx = Math.cos(satAngle) * rx;
-        const sy = Math.sin(satAngle) * ry;
-
-        const satGlow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 14);
-        satGlow.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${isDark ? 0.72 : 0.58})`);
-        satGlow.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-        ctx.fillStyle = satGlow;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${isDark ? 0.95 : 0.85})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(-beamWidth, -height * 1.1, beamWidth * 2, height * 2.2);
         ctx.restore();
       }
+      ctx.restore();
 
-      // 2. Flowing Layered Liquid Silk Waves (with smooth desktop cursor wave swell)
-      const segments = width < 640 ? 16 : 24;
-      const stepX = width / segments;
+      // 3. Zero-Gravity Frosted Glass Panes with Spatial 3D Depth Parallax
+      const scaleSize = width < 640 ? 0.72 : 1;
+      for (let i = 0; i < panes.length; i += 1) {
+        const p = panes[i];
+        const floatY = Math.sin(tSec * p.driftSpeed + p.phase) * 18;
+        const floatX = Math.cos(tSec * p.driftSpeed * 0.75 + p.phase) * 12;
+        const px = p.xRatio * width + floatX + pointer.curX * 32 * p.depth;
+        const py = p.yRatio * height + floatY + pointer.curY * 26 * p.depth;
+        const size = p.size * scaleSize;
+        const rot = p.rot + tSec * p.rotSpeed + pointer.curX * 0.08 * p.depth;
+        const rgb = p.tint === 0 ? c1 : c2;
 
-      for (let wIdx = 0; wIdx < waveSpecs.length; wIdx += 1) {
-        const w = waveSpecs[wIdx];
-        const rgb = w.accent === 0 ? c1 : c2;
-        const baseY = height * w.baseYRatio;
-        const ampScale = width < 640 ? 0.7 : 1;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(rot);
 
-        const pts: Array<{ x: number; y: number }> = [];
-        for (let s = 0; s <= segments; s += 1) {
-          const x = s * stepX;
-          const primary = Math.sin(x * w.freq + tSec * w.speed + w.phase);
-          const harmonic = Math.cos(x * w.freq * 1.85 - tSec * (w.speed * 0.7) + w.phase);
-          let y = baseY + (primary * w.amp + harmonic * w.amp * 0.35) * ampScale;
+        drawRoundedRectPath(ctx, -size / 2, -size / 2, size, size, p.radius * scaleSize);
 
-          if (hasFinePointer && pointer.active) {
-            const dx = x - pointer.curX;
-            const dy = y - pointer.curY;
-            const distSq = dx * dx + dy * dy;
-            const swellRadiusSq = 210 * 210;
-            if (distSq < swellRadiusSq) {
-              const factor = 1 - Math.sqrt(distSq) / 210;
-              const swell = factor * factor * 34;
-              y += dy >= 0 ? swell : -swell;
-            }
-          }
-          pts.push({ x, y });
+        // Glass body gradient
+        const glassGrad = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
+        if (isDark) {
+          glassGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.20)`);
+          glassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
+        } else {
+          glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+          glassGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.16)`);
         }
-
-        // Smooth translucent silk fill fading down
-        const fillGrad = ctx.createLinearGradient(0, baseY - w.amp, 0, height);
-        const topAlpha = w.fillAlpha * (isDark ? 1.55 : 1.0);
-        fillGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${topAlpha.toFixed(3)})`);
-        fillGrad.addColorStop(0.55, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(topAlpha * 0.35).toFixed(3)})`);
-        fillGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i += 1) {
-          const prev = pts[i - 1];
-          const curr = pts[i];
-          const mx = (prev.x + curr.x) * 0.5;
-          const my = (prev.y + curr.y) * 0.5;
-          ctx.quadraticCurveTo(prev.x, prev.y, mx, my);
-        }
-        ctx.lineTo(width, pts[pts.length - 1].y);
-
-        // Stroke glowing silk crest first
-        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(w.strokeAlpha * (isDark ? 1.25 : 1)).toFixed(3)})`;
-        ctx.lineWidth = 1.45;
-        ctx.stroke();
-
-        // Close & fill wave ribbon underneath
-        ctx.lineTo(width, height);
-        ctx.lineTo(0, height);
-        ctx.closePath();
-        ctx.fillStyle = fillGrad;
+        ctx.fillStyle = glassGrad;
         ctx.fill();
-      }
 
-      // 3. Periodic Shooting Starlight Comets
-      if (now >= nextCometAt) {
-        spawnComet();
-        nextCometAt = now + 1800 + Math.random() * 1400;
-      }
-
-      for (let i = comets.length - 1; i >= 0; i -= 1) {
-        const cm = comets[i];
-        cm.life += dt;
-        if (cm.life >= cm.maxLife) {
-          comets.splice(i, 1);
-          continue;
-        }
-        cm.x += cm.vx * dt;
-        cm.y += cm.vy * dt;
-
-        const progress = cm.life / cm.maxLife;
-        const alpha = Math.sin(progress * Math.PI) * (isDark ? 0.82 : 0.6);
-        const rgb = cm.accent === 0 ? c1 : c2;
-        const speedMag = Math.hypot(cm.vx, cm.vy) || 1;
-        const tailX = cm.x - (cm.vx / speedMag) * cm.length;
-        const tailY = cm.y - (cm.vy / speedMag) * cm.length;
-
-        const grad = ctx.createLinearGradient(tailX, tailY, cm.x, cm.y);
-        grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-        grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`);
-
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(cm.x, cm.y);
+        // Crisp specular glass rim
+        ctx.strokeStyle = isDark
+          ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.36)`
+          : 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
 
-        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Math.min(0.95, alpha + 0.18).toFixed(3)})`;
+        // Inner micro sheen accent bar
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${isDark ? 0.3 : 0.24})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(cm.x, cm.y, 2.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 4. Crisp tap/click expanding prism halos
-      for (let i = halos.length - 1; i >= 0; i -= 1) {
-        const h = halos[i];
-        h.life += dt;
-        if (h.life >= h.maxLife) {
-          halos.splice(i, 1);
-          continue;
-        }
-        const progress = h.life / h.maxLife;
-        const eased = 1 - Math.pow(1 - progress, 2.6);
-        const r = h.radius + (h.maxRadius - h.radius) * eased;
-        const alpha = (1 - progress) * (isDark ? 0.52 : 0.36);
-        const rgb = h.accent === 0 ? c1 : c2;
-
-        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.6 * (1 - progress * 0.5);
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, r, 0, Math.PI * 2);
+        ctx.moveTo(-size * 0.24, -size * 0.24);
+        ctx.lineTo(size * 0.24, -size * 0.24);
         ctx.stroke();
+
+        ctx.restore();
       }
 
       rafId = requestAnimationFrame(tick);
@@ -386,8 +307,6 @@ export function LiveBackground() {
       window.removeEventListener('notebase-theme-change', onThemeChange);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', resize);
     };
   }, []);
@@ -397,37 +316,6 @@ export function LiveBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Sweeping theme-synced aurora studio washes */}
-      <div
-        className="nb-live-wave-a absolute -top-44 -left-36 h-[560px] w-[560px] sm:h-[720px] sm:w-[720px] rounded-full"
-        style={{
-          background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 68%)',
-        }}
-      />
-      <div
-        className="nb-live-wave-b absolute top-[28%] -right-40 h-[520px] w-[520px] sm:h-[680px] sm:w-[680px] rounded-full"
-        style={{
-          background: 'radial-gradient(circle, var(--nb-aura-2) 0%, transparent 68%)',
-        }}
-      />
-      <div
-        className="nb-live-wave-a absolute -bottom-48 left-[18%] h-[480px] w-[480px] sm:h-[620px] sm:w-[620px] rounded-full opacity-85"
-        style={{
-          background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
-        }}
-      />
-
-      {/* Desktop-only subtle cursor glow spotlight */}
-      <div
-        ref={spotlightRef}
-        className="hidden md:block absolute top-0 left-0 h-[460px] w-[460px] rounded-full transition-opacity duration-300 opacity-0 will-change-transform"
-        style={{
-          background:
-            'radial-gradient(circle, var(--nb-aura-1) 0%, var(--nb-aura-2) 34%, transparent 70%)',
-        }}
-      />
-
-      {/* Flowing Silk Waves, Orbital Rings, Comets & Tap Halos */}
       <canvas ref={canvasRef} className="absolute inset-0 block" />
     </div>
   );
