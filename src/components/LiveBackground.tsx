@@ -1,38 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { getActiveTheme, getThemeOption } from '../hooks/useTheme';
 
-interface AmbientNode {
+interface TrailPoint {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  alpha: number;
-  accent: 0 | 1;
-  shape: 'dot' | 'ring' | 'diamond';
+  age: number;
 }
 
-interface CursorSpark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  life: number;
-  maxLife: number;
-  accent: 0 | 1;
-  shape: 'dot' | 'ring' | 'diamond';
-  rot: number;
-}
-
-interface ClickRipple {
+interface WaveImpulse {
   x: number;
   y: number;
   radius: number;
   maxRadius: number;
+  strength: number;
   life: number;
   maxLife: number;
-  accent: 0 | 1;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -44,22 +26,20 @@ function hexToRgb(hex: string): [number, number, number] {
 
 function resolveThemePalette() {
   const opt = getThemeOption(getActiveTheme());
-  const c1 = hexToRgb(opt.swatch);
-  const c2 = hexToRgb(opt.dotColor);
   return {
-    c1,
-    c2,
+    c1: hexToRgb(opt.swatch),
+    c2: hexToRgb(opt.dotColor),
     isDark: opt.isDark,
   };
 }
 
 /**
- * Interactive GPU + lightweight Canvas live studio background:
- * - Sweeping theme-synced aurora mesh & slow conic halo
- * - Autonomous drifting geometric constellation nodes
- * - Smooth cursor spotlight glow + magnetic cursor web links
- * - Multi-shape cursor trail sparks (dots, rings, diamonds)
- * - Concentric ripple shockwave + micro-burst on click/tap
+ * Unique interactive studio backdrop:
+ * - Sweeping theme-synced aurora light ribbons
+ * - Autonomous breathing architectural precision grid (waves pass across even when idle)
+ * - Magnetic Cursor Warp Lens: grid points physically bend, scale & light up into glowing crosshairs near pointer
+ * - Silky tapered Liquid Aurora Ribbon smoothly trailing cursor sweeps
+ * - Elastic Wave Shockwave rippling physically across the grid on click/tap
  */
 export function LiveBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -98,65 +78,31 @@ export function LiveBackground() {
     };
     resize();
 
-    const nodeCount = width < 640 ? 22 : 38;
-    const shapes: Array<'dot' | 'ring' | 'diamond'> = ['dot', 'ring', 'diamond'];
-    const nodes: AmbientNode[] = Array.from({ length: nodeCount }, (_, idx) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      radius: 1.8 + (idx % 3) * 0.9,
-      alpha: 0.28 + Math.random() * 0.34,
-      accent: idx % 2 === 0 ? 0 : 1,
-      shape: shapes[idx % shapes.length],
-    }));
-
-    const sparks: CursorSpark[] = [];
-    const ripples: ClickRipple[] = [];
+    const trail: TrailPoint[] = [];
+    const impulses: WaveImpulse[] = [];
 
     const pointer = {
       x: width * 0.5,
       y: height * 0.35,
       curX: width * 0.5,
       curY: height * 0.35,
+      velX: 0,
+      velY: 0,
       active: false,
-      lastSpawnX: -999,
-      lastSpawnY: -999,
-      shapeIdx: 0,
-    };
-
-    const spawnSpark = (x: number, y: number, speed = 1) => {
-      if (sparks.length >= 34) {
-        sparks.shift();
-      }
-      const idx = pointer.shapeIdx++;
-      const angle = Math.random() * Math.PI * 2;
-      const vel = (0.35 + Math.random() * 0.75) * speed;
-      sparks.push({
-        x: x + (Math.random() - 0.5) * 8,
-        y: y + (Math.random() - 0.5) * 8,
-        vx: Math.cos(angle) * vel,
-        vy: Math.sin(angle) * vel - 0.35,
-        size: 2.4 + (idx % 3) * 1.4,
-        life: 0,
-        maxLife: 28 + Math.random() * 18,
-        accent: idx % 2 === 0 ? 0 : 1,
-        shape: shapes[idx % shapes.length],
-        rot: Math.random() * Math.PI,
-      });
+      energy: 0,
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      pointer.velX = e.clientX - pointer.x;
+      pointer.velY = e.clientY - pointer.y;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.active = true;
+      pointer.energy = Math.min(1, pointer.energy + 0.35);
 
-      const dx = e.clientX - pointer.lastSpawnX;
-      const dy = e.clientY - pointer.lastSpawnY;
-      if (dx * dx + dy * dy >= 324) {
-        pointer.lastSpawnX = e.clientX;
-        pointer.lastSpawnY = e.clientY;
-        spawnSpark(e.clientX, e.clientY, 0.85);
+      trail.push({ x: e.clientX, y: e.clientY, age: 0 });
+      if (trail.length > 26) {
+        trail.shift();
       }
     };
 
@@ -168,23 +114,20 @@ export function LiveBackground() {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.active = true;
+      pointer.energy = 1;
 
-      if (ripples.length >= 5) {
-        ripples.shift();
+      if (impulses.length >= 4) {
+        impulses.shift();
       }
-      ripples.push({
+      impulses.push({
         x: e.clientX,
         y: e.clientY,
-        radius: 6,
-        maxRadius: width < 640 ? 95 : 135,
+        radius: 0,
+        maxRadius: Math.min(width, height) * 0.55 + 140,
+        strength: width < 640 ? 15 : 22,
         life: 0,
-        maxLife: 36,
-        accent: ripples.length % 2 === 0 ? 0 : 1,
+        maxLife: 48,
       });
-
-      for (let i = 0; i < 7; i += 1) {
-        spawnSpark(e.clientX, e.clientY, 1.8);
-      }
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -195,38 +138,6 @@ export function LiveBackground() {
     let rafId = 0;
     let lastTime = performance.now();
 
-    const drawShape = (
-      x: number,
-      y: number,
-      size: number,
-      shape: 'dot' | 'ring' | 'diamond',
-      rot: number,
-      rgb: [number, number, number],
-      alpha: number,
-    ) => {
-      const [r, g, b] = rgb;
-      if (shape === 'dot') {
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (shape === 'ring') {
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.arc(x, y, size * 1.25, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        const side = size * 1.55;
-        ctx.fillRect(-side / 2, -side / 2, side, side);
-        ctx.restore();
-      }
-    };
-
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 16.67, 2.4);
       lastTime = now;
@@ -236,162 +147,177 @@ export function LiveBackground() {
         return;
       }
 
-      // Smooth damped cursor tracking for spotlight & magnetic links
-      pointer.curX += (pointer.x - pointer.curX) * Math.min(1, 0.16 * dt);
-      pointer.curY += (pointer.y - pointer.curY) * Math.min(1, 0.16 * dt);
+      pointer.curX += (pointer.x - pointer.curX) * Math.min(1, 0.22 * dt);
+      pointer.curY += (pointer.y - pointer.curY) * Math.min(1, 0.22 * dt);
+      pointer.energy *= Math.pow(0.94, dt);
 
       const spot = spotlightRef.current;
       if (spot) {
         spot.style.transform = `translate3d(${(pointer.curX - 240).toFixed(1)}px, ${(pointer.curY - 240).toFixed(1)}px, 0)`;
-        spot.style.opacity = pointer.active ? '1' : '0.45';
+        spot.style.opacity = pointer.active ? '0.95' : '0.35';
       }
 
       ctx.clearRect(0, 0, width, height);
 
       const { c1, c2, isDark } = palette;
-      const linkAlphaScale = isDark ? 0.34 : 0.24;
-      const nodeAlphaScale = isDark ? 1.15 : 0.92;
-      const maxDist = width < 640 ? 105 : 138;
-      const cursorMaxDist = width < 640 ? 130 : 175;
-      const maxDistSq = maxDist * maxDist;
-      const cursorDistSq = cursorMaxDist * cursorMaxDist;
+      const tSec = now * 0.001;
 
-      // 1. Update & draw drifting constellation nodes
-      for (let i = 0; i < nodes.length; i += 1) {
-        const n = nodes[i];
+      // Update wave impulses from clicks/taps
+      for (let i = impulses.length - 1; i >= 0; i -= 1) {
+        const imp = impulses[i];
+        imp.life += dt;
+        if (imp.life >= imp.maxLife) {
+          impulses.splice(i, 1);
+          continue;
+        }
+        const progress = imp.life / imp.maxLife;
+        const eased = 1 - Math.pow(1 - progress, 2.4);
+        imp.radius = imp.maxRadius * eased;
+      }
 
-        // Gentle magnetic swirl / push near active pointer
-        if (pointer.active) {
-          const dxP = pointer.curX - n.x;
-          const dyP = pointer.curY - n.y;
-          const dSq = dxP * dxP + dyP * dyP;
-          if (dSq > 16 && dSq < cursorDistSq) {
-            const dist = Math.sqrt(dSq);
-            const pull = (1 - dist / cursorMaxDist) * 0.028 * dt;
-            // Slight orbital drift + gentle attraction so nodes dance around the cursor
-            n.vx += (dxP / dist) * pull - (dyP / dist) * pull * 0.55;
-            n.vy += (dyP / dist) * pull + (dxP / dist) * pull * 0.55;
+      // 1. Draw Magnetic Warp Precision Matrix
+      const spacing = width < 640 ? 48 : 44;
+      const cols = Math.ceil(width / spacing) + 1;
+      const rows = Math.ceil(height / spacing) + 1;
+      const offsetX = ((width - (cols - 1) * spacing) * 0.5);
+      const offsetY = ((height - (rows - 1) * spacing) * 0.5);
+      const lensRadius = width < 640 ? 135 : 195;
+      const lensRadiusSq = lensRadius * lensRadius;
+
+      const baseAlpha = isDark ? 0.16 : 0.12;
+      ctx.fillStyle = `rgba(${c1[0]}, ${c1[1]}, ${c1[2]}, ${baseAlpha})`;
+      ctx.beginPath();
+
+      // Store glowing active points near cursor/impulses so we batch-draw them cleanly
+      const activeCrosses: Array<{ x: number; y: number; boost: number }> = [];
+
+      for (let r = 0; r < rows; r += 1) {
+        const gy = offsetY + r * spacing;
+        for (let c = 0; c < cols; c += 1) {
+          const gx = offsetX + c * spacing;
+
+          // Subtle living diagonal wave even when cursor is still
+          const wave = Math.sin(gx * 0.012 + gy * 0.01 - tSec * 1.45);
+          let px = gx + wave * 1.6;
+          let py = gy + Math.cos(gx * 0.01 - gy * 0.012 + tSec * 1.2) * 1.6;
+          let boost = (wave + 1) * 0.08;
+
+          // Magnetic cursor gravitational warp
+          if (pointer.active) {
+            const dx = px - pointer.curX;
+            const dy = py - pointer.curY;
+            const dSq = dx * dx + dy * dy;
+            if (dSq > 1 && dSq < lensRadiusSq) {
+              const dist = Math.sqrt(dSq);
+              const factor = 1 - dist / lensRadius;
+              const smooth = factor * factor;
+              const push = smooth * 22;
+              px += (dx / dist) * push;
+              py += (dy / dist) * push;
+              boost = Math.max(boost, smooth);
+            }
           }
-        }
 
-        // Clamp velocity and damp back toward gentle cruise speed
-        n.vx *= 0.992;
-        n.vy *= 0.992;
-        const speedSq = n.vx * n.vx + n.vy * n.vy;
-        if (speedSq < 0.04) {
-          n.vx += (Math.random() - 0.5) * 0.03;
-          n.vy += (Math.random() - 0.5) * 0.03;
-        } else if (speedSq > 2.2) {
-          const inv = 1.48 / Math.sqrt(speedSq);
-          n.vx *= inv;
-          n.vy *= inv;
-        }
-
-        n.x += n.vx * dt;
-        n.y += n.vy * dt;
-
-        if (n.x < -20) n.x = width + 20;
-        else if (n.x > width + 20) n.x = -20;
-        if (n.y < -20) n.y = height + 20;
-        else if (n.y > height + 20) n.y = -20;
-
-        const rgb = n.accent === 0 ? c1 : c2;
-        drawShape(
-          n.x,
-          n.y,
-          n.radius,
-          n.shape,
-          now * 0.0008 + i,
-          rgb,
-          Math.min(0.72, n.alpha * nodeAlphaScale),
-        );
-
-        // Node-to-node constellation links
-        for (let j = i + 1; j < nodes.length; j += 1) {
-          const m = nodes[j];
-          const dx = n.x - m.x;
-          const dy = n.y - m.y;
-          const dSq = dx * dx + dy * dy;
-          if (dSq < maxDistSq) {
-            const alpha = (1 - dSq / maxDistSq) * linkAlphaScale;
-            ctx.strokeStyle = `rgba(${c1[0]}, ${c1[1]}, ${c1[2]}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.85;
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(m.x, m.y);
-            ctx.stroke();
+          // Physical click wave crest displacement
+          for (let k = 0; k < impulses.length; k += 1) {
+            const imp = impulses[k];
+            const dxI = px - imp.x;
+            const dyI = py - imp.y;
+            const distI = Math.sqrt(dxI * dxI + dyI * dyI);
+            const band = 58;
+            const delta = Math.abs(distI - imp.radius);
+            if (delta < band && distI > 1) {
+              const crest = Math.cos((delta / band) * (Math.PI * 0.5));
+              const fade = 1 - imp.life / imp.maxLife;
+              const disp = crest * fade * imp.strength;
+              px += (dxI / distI) * disp;
+              py += (dyI / distI) * disp;
+              boost = Math.max(boost, crest * fade * 0.95);
+            }
           }
-        }
 
-        // Cursor-to-node magnetic web lines
-        if (pointer.active) {
-          const dxC = n.x - pointer.curX;
-          const dyC = n.y - pointer.curY;
-          const dSqC = dxC * dxC + dyC * dyC;
-          if (dSqC < cursorDistSq) {
-            const alpha = (1 - dSqC / cursorDistSq) * (isDark ? 0.52 : 0.38);
-            ctx.strokeStyle = `rgba(${c2[0]}, ${c2[1]}, ${c2[2]}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.moveTo(pointer.curX, pointer.curY);
-            ctx.lineTo(n.x, n.y);
-            ctx.stroke();
+          if (boost > 0.18) {
+            activeCrosses.push({ x: px, y: py, boost });
+          } else {
+            const dotR = 1.25 + boost * 1.2;
+            ctx.moveTo(px + dotR, py);
+            ctx.arc(px, py, dotR, 0, Math.PI * 2);
           }
         }
       }
+      ctx.fill();
 
-      // 2. Update & draw multi-shape cursor trail sparks
-      for (let i = sparks.length - 1; i >= 0; i -= 1) {
-        const s = sparks[i];
-        s.life += dt;
-        if (s.life >= s.maxLife) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.rot += 0.04 * dt;
-        const t = 1 - s.life / s.maxLife;
-        const rgb = s.accent === 0 ? c1 : c2;
-        drawShape(
-          s.x,
-          s.y,
-          s.size * (0.55 + 0.45 * t),
-          s.shape,
-          s.rot,
-          rgb,
-          t * (isDark ? 0.72 : 0.56),
-        );
-      }
+      // Draw luminous morphing crosshairs / glowing prisms inside cursor & click wave
+      for (let i = 0; i < activeCrosses.length; i += 1) {
+        const pt = activeCrosses[i];
+        const alpha = Math.min(0.88, 0.18 + pt.boost * (isDark ? 0.72 : 0.6));
+        const arm = 2.4 + pt.boost * 4.4;
+        const mixR = Math.round(c1[0] + (c2[0] - c1[0]) * pt.boost);
+        const mixG = Math.round(c1[1] + (c2[1] - c1[1]) * pt.boost);
+        const mixB = Math.round(c1[2] + (c2[2] - c1[2]) * pt.boost);
 
-      // 3. Update & draw click/tap expanding ripple shockwaves
-      for (let i = ripples.length - 1; i >= 0; i -= 1) {
-        const rp = ripples[i];
-        rp.life += dt;
-        if (rp.life >= rp.maxLife) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        const progress = rp.life / rp.maxLife;
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const curRadius = rp.radius + (rp.maxRadius - rp.radius) * eased;
-        const alpha = (1 - progress) * (isDark ? 0.55 : 0.42);
-        const rgb = rp.accent === 0 ? c1 : c2;
-
-        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.6 * (1 - progress * 0.5);
+        ctx.strokeStyle = `rgba(${mixR}, ${mixG}, ${mixB}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.15 + pt.boost * 0.75;
         ctx.beginPath();
-        ctx.arc(rp.x, rp.y, curRadius, 0, Math.PI * 2);
+        ctx.moveTo(pt.x - arm, pt.y);
+        ctx.lineTo(pt.x + arm, pt.y);
+        ctx.moveTo(pt.x, pt.y - arm);
+        ctx.lineTo(pt.x, pt.y + arm);
         ctx.stroke();
 
-        // Inner echo ring
-        if (curRadius > 22) {
-          ctx.strokeStyle = `rgba(${c2[0]}, ${c2[1]}, ${c2[2]}, ${(alpha * 0.55).toFixed(3)})`;
-          ctx.lineWidth = 1;
+        // Crisp glowing core dot
+        ctx.fillStyle = `rgba(${mixR}, ${mixG}, ${mixB}, ${Math.min(0.95, alpha + 0.15).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 1.3 + pt.boost * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Age & draw silky tapered Liquid Aurora Ribbon behind cursor sweeps
+      for (let i = trail.length - 1; i >= 0; i -= 1) {
+        trail[i].age += dt;
+        if (trail[i].age > 22) {
+          trail.splice(i, 1);
+        }
+      }
+
+      if (trail.length > 2) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < trail.length - 1; i += 1) {
+          const prev = trail[i - 1];
+          const curr = trail[i];
+          const next = trail[i + 1];
+          const mid1X = (prev.x + curr.x) * 0.5;
+          const mid1Y = (prev.y + curr.y) * 0.5;
+          const mid2X = (curr.x + next.x) * 0.5;
+          const mid2Y = (curr.y + next.y) * 0.5;
+
+          const headRatio = i / (trail.length - 1);
+          const fade = Math.max(0, 1 - curr.age / 22);
+          const alpha = headRatio * fade * (isDark ? 0.48 : 0.34);
+          const mixR = Math.round(c1[0] + (c2[0] - c1[0]) * headRatio);
+          const mixG = Math.round(c1[1] + (c2[1] - c1[1]) * headRatio);
+          const mixB = Math.round(c1[2] + (c2[2] - c1[2]) * headRatio);
+
+          ctx.strokeStyle = `rgba(${mixR}, ${mixG}, ${mixB}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.2 + headRatio * 5.2 * fade;
           ctx.beginPath();
-          ctx.arc(rp.x, rp.y, curRadius * 0.62, 0, Math.PI * 2);
+          ctx.moveTo(mid1X, mid1Y);
+          ctx.quadraticCurveTo(curr.x, curr.y, mid2X, mid2Y);
           ctx.stroke();
         }
+      }
+
+      // 3. Draw crisp click energy ring accent
+      for (let i = 0; i < impulses.length; i += 1) {
+        const imp = impulses[i];
+        const progress = imp.life / imp.maxLife;
+        const alpha = (1 - progress) * (isDark ? 0.46 : 0.32);
+        ctx.strokeStyle = `rgba(${c2[0]}, ${c2[1]}, ${c2[2]}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.8 * (1 - progress * 0.5);
+        ctx.beginPath();
+        ctx.arc(imp.x, imp.y, imp.radius, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
       rafId = requestAnimationFrame(tick);
@@ -414,10 +340,7 @@ export function LiveBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Subtle drifting architectural dot canvas */}
-      <div className="nb-live-grid absolute -inset-10 surface-grid opacity-55 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_40%,#000_35%,transparent_100%)]" />
-
-      {/* Sweeping aurora light ribbons */}
+      {/* Sweeping theme-synced aurora ribbons */}
       <div
         className="nb-live-wave-a absolute -top-44 -left-36 h-[560px] w-[560px] sm:h-[720px] sm:w-[720px] rounded-full"
         style={{
@@ -446,17 +369,17 @@ export function LiveBackground() {
         }}
       />
 
-      {/* Cursor-following smooth GPU aura spotlight */}
+      {/* Smooth cursor spotlight aura */}
       <div
         ref={spotlightRef}
-        className="absolute top-0 left-0 h-[480px] w-[480px] rounded-full transition-opacity duration-300 opacity-45 will-change-transform"
+        className="absolute top-0 left-0 h-[480px] w-[480px] rounded-full transition-opacity duration-300 opacity-35 will-change-transform"
         style={{
           background:
             'radial-gradient(circle, var(--nb-aura-1) 0%, var(--nb-aura-2) 34%, transparent 70%)',
         }}
       />
 
-      {/* Interactive Constellation + Magnetic Cursor Web + Sparks + Click Ripples */}
+      {/* Interactive Magnetic Precision Matrix + Silky Liquid Ribbon + Wave Impulses */}
       <canvas ref={canvasRef} className="absolute inset-0 block" />
     </div>
   );
