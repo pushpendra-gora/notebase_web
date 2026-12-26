@@ -252,7 +252,7 @@ export function HomeView({
       </section>
 
       {/* Editorial 3-Step Product Showcase Band */}
-      <section className="relative z-10 py-14 sm:py-18 lg:py-20 border-t border-slate-200/70 bg-white">
+      <section className="nb-live-band relative z-10 py-14 sm:py-18 lg:py-20 border-t border-slate-200/70">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>

@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { LaunchSplash } from './components/LaunchSplash';
+import { LiveBackground } from './components/LiveBackground';
 import { Navbar } from './components/Navbar';
 import { DownloadModalTarget, PageId } from './config/notebaseConfig';
 import { useNearViewport, wakeScrollTasks } from './hooks/usePartScrollProgress';
@@ -263,7 +264,10 @@ export default function App() {
   const navActivePage: PageId = activePage === 'home' ? scrollSection : activePage;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFAFE] text-[#0F172A]">
+    <div className="relative min-h-screen flex flex-col bg-[#FBFAFE] text-[#0F172A]">
+      {/* Scroll-independent GPU Live Studio Background */}
+      <LiveBackground />
+
       {/* Fast 60fps Studio Launch Curtain */}
       <AnimatePresence>
         {showSplash && <LaunchSplash onComplete={handleSplashComplete} />}
@@ -285,7 +289,7 @@ export default function App() {
         launchReady={launchReady}
       />
 
-      <main className="flex-1 flex flex-col justify-center">
+      <main className="relative z-10 flex-1 flex flex-col justify-center">
         <AppErrorBoundary>
           <AnimatePresence mode="wait">
           <motion.div
@@ -312,7 +316,7 @@ export default function App() {
                   <>
                     <DeferredSection
                       id="home-features"
-                      className="border-t border-slate-200/75 bg-[#FBFAFE]"
+                      className="border-t border-slate-200/75 bg-transparent"
                       minHeightClass="min-h-[680px]"
                     >
                       <FeaturesView launchReady={launchReady} asSection />
@@ -320,7 +324,7 @@ export default function App() {
 
                     <DeferredSection
                       id="home-download"
-                      className="border-t border-slate-200/75 bg-white"
+                      className="border-t border-slate-200/75 nb-live-band"
                       minHeightClass="min-h-[640px]"
                     >
                       <DownloadView
@@ -332,7 +336,7 @@ export default function App() {
 
                     <DeferredSection
                       id="home-about"
-                      className="border-t border-slate-200/75 bg-[#FBFAFE]"
+                      className="border-t border-slate-200/75 bg-transparent"
                       minHeightClass="min-h-[680px]"
                     >
                       <AboutView launchReady={launchReady} asSection />

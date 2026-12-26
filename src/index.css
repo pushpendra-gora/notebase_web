@@ -251,6 +251,100 @@
   animation: nb-pulse-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+@keyframes nb-live-wave-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vw, 4vh, 0) scale(1.08);
+  }
+}
+
+@keyframes nb-live-wave-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6vw, -5vh, 0) scale(1.07);
+  }
+}
+
+@keyframes nb-live-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nb-live-grid {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, 14px, 0);
+  }
+}
+
+@keyframes nb-live-mote {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.42;
+  }
+  70% {
+    opacity: 0.36;
+  }
+  100% {
+    transform: translate3d(16px, -72px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.nb-live-wave-a {
+  animation: nb-live-wave-a 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nb-live-wave-b {
+  animation: nb-live-wave-b 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nb-live-spin {
+  animation: nb-live-spin 36s linear infinite;
+  will-change: transform;
+}
+
+.nb-live-grid {
+  animation: nb-live-grid 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nb-live-mote {
+  animation: nb-live-mote 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Translucent section bands so the live background shines softly across sections */
+.nb-live-band {
+  background-color: rgba(255, 255, 255, 0.62);
+}
+
+html[data-theme]:not([data-theme='studio']):not([data-theme='midnight']) .nb-live-band {
+  background-color: color-mix(in srgb, var(--nb-surface) 64%, transparent) !important;
+}
+
+[data-theme='midnight'] .nb-live-band {
+  background-color: rgba(15, 23, 42, 0.48) !important;
+}
+
 /* Diagonal glossy hover sheen using pseudo-element so layout & scroll stay untouched */
 .nb-btn-sheen,
 .nb-card-sheen {

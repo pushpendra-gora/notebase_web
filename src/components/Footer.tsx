@@ -49,7 +49,7 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
   ];
 
   return (
-    <footer className="bg-[#F3F4F6] text-[#475569] border-t border-slate-200/90">
+    <footer className="relative z-10 bg-[#F3F4F6] text-[#475569] border-t border-slate-200/90">
       <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Brand & Mission */}
