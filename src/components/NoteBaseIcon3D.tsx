@@ -172,6 +172,7 @@ export function NoteBaseIcon3D({
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
     camera.position.set(0, 0.02, BASE_CAMERA_Z);
     camera.lookAt(0, -0.04, 0);
+    renderer.compile(scene, camera);
 
     const st = stateRef.current;
     st.curQuat.copy(LAUNCH_START_QUAT);

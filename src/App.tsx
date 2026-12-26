@@ -25,7 +25,7 @@ function DeferredSection({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const near = useNearViewport(ref, '850px 0px');
+  const near = useNearViewport(ref, '300px 0px');
   return (
     <div id={id} ref={ref} className={className}>
       {near ? (
@@ -228,6 +228,17 @@ export default function App() {
     const timer = window.setTimeout(wakeScrollTasks, 220);
     return () => window.clearTimeout(timer);
   }, [activePage, launchReady]);
+
+  // Quietly prefetch route chunks after initial hero reveal so page switches are instant
+  useEffect(() => {
+    if (!launchReady) return;
+    const prefetchTimer = window.setTimeout(() => {
+      void import('./components/FeaturesView');
+      void import('./components/DownloadView');
+      void import('./components/AboutView');
+    }, 1500);
+    return () => window.clearTimeout(prefetchTimer);
+  }, [launchReady]);
 
   useEffect(() => {
     const onScrollTopToggle = () => {

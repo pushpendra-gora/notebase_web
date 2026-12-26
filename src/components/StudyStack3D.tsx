@@ -2078,7 +2078,10 @@ export function StudyStack3D({
           {/* Subtle radial lavender studio glow behind the 3D book stack */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-[#DDD6FE]/45 blur-3xl"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
+            }}
           />
 
           <div

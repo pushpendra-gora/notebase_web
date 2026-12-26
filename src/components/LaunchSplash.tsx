@@ -30,10 +30,39 @@ export function LaunchSplash({ onComplete }: LaunchSplashProps) {
       return;
     }
 
-    const timer = window.setTimeout(finish, SPLASH_DURATION_MS);
+    let cancelled = false;
+    let minTimeDone = false;
+    let fontsDone = typeof document === 'undefined' || !('fonts' in document);
+
+    const tryFinish = () => {
+      if (!cancelled && minTimeDone && fontsDone) {
+        finish();
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      minTimeDone = true;
+      tryFinish();
+    }, SPLASH_DURATION_MS);
+
+    // Cap font wait so slow networks never stall the splash past 1.35s
+    const hardCapTimer = window.setTimeout(() => {
+      fontsDone = true;
+      minTimeDone = true;
+      tryFinish();
+    }, 1350);
+
+    if (!fontsDone && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        fontsDone = true;
+        tryFinish();
+      });
+    }
 
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
+      window.clearTimeout(hardCapTimer);
     };
   }, []);
 

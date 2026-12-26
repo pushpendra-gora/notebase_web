@@ -301,11 +301,11 @@ export function Text3D({
           font: BUNDLED_FONT,
           size: 1.0,
           depth: extrudeDepth,
-          curveSegments: 6,
+          curveSegments: 4,
           bevelEnabled: true,
           bevelThickness: 0.022,
           bevelSize: 0.008,
-          bevelSegments: 2,
+          bevelSegments: 1,
         });
 
         geo.computeBoundingBox();
@@ -836,6 +836,7 @@ export function Text3D({
     window.addEventListener('notebase-theme-change', handleThemeChange);
 
     updateSizeAndFraming();
+    renderer.compile(scene, camera);
 
     const resizeObserver = new ResizeObserver(() => {
       updateSizeAndFraming();

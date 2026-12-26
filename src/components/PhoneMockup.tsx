@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Wifi } from 'lucide-react';
 import {
   AnimatePresence,
@@ -10,11 +10,7 @@ import {
 } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
-import { BrandLogo } from './BrandLogo';
-
-const Logo3DShowcase = lazy(() =>
-  import('./Logo3DShowcase').then((mod) => ({ default: mod.Logo3DShowcase })),
-);
+import { Logo3DShowcase } from './Logo3DShowcase';
 
 interface PhoneMockupProps {
   showSparks?: boolean;
@@ -551,18 +547,7 @@ export function PhoneMockup({
                 {/* Interactive 3D N Logo Screen by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
                 <div className="relative flex-1 w-full overflow-hidden bg-[#f3effb]">
                   {!liveRequested ? (
-                    <Suspense
-                      fallback={
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF]">
-                          <BrandLogo size="xl" />
-                          <p className="font-display text-xl font-extrabold tracking-tight text-[#0F172A]">
-                            {NOTEBASE_CONFIG.appName}
-                          </p>
-                        </div>
-                      }
-                    >
-                      <Logo3DShowcase onLoadLive={() => setLiveRequested(true)} />
-                    </Suspense>
+                    <Logo3DShowcase onLoadLive={() => setLiveRequested(true)} />
                   ) : (
                     <>
                       {!loaded && (
@@ -622,9 +607,7 @@ export function PhoneMockup({
                   {/* Interactive 3D NoteBase Logo Showcase triggered on Search touch */}
                   <AnimatePresence>
                     {show3DLogo && (
-                      <Suspense fallback={null}>
-                        <Logo3DShowcase onBack={() => setShow3DLogo(false)} />
-                      </Suspense>
+                      <Logo3DShowcase onBack={() => setShow3DLogo(false)} />
                     )}
                   </AnimatePresence>
                 </div>

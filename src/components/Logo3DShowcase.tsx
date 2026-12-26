@@ -315,6 +315,7 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
     camera.position.set(0, 0, 5.2);
     camera.lookAt(0, 0, 0);
+    renderer.compile(scene, camera);
 
     const st = stateRef.current;
     st.curX = THREE.MathUtils.degToRad(18);
@@ -618,7 +619,10 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
         {/* Soft ambient halo behind 3D logo */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute h-48 w-48 rounded-full bg-[#DDD6FE]/70 blur-2xl"
+          className="pointer-events-none absolute h-52 w-52 rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(221,214,254,0.68) 0%, transparent 70%)',
+          }}
         />
 
         {/* Dedicated Solid Three.js WebGL Canvas or BrandLogo Fallback */}
@@ -636,7 +640,10 @@ export function Logo3DShowcase({ onBack, onLoadLive }: Logo3DShowcaseProps) {
         {/* Soft Ground Shadow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none -mt-3 h-4 w-28 rounded-full bg-slate-900/18 blur-md"
+          className="pointer-events-none -mt-3 h-4 w-28 rounded-full"
+          style={{
+            background: 'radial-gradient(ellipse at center, rgba(15,23,42,0.22) 0%, transparent 72%)',
+          }}
         />
 
         {/* Brand Label */}
