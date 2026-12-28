@@ -13,7 +13,6 @@ import {
   ApkTarget,
   DownloadModalTarget,
   NOTEBASE_CONFIG,
-  PageId,
 } from '../config/notebaseConfig';
 import {
   isSafeApkUrl,
@@ -27,7 +26,6 @@ interface DownloadModalProps {
   open: boolean;
   target?: DownloadModalTarget;
   onClose: () => void;
-  onNavigate: (page: PageId) => void;
 }
 
 interface InstallerOption {
@@ -48,7 +46,6 @@ export function DownloadModal({
   open,
   target = 'android',
   onClose,
-  onNavigate,
 }: DownloadModalProps) {
   const [stage, setStage] = useState<'ready' | 'downloading' | 'complete' | 'unavailable'>('ready');
   const [progress, setProgress] = useState(0);
@@ -365,9 +362,9 @@ export function DownloadModal({
             )}
 
             {/* Primary & Secondary Actions */}
-            {((!isPicker && stage !== 'complete') || (!isWindowsMode && stage === 'complete')) && (
+            {!isPicker && (
               <div className="mt-6 flex flex-col gap-2.5">
-                {!isPicker && stage !== 'complete' && (
+                {stage !== 'complete' ? (
                   <button
                     type="button"
                     onClick={() => void triggerOptionDownload(singleOption)}
@@ -383,18 +380,13 @@ export function DownloadModal({
                       ? 'Starting Download…'
                       : `Download ${isWindowsMode ? 'Setup (.exe)' : 'APK'} (${singleOption.version})`}
                   </button>
-                )}
-
-                {!isWindowsMode && stage === 'complete' && (
+                ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      onClose();
-                      onNavigate('download');
-                    }}
+                    onClick={onClose}
                     className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#1F2937] transition-all cursor-pointer"
                   >
-                    View Installation Steps
+                    Done
                   </button>
                 )}
               </div>

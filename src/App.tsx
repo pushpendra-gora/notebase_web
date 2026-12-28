@@ -41,9 +41,6 @@ function DeferredSection({
 const FeaturesView = lazy(() =>
   import('./components/FeaturesView').then((mod) => ({ default: mod.FeaturesView })),
 );
-const DownloadView = lazy(() =>
-  import('./components/DownloadView').then((mod) => ({ default: mod.DownloadView })),
-);
 const AboutView = lazy(() =>
   import('./components/AboutView').then((mod) => ({ default: mod.AboutView })),
 );
@@ -57,7 +54,7 @@ const AdminModal = lazy(() =>
   import('./components/AdminModal').then((mod) => ({ default: mod.AdminModal })),
 );
 
-const VALID_PAGES: PageId[] = ['home', 'features', 'download', 'about'];
+const VALID_PAGES: PageId[] = ['home', 'features', 'about'];
 
 function readHashPage(): PageId {
   const hash = window.location.hash.replace('#', '').toLowerCase() as PageId;
@@ -179,7 +176,7 @@ export default function App() {
     };
   }, []);
 
-  // Live Scroll-Spy on Home so the top Navbar pill glides automatically across Home -> Features -> Download -> About
+  // Live Scroll-Spy on Home so the top Navbar pill glides automatically across Home -> Features -> About
   useEffect(() => {
     if (activePage !== 'home') {
       setScrollSection(activePage);
@@ -190,7 +187,6 @@ export default function App() {
     const sectionOrder: Array<{ id: string; page: PageId }> = [
       { id: 'home-hero', page: 'home' },
       { id: 'home-features', page: 'features' },
-      { id: 'home-download', page: 'download' },
       { id: 'home-about', page: 'about' },
     ];
 
@@ -245,7 +241,6 @@ export default function App() {
     if (!launchReady) return;
     const prefetchTimer = window.setTimeout(() => {
       void import('./components/FeaturesView');
-      void import('./components/DownloadView');
       void import('./components/AboutView');
     }, 1500);
     return () => window.clearTimeout(prefetchTimer);
@@ -323,18 +318,6 @@ export default function App() {
                     </DeferredSection>
 
                     <DeferredSection
-                      id="home-download"
-                      className="border-t border-slate-200/75 nb-live-band"
-                      minHeightClass="min-h-[640px]"
-                    >
-                      <DownloadView
-                        launchReady={launchReady}
-                        asSection
-                        onOpenDownload={openDownloadModal}
-                      />
-                    </DeferredSection>
-
-                    <DeferredSection
                       id="home-about"
                       className="border-t border-slate-200/75 bg-transparent"
                       minHeightClass="min-h-[680px]"
@@ -349,15 +332,6 @@ export default function App() {
             {activePage === 'features' && (
               <Suspense fallback={null}>
                 <FeaturesView launchReady={launchReady} />
-              </Suspense>
-            )}
-
-            {activePage === 'download' && (
-              <Suspense fallback={null}>
-                <DownloadView
-                  launchReady={launchReady}
-                  onOpenDownload={openDownloadModal}
-                />
               </Suspense>
             )}
 
@@ -384,7 +358,6 @@ export default function App() {
             open={downloadModalOpen}
             target={downloadTarget}
             onClose={() => setDownloadModalOpen(false)}
-            onNavigate={navigate}
           />
         </Suspense>
       )}

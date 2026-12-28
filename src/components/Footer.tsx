@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   BookOpen,
   Download,
   ExternalLink,
@@ -25,7 +24,6 @@ interface FooterProps {
 const NAV_LINKS: { id: PageId; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'features', label: 'Features' },
-  { id: 'download', label: 'Download' },
   { id: 'about', label: 'About' },
 ];
 
@@ -223,19 +221,9 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
             className="sm:col-span-2 lg:col-span-4"
           >
             <div className="rounded-2xl bg-white/95 p-4 sm:p-5 border border-slate-200/85 shadow-sm">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  Direct Installers
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('download')}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4F46E5] hover:underline cursor-pointer"
-                >
-                  All Guides
-                  <ArrowUpRight className="h-3 w-3" />
-                </button>
-              </div>
+              <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                Direct Installers
+              </h3>
 
               <div className="mt-3.5 space-y-3.5">
                 {/* Android APKs */}

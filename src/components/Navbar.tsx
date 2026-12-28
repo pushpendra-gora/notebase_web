@@ -14,7 +14,6 @@ interface NavbarProps {
 const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
   { id: 'home', label: 'Home' },
   { id: 'features', label: 'Features' },
-  { id: 'download', label: 'Download' },
   { id: 'about', label: 'About' },
 ];
 

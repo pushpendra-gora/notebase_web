@@ -1,4 +1,4 @@
-export type PageId = 'home' | 'features' | 'download' | 'about';
+export type PageId = 'home' | 'features' | 'about';
 export type ApkTarget = 'student' | 'coordinator';
 export type WindowsTarget = 'windows-student' | 'windows-coordinator';
 export type DownloadModalTarget = 'android' | 'windows' | ApkTarget | WindowsTarget;
@@ -132,22 +132,4 @@ export const PLATFORM_SPECS = [
   { label: 'Study Material', value: 'Notes · PYQs · Lab Manual · Lectures' },
   { label: 'Student Access', value: '100% Free · No Login Needed' },
   { label: 'Offline Reading', value: 'Save & Revise Anytime' },
-] as const;
-
-export const INSTALLATION_STEPS = [
-  {
-    step: 1,
-    title: 'Download the APK',
-    subtitle: 'Click the Download button',
-  },
-  {
-    step: 2,
-    title: 'Enable Unknown Sources',
-    subtitle: 'Allow install from browser',
-  },
-  {
-    step: 3,
-    title: 'Install & Open',
-    subtitle: 'Complete installation and start studying!',
-  },
 ] as const;
