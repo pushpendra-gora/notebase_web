@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Wifi } from 'lucide-react';
 import {
   AnimatePresence,
@@ -10,7 +10,10 @@ import {
 } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
-import { Logo3DShowcase } from './Logo3DShowcase';
+
+const StudyStack3D = lazy(() =>
+  import('./StudyStack3D').then((mod) => ({ default: mod.StudyStack3D })),
+);
 
 interface PhoneMockupProps {
   showSparks?: boolean;
@@ -544,10 +547,27 @@ export function PhoneMockup({
                   </div>
                 </div>
 
-                {/* Interactive 3D N Logo Screen by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
+                {/* Interactive 3D Books & Graduation Cap Screen by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
                 <div className="relative flex-1 w-full overflow-hidden bg-[#f3effb]">
                   {!liveRequested ? (
-                    <Logo3DShowcase onLoadLive={() => setLiveRequested(true)} />
+                    <Suspense
+                      fallback={
+                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF]">
+                          <img
+                            src={NOTEBASE_CONFIG.logoPath}
+                            alt="NoteBase"
+                            referrerPolicy="no-referrer"
+                            className="h-14 w-14 object-contain animate-pulse"
+                          />
+                        </div>
+                      }
+                    >
+                      <StudyStack3D
+                        variant="phone"
+                        launchReady={launchReady}
+                        onLoadLive={() => setLiveRequested(true)}
+                      />
+                    </Suspense>
                   ) : (
                     <>
                       {!loaded && (
@@ -604,10 +624,16 @@ export function PhoneMockup({
                     className="pointer-events-none absolute top-0 left-0 -bottom-10 w-24 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
                   />
 
-                  {/* Interactive 3D NoteBase Logo Showcase triggered on Search touch */}
+                  {/* Interactive 3D Books Showcase triggered on Search touch */}
                   <AnimatePresence>
                     {show3DLogo && (
-                      <Logo3DShowcase onBack={() => setShow3DLogo(false)} />
+                      <Suspense fallback={null}>
+                        <StudyStack3D
+                          variant="phone"
+                          launchReady={launchReady}
+                          onBack={() => setShow3DLogo(false)}
+                        />
+                      </Suspense>
                     )}
                   </AnimatePresence>
                 </div>

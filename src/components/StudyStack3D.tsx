@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { ArrowLeft, ExternalLink, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NOTEBASE_CONFIG } from '../config/notebaseConfig';
 import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
@@ -598,11 +599,17 @@ interface PieceAnimState {
 interface StudyStack3DProps {
   launchReady?: boolean;
   scrollScrub?: boolean;
+  variant?: 'standalone' | 'phone';
+  onLoadLive?: () => void;
+  onBack?: () => void;
 }
 
 export function StudyStack3D({
   launchReady = true,
   scrollScrub = false,
+  variant = 'standalone',
+  onLoadLive,
+  onBack,
 }: StudyStack3DProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const fadeWrapRef = useRef<HTMLDivElement>(null);
@@ -1443,8 +1450,15 @@ export function StudyStack3D({
       const stageW = Math.max(stageRef.current?.clientWidth || w, 1);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // Scale distance cleanly by bleed ratio so resting books keep identical pixel size while flying books never clip
-      const baseDist = stageW < 380 ? 13.0 : stageW < 460 ? 12.1 : 11.4;
+      // Scale distance cleanly by bleed ratio & container width so books fit even inside narrow phone screens
+      const baseDist =
+        stageW < 280
+          ? 15.2
+          : stageW < 380
+            ? 13.0
+            : stageW < 460
+              ? 12.1
+              : 11.4;
       const bleedScale = h / stageH;
       camera.position.set(0, 0.25, baseDist * bleedScale);
       camera.lookAt(0, 0.1, 0);
@@ -2041,6 +2055,109 @@ export function StudyStack3D({
     : hoveredPiece
       ? 'cursor-pointer'
       : 'cursor-grab';
+
+  if (variant === 'phone') {
+    return (
+      <motion.div
+        ref={outerRef}
+        initial={{ opacity: 0 }}
+        animate={launchReady ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        onPointerDown={(e) => e.stopPropagation()}
+        className="absolute inset-0 z-20 flex flex-col bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF] select-none overflow-hidden"
+      >
+        {/* Top Bar inside Phone */}
+        {onBack ? (
+          <div className="relative z-20 flex items-center justify-between px-3.5 pt-2.5 pb-1">
+            <button
+              type="button"
+              onClick={onBack}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 border border-slate-200/80 shadow-xs hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Back
+            </button>
+            <span className="font-display text-xs font-extrabold tracking-tight text-[#0F172A]">
+              {NOTEBASE_CONFIG.appName}
+            </span>
+          </div>
+        ) : (
+          <div className="relative z-20 flex items-center justify-center gap-2 px-3 pt-2.5 pb-0.5">
+            <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-[#0F172A]">
+              {NOTEBASE_CONFIG.appName}
+            </span>
+            <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#5B21B6]">
+              Study Hub
+            </span>
+          </div>
+        )}
+
+        {/* Interactive 3D Books & Graduation Cap Stage inside Phone */}
+        <div
+          ref={stageRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={handlePointerLeave}
+          onContextMenu={(e) => e.preventDefault()}
+          className={`relative flex-1 min-h-0 w-full touch-pan-y overflow-visible ${cursorClass}`}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-44 w-44 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, rgba(221,214,254,0.65) 0%, transparent 72%)',
+            }}
+          />
+          {webglFallback ? (
+            <div className="relative z-10 flex h-full w-full flex-col justify-center gap-2 px-5">
+              {BOOK_SPECS.map((spec) => (
+                <div
+                  key={spec.id}
+                  className={`rounded-xl px-4 py-2.5 font-display text-sm font-extrabold tracking-tight shadow-xs border ${
+                    spec.isPurple
+                      ? 'bg-[#5B21B6] text-white border-[#431591]'
+                      : 'bg-[#F1EDFF] text-[#1E1B4B] border-[#C4B5FD]'
+                  }`}
+                >
+                  {spec.label}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div ref={mountRef} className="pointer-events-none absolute inset-0" />
+          )}
+        </div>
+
+        {/* Bottom Live App & Portal Actions */}
+        {onLoadLive && (
+          <div className="relative z-20 flex flex-col gap-1.5 px-3.5 pb-2.5 pt-1">
+            <button
+              type="button"
+              onClick={onLoadLive}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-[11px] font-semibold text-white shadow-xs hover:bg-[#1E293B] transition-colors cursor-pointer"
+            >
+              <Play className="h-3 w-3 fill-current" />
+              <span>Load Live App Preview</span>
+            </button>
+            <a
+              href={NOTEBASE_CONFIG.webAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onPointerDown={(e) => e.stopPropagation()}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-slate-700 border border-slate-200/80 hover:bg-white transition-colors"
+            >
+              <span>Open Full Web Portal</span>
+              <ExternalLink className="h-2.5 w-2.5" />
+            </a>
+          </div>
+        )}
+      </motion.div>
+    );
+  }
 
   if (webglFallback) {
     return (
