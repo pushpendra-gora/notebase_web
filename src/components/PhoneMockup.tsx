@@ -14,6 +14,9 @@ import { clamp01, useScrollScrubRef } from '../hooks/usePartScrollProgress';
 const StudyStack3D = lazy(() =>
   import('./StudyStack3D').then((mod) => ({ default: mod.StudyStack3D })),
 );
+const Logo3DShowcase = lazy(() =>
+  import('./Logo3DShowcase').then((mod) => ({ default: mod.Logo3DShowcase })),
+);
 
 interface PhoneMockupProps {
   showSparks?: boolean;
@@ -624,15 +627,11 @@ export function PhoneMockup({
                     className="pointer-events-none absolute top-0 left-0 -bottom-10 w-24 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
                   />
 
-                  {/* Interactive 3D Books Showcase triggered on Search touch */}
+                  {/* Interactive 3D NoteBase Logo Showcase triggered on Search touch inside Live Preview */}
                   <AnimatePresence>
                     {show3DLogo && (
                       <Suspense fallback={null}>
-                        <StudyStack3D
-                          variant="phone"
-                          launchReady={launchReady}
-                          onBack={() => setShow3DLogo(false)}
-                        />
+                        <Logo3DShowcase onBack={() => setShow3DLogo(false)} />
                       </Suspense>
                     )}
                   </AnimatePresence>
