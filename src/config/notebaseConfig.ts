@@ -1,6 +1,6 @@
 export type PageId = 'home' | 'features' | 'about';
-export type ApkTarget = 'student' | 'coordinator';
-export type WindowsTarget = 'windows-student' | 'windows-coordinator';
+export type ApkTarget = 'student';
+export type WindowsTarget = 'windows-student';
 export type DownloadModalTarget = 'android' | 'windows' | ApkTarget | WindowsTarget;
 
 export const NOTEBASE_CONFIG = {
@@ -19,14 +19,6 @@ export const NOTEBASE_CONFIG = {
   packageName: 'NoteBase-Student.apk',
   // Hosted directly on Cloudflare Pages static CDN (unlimited free bandwidth)
   apkDownloadUrl: '/apk/NoteBase-Student.apk',
-  coordinatorApk: {
-    appName: 'NoteBase Coordinator',
-    version: 'Latest',
-    fileSize: '1.56 MB',
-    minAndroid: 'Android 10+',
-    packageName: 'NoteBase-Coordinator.apk',
-    apkDownloadUrl: '/apk/NoteBase-Coordinator.apk',
-  },
   adminApk: {
     appName: 'NoteBase Admin',
     version: 'Latest',
@@ -43,14 +35,6 @@ export const NOTEBASE_CONFIG = {
       minOs: 'Windows 10+',
       packageName: 'NoteBase-Student-Setup.exe',
       downloadUrl: '/exe/NoteBase-Student-Setup.exe',
-    },
-    coordinator: {
-      appName: 'NoteBase Coordinator',
-      version: 'Latest',
-      fileSize: '113 KB',
-      minOs: 'Windows 10+',
-      packageName: 'NoteBase-Coordinator-Setup.exe',
-      downloadUrl: '/exe/NoteBase-Coordinator-Setup.exe',
     },
     admin: {
       appName: 'NoteBase Admin',

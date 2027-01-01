@@ -14,7 +14,6 @@ export interface LiveApkEntry {
 export interface LiveApkManifest {
   generatedAt: string;
   student: LiveApkEntry | null;
-  coordinator: LiveApkEntry | null;
 }
 
 export function isSafeApkUrl(rawUrl: string): boolean {
@@ -62,9 +61,7 @@ function sanitizeApkEntry(raw: unknown): LiveApkEntry | null {
   };
 }
 
-const USES_EXTERNAL_APK_CDN =
-  !NOTEBASE_CONFIG.apkDownloadUrl.startsWith('/') &&
-  !NOTEBASE_CONFIG.coordinatorApk.apkDownloadUrl.startsWith('/');
+const USES_EXTERNAL_APK_CDN = !NOTEBASE_CONFIG.apkDownloadUrl.startsWith('/');
 
 export async function fetchLatestApkManifest(): Promise<LiveApkManifest | null> {
   if (USES_EXTERNAL_APK_CDN) {
@@ -82,7 +79,6 @@ export async function fetchLatestApkManifest(): Promise<LiveApkManifest | null> 
     return {
       generatedAt: typeof raw.generatedAt === 'string' ? raw.generatedAt : '',
       student: sanitizeApkEntry(raw.student),
-      coordinator: sanitizeApkEntry(raw.coordinator),
     };
   } catch {
     return null;
@@ -177,17 +173,12 @@ export async function triggerDirectFileDownload(
 }
 
 export async function triggerDirectApkDownload(
-  target: ApkTarget = 'student',
+  _target: ApkTarget = 'student',
   manifest?: LiveApkManifest | null,
 ): Promise<boolean> {
-  const isCoordinator = target === 'coordinator';
-  const liveEntry = isCoordinator ? manifest?.coordinator : manifest?.student;
-  const fallbackUrl = isCoordinator
-    ? NOTEBASE_CONFIG.coordinatorApk.apkDownloadUrl
-    : NOTEBASE_CONFIG.apkDownloadUrl;
-  const fallbackName = isCoordinator
-    ? NOTEBASE_CONFIG.coordinatorApk.packageName
-    : NOTEBASE_CONFIG.packageName;
+  const liveEntry = manifest?.student;
+  const fallbackUrl = NOTEBASE_CONFIG.apkDownloadUrl;
+  const fallbackName = NOTEBASE_CONFIG.packageName;
 
   const url = (liveEntry?.url ?? fallbackUrl).trim();
   const fileName = liveEntry?.fileName ?? fallbackName;

@@ -33,8 +33,6 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
   const year = new Date().getFullYear();
   const { manifest } = useLatestApkManifest();
   const studentVersion = manifest?.student?.version ?? NOTEBASE_CONFIG.version;
-  const coordinatorVersion =
-    manifest?.coordinator?.version ?? NOTEBASE_CONFIG.coordinatorApk.version;
 
   const androidDownloads: Array<{
     target: DownloadModalTarget;
@@ -42,7 +40,6 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
     meta: string;
   }> = [
     { target: 'student', label: 'Student APK', meta: studentVersion },
-    { target: 'coordinator', label: 'Coordinator APK', meta: coordinatorVersion },
   ];
 
   const windowsDownloads: Array<{
@@ -51,7 +48,6 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
     meta: string;
   }> = [
     { target: 'windows-student', label: 'Student EXE', meta: 'Win' },
-    { target: 'windows-coordinator', label: 'Coordinator EXE', meta: 'Win' },
   ];
 
   return (
@@ -197,7 +193,7 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
                   <Smartphone className="h-3.5 w-3.5 text-[#0F172A]" />
                   Android (.apk)
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   {androidDownloads.map(({ target, label, meta }) => (
                     <button
                       key={target}
@@ -223,7 +219,7 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
                   <Monitor className="h-3.5 w-3.5 text-[#0F172A]" />
                   Windows (.exe)
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   {windowsDownloads.map(({ target, label, meta }) => (
                     <button
                       key={target}

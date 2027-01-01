@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
-  Download,
-  GraduationCap,
   Monitor,
   ShieldCheck,
   Smartphone,
@@ -29,7 +27,7 @@ interface DownloadModalProps {
 }
 
 interface InstallerOption {
-  id: 'student' | 'coordinator' | 'windows-student' | 'windows-coordinator';
+  id: 'student' | 'windows-student';
   title: string;
   appName: string;
   version: string;
@@ -56,7 +54,6 @@ export function DownloadModal({
   const { manifest, refresh } = useLatestApkManifest();
 
   const studentEntry = manifest?.student;
-  const coordinatorEntry = manifest?.coordinator;
 
   const studentApkOption: InstallerOption = {
     id: 'student',
@@ -73,23 +70,6 @@ export function DownloadModal({
     apkTarget: 'student',
   };
 
-  const coordinatorApkOption: InstallerOption = {
-    id: 'coordinator',
-    title: 'Coordinator APK',
-    appName: NOTEBASE_CONFIG.coordinatorApk.appName,
-    version: coordinatorEntry?.version ?? NOTEBASE_CONFIG.coordinatorApk.version,
-    fileSize: coordinatorEntry?.sizeLabel ?? NOTEBASE_CONFIG.coordinatorApk.fileSize,
-    minOs: NOTEBASE_CONFIG.coordinatorApk.minAndroid,
-    packageName:
-      coordinatorEntry?.fileName ?? NOTEBASE_CONFIG.coordinatorApk.packageName,
-    downloadUrl:
-      coordinatorEntry?.url ?? NOTEBASE_CONFIG.coordinatorApk.apkDownloadUrl,
-    summary:
-      'Upload and manage subject notes, PYQs, lab manuals, and lectures from Android.',
-    isApk: true,
-    apkTarget: 'coordinator',
-  };
-
   const studentExeOption: InstallerOption = {
     id: 'windows-student',
     title: 'Student Setup (.exe)',
@@ -104,40 +84,11 @@ export function DownloadModal({
     isApk: false,
   };
 
-  const coordinatorExeOption: InstallerOption = {
-    id: 'windows-coordinator',
-    title: 'Coordinator Setup (.exe)',
-    appName: NOTEBASE_CONFIG.windowsExe.coordinator.appName,
-    version: NOTEBASE_CONFIG.windowsExe.coordinator.version,
-    fileSize: NOTEBASE_CONFIG.windowsExe.coordinator.fileSize,
-    minOs: NOTEBASE_CONFIG.windowsExe.coordinator.minOs,
-    packageName: NOTEBASE_CONFIG.windowsExe.coordinator.packageName,
-    downloadUrl: NOTEBASE_CONFIG.windowsExe.coordinator.downloadUrl,
-    summary:
-      'Desktop Windows installer for coordinators to upload & manage study resources.',
-    isApk: false,
-  };
+  const isWindowsMode = target === 'windows' || target === 'windows-student';
 
-  const isPicker = target === 'android' || target === 'windows';
-  const isWindowsMode =
-    target === 'windows' ||
-    target === 'windows-student' ||
-    target === 'windows-coordinator';
-
-  const pickerOptions =
-    target === 'android'
-      ? [studentApkOption, coordinatorApkOption]
-      : target === 'windows'
-        ? [studentExeOption, coordinatorExeOption]
-        : [];
-
-  const singleOptionsByTarget: Record<string, InstallerOption> = {
-    student: studentApkOption,
-    coordinator: coordinatorApkOption,
-    'windows-student': studentExeOption,
-    'windows-coordinator': coordinatorExeOption,
-  };
-  const singleOption: InstallerOption = singleOptionsByTarget[target] ?? studentApkOption;
+  const singleOption: InstallerOption = isWindowsMode
+    ? studentExeOption
+    : studentApkOption;
 
   useEffect(() => {
     downloadReqIdRef.current += 1;
@@ -206,19 +157,9 @@ export function DownloadModal({
     setStage('complete');
   };
 
-  const modalTitle =
-    target === 'android'
-      ? `${NOTEBASE_CONFIG.appName} for Android`
-      : target === 'windows'
-        ? `${NOTEBASE_CONFIG.appName} for Windows`
-        : `${singleOption.appName} for ${isWindowsMode ? 'Windows' : 'Android'}`;
+  const modalTitle = `${singleOption.appName} for ${isWindowsMode ? 'Windows' : 'Android'}`;
 
-  const modalSubtitle =
-    target === 'android'
-      ? `Select Student or Coordinator APK · ${NOTEBASE_CONFIG.minAndroid}`
-      : target === 'windows'
-        ? `Select Student or Coordinator Setup (.exe) · Windows 10+`
-        : `${singleOption.version} · ${singleOption.fileSize} · ${singleOption.minOs}`;
+  const modalSubtitle = `${singleOption.version} · ${singleOption.fileSize} · ${singleOption.minOs}`;
 
   return (
     <AnimatePresence>
@@ -267,66 +208,21 @@ export function DownloadModal({
               </div>
             </div>
 
-            {isPicker ? (
-              <div className="mt-5 flex flex-col gap-3">
-                {pickerOptions.map((option) => {
-                  const isCoord = option.id.includes('coordinator');
-                  const RoleIcon = isCoord
-                    ? ShieldCheck
-                    : isWindowsMode
-                      ? Monitor
-                      : GraduationCap;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      disabled={stage === 'downloading'}
-                      onClick={() => void triggerOptionDownload(option)}
-                      className="group nb-card-sheen w-full text-left flex items-start justify-between gap-3 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80 hover:bg-white hover:border-[#111827] hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] disabled:opacity-70 transition-all duration-200 cursor-pointer"
-                    >
-                      <div className="relative z-10 flex items-start gap-3 min-w-0">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 text-[#0F172A] group-hover:bg-[#111827] group-hover:text-white group-hover:border-[#111827] group-hover:scale-110 group-hover:-rotate-3 transition-all duration-200">
-                          <RoleIcon className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-bold text-[#0F172A]">
-                              {option.title}
-                            </p>
-                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 border border-slate-200/80 tabular-nums">
-                              {option.fileSize}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[11px] font-mono text-slate-500 truncate">
-                            {option.packageName}
-                          </p>
-                          <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                            {option.summary}
-                          </p>
-                        </div>
-                      </div>
-                      <Download className="relative z-10 h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0F172A] group-hover:translate-y-0.5 mt-1 transition-all duration-200" />
-                    </button>
-                  );
-                })}
+            <div className="mt-5 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80">
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span className="font-semibold text-slate-800 truncate">
+                  {singleOption.packageName}
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 shrink-0 ml-2">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Verified · Ad-Free
+                </span>
               </div>
-            ) : (
-              <div className="mt-5 rounded-2xl bg-[#F8FAFC] p-4 border border-slate-200/80">
-                <div className="flex items-center justify-between text-xs text-slate-600">
-                  <span className="font-semibold text-slate-800 truncate">
-                    {singleOption.packageName}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 shrink-0 ml-2">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Verified · Ad-Free
-                  </span>
-                </div>
 
-                <p className="mt-2 text-[11px] text-slate-500">
-                  {singleOption.summary}
-                </p>
-              </div>
-            )}
+              <p className="mt-2 text-[11px] text-slate-500">
+                {singleOption.summary}
+              </p>
+            </div>
 
             {/* Status / Progress Feedback */}
             {stage === 'downloading' && (
@@ -362,35 +258,33 @@ export function DownloadModal({
             )}
 
             {/* Primary & Secondary Actions */}
-            {!isPicker && (
-              <div className="mt-6 flex flex-col gap-2.5">
-                {stage !== 'complete' ? (
-                  <button
-                    type="button"
-                    onClick={() => void triggerOptionDownload(singleOption)}
-                    disabled={stage === 'downloading'}
-                    className="group nb-btn-sheen w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-6px_rgba(15,23,42,0.4)] transition-all duration-200 hover:bg-[#1F2937] hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
-                  >
-                    {isWindowsMode ? (
-                      <Monitor className="h-4 w-4" />
-                    ) : (
-                      <Smartphone className="h-4 w-4" />
-                    )}
-                    {stage === 'downloading'
-                      ? 'Starting Download…'
-                      : `Download ${isWindowsMode ? 'Setup (.exe)' : 'APK'} (${singleOption.version})`}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#1F2937] transition-all cursor-pointer"
-                  >
-                    Done
-                  </button>
-                )}
-              </div>
-            )}
+            <div className="mt-6 flex flex-col gap-2.5">
+              {stage !== 'complete' ? (
+                <button
+                  type="button"
+                  onClick={() => void triggerOptionDownload(singleOption)}
+                  disabled={stage === 'downloading'}
+                  className="group nb-btn-sheen w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-6px_rgba(15,23,42,0.4)] transition-all duration-200 hover:bg-[#1F2937] hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
+                >
+                  {isWindowsMode ? (
+                    <Monitor className="h-4 w-4" />
+                  ) : (
+                    <Smartphone className="h-4 w-4" />
+                  )}
+                  {stage === 'downloading'
+                    ? 'Starting Download…'
+                    : `Download ${isWindowsMode ? 'Setup (.exe)' : 'APK'} (${singleOption.version})`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#1F2937] transition-all cursor-pointer"
+                >
+                  Done
+                </button>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}
