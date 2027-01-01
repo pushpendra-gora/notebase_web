@@ -5,7 +5,7 @@
 
 import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { LaunchSplash } from './components/LaunchSplash';
@@ -114,8 +114,9 @@ export default function App() {
   const [portalModalLoaded, setPortalModalLoaded] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [adminModalLoaded, setAdminModalLoaded] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const scrollBarRef = useRef<HTMLDivElement>(null);
   const launchReady = !showSplash;
 
   const handleSplashComplete = useCallback(() => {
@@ -138,12 +139,28 @@ export default function App() {
     setAdminModalOpen(true);
   }, []);
 
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  useEffect(() => {
+    let rafId = 0;
+    const syncBar = () => {
+      rafId = 0;
+      const bar = scrollBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(syncBar);
+    };
+    syncBar();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [activePage]);
 
   const navigate = useCallback(
     (page: PageId) => {
@@ -231,19 +248,27 @@ export default function App() {
   }, [activePage, launchReady]);
 
   useEffect(() => {
-    wakeScrollTasks();
-    const timer = window.setTimeout(wakeScrollTasks, 220);
+    if (activePage !== 'home' || window.scrollY > 2) {
+      wakeScrollTasks();
+    }
+    const timer = window.setTimeout(wakeScrollTasks, 260);
     return () => window.clearTimeout(timer);
   }, [activePage, launchReady]);
 
-  // Quietly prefetch route chunks after initial hero reveal so page switches are instant
+  // Quietly prefetch route chunks after initial hero idle so page switches are instant without competing with startup
   useEffect(() => {
     if (!launchReady) return;
-    const prefetchTimer = window.setTimeout(() => {
+    let cancelled = false;
+    const prefetch = () => {
+      if (cancelled) return;
       void import('./components/FeaturesView');
       void import('./components/AboutView');
-    }, 1500);
-    return () => window.clearTimeout(prefetchTimer);
+    };
+    const prefetchTimer = window.setTimeout(prefetch, 6800);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(prefetchTimer);
+    };
   }, [launchReady]);
 
   useEffect(() => {
@@ -269,10 +294,11 @@ export default function App() {
       </AnimatePresence>
 
       {/* Subtle 2.5px Studio Scroll Progress Bar */}
-      <motion.div
+      <div
+        ref={scrollBarRef}
         aria-hidden="true"
         style={{
-          scaleX,
+          transform: 'scaleX(0)',
           background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
         }}
         className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left pointer-events-none"
@@ -289,7 +315,7 @@ export default function App() {
           <AnimatePresence mode="wait">
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 8 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}

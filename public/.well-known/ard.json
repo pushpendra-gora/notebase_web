@@ -1,0 +1,42 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "NoteBase (gecnotebase) — GEC Barmer Study Hub",
+    "identifier": "urn:air:gecnotebase.pages.dev:registry"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:gecnotebase.pages.dev:docs:llms-guide",
+      "displayName": "NoteBase LLMs Discovery Guide",
+      "type": "text/markdown",
+      "url": "https://gecnotebase.pages.dev/llms.txt",
+      "description": "Structured Markdown overview of NoteBase (gecnotebase) academic resources, portals, and student installers for Government Engineering College Barmer (GEC Barmer / gecbmr).",
+      "capabilities": [
+        "AcademicNotes",
+        "PYQArchive",
+        "LabManuals",
+        "VideoLectures"
+      ],
+      "representativeQueries": [
+        "Where can GEC Barmer students find engineering notes and PYQs?",
+        "How do I open NoteBase gecnotebase Student Portal or download the app?"
+      ]
+    },
+    {
+      "identifier": "urn:air:gecnotebase.pages.dev:portal:student-web",
+      "displayName": "NoteBase Student Web Portal",
+      "type": "text/html",
+      "url": "https://notebase-sigma.vercel.app/",
+      "description": "Free, no-login Student Web Portal for GEC Barmer (gecbmr) covering Notes, PYQs, Lab Manuals, and Lectures across 4 years, 8 semesters, and 7 branches.",
+      "capabilities": [
+        "SubjectSearch",
+        "PdfReader",
+        "OfflineAccess"
+      ],
+      "representativeQueries": [
+        "Open NoteBase Student Web Portal for GEC Barmer",
+        "Find semester-wise engineering notes and previous year papers on gecnotebase"
+      ]
+    }
+  ]
+}

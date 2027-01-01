@@ -18,7 +18,7 @@ interface Button3DProps {
 }
 
 const DRAG_THRESHOLD_PX = 6;
-const EXTRUSION_SLICES = [6, 3, 0, -3, -6];
+const EXTRUSION_SLICES = [5, 0, -5];
 
 export function Button3D({
   onClick,
@@ -108,7 +108,8 @@ export function Button3D({
 
     const prefersReduced =
       typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        window.innerWidth < 768);
     if (prefersReduced) return;
 
     const el = wrapRef.current;

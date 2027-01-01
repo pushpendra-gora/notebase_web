@@ -132,6 +132,7 @@ export function ScrollReveal({
 
     let target: ScrollScatterSample = { arrange: 0, exitSide: 'bottom' };
     let hasTrigger = false;
+    let hasInitialized = false;
     let lastAppliedArrange = -1;
     let lastAppliedSide: 'top' | 'bottom' = 'bottom';
 
@@ -153,7 +154,10 @@ export function ScrollReveal({
         const prev = curArrangeRef.current;
         const lambda = !hasSettledOnceRef.current && target.arrange > prev ? 10.5 : 16.5;
         const alpha = 1 - Math.exp(-lambda * dt);
-        let next = prev + (target.arrange - prev) * alpha;
+        let next = !hasInitialized && (window.scrollY || 0) <= 2
+          ? target.arrange
+          : prev + (target.arrange - prev) * alpha;
+        hasInitialized = true;
 
         const moving = Math.abs(target.arrange - next) > 0.0015;
         if (!moving) {

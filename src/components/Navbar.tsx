@@ -81,13 +81,13 @@ export function Navbar({
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -10 }}
+      initial={false}
       animate={launchReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 ${
+      className={`sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-200 ${
         scrolled
-          ? 'bg-white/85 border-slate-200/90 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)]'
-          : 'bg-white/85 border-slate-200/70'
+          ? 'bg-white/90 backdrop-blur-md border-slate-200/90 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)]'
+          : 'bg-white/95 border-slate-200/70'
       }`}
     >
       <div className="mx-auto grid h-[66px] sm:h-[74px] max-w-6xl grid-cols-2 md:grid-cols-3 items-center px-4 sm:px-8">
@@ -95,7 +95,7 @@ export function Navbar({
         <div className="flex items-center justify-start">
           <motion.button
             type="button"
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={false}
             animate={launchReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => handleSelect('home')}

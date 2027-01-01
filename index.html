@@ -7,6 +7,7 @@
     <meta name="google-site-verification" content="U79Ob-p77qthD_Nk_yAZqsPqcfqrFiqBnyBTc8DjKvc" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="__OG_SITE_URL__" />
+    <link rel="ard" type="application/json" href="/.well-known/ard.json" />
     <meta name="author" content="Pushpendra Gora" />
     <meta
       name="description"
@@ -57,7 +58,6 @@
     <meta name="twitter:image:alt" content="NoteBase Logo" />
 
     <!-- Favicons & App Icons -->
-    <link rel="preload" as="image" href="/notebase-icon.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/notebase-icon.png" />
     <link rel="shortcut icon" type="image/png" href="/notebase-icon.png" />
     <link rel="apple-touch-icon" sizes="512x512" href="/notebase-icon.png" />
@@ -102,9 +102,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="bg-[#FBFAFE] text-[#0F172A] antialiased selection:bg-[#E0E7FF] selection:text-[#111827]">
     <div id="root"></div>
