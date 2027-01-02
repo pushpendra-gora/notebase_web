@@ -5,7 +5,7 @@
 
 import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { DownloadModal } from './components/DownloadModal';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
@@ -143,13 +143,6 @@ export default function App() {
     setAdminModalLoaded(true);
     setAdminModalOpen(true);
   }, []);
-
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
   const navigate = useCallback(
     (page: PageId) => {
@@ -296,16 +289,6 @@ export default function App() {
       <AnimatePresence>
         {showSplash && <LaunchSplash onComplete={handleSplashComplete} />}
       </AnimatePresence>
-
-      {/* Subtle 2.5px Studio Scroll Progress Bar */}
-      <motion.div
-        aria-hidden="true"
-        style={{
-          scaleX,
-          background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
-        }}
-        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left pointer-events-none"
-      />
 
       <Navbar
         activePage={navActivePage}
