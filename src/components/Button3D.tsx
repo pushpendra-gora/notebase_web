@@ -31,8 +31,10 @@ export function Button3D({
   launchReady = true,
   backLabel = 'NoteBase APK',
 }: Button3DProps) {
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLButtonElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef(0);
 
   const targetRotX = useMotionValue(launchSpin ? 46 : 0);
   const targetRotY = useMotionValue(launchSpin ? -1080 : 0);
@@ -163,7 +165,10 @@ export function Button3D({
   }, [oscillateOnEnter, oscillateDelay, launchReady, targetLift, targetRotX, targetRotY, targetRotZ]);
 
   useEffect(() => {
-    return () => stopReturnAnims();
+    return () => {
+      stopReturnAnims();
+      window.clearTimeout(suppressTimerRef.current);
+    };
   }, []);
 
   const radiusClass = rounded === 'full' ? 'rounded-full' : 'rounded-2xl';
@@ -188,15 +193,11 @@ export function Button3D({
     ];
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     stopReturnAnims();
-    targetLift.set(0);
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore synthetic pointer capture errors
-    }
+    suppressClickRef.current = false;
+    targetLift.set(2);
     stateRef.current = {
       active: true,
       dragged: false,
@@ -208,7 +209,7 @@ export function Button3D({
     };
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const st = stateRef.current;
     if (!st.active) return;
 
@@ -216,6 +217,12 @@ export function Button3D({
     if (!st.dragged && totalDist >= DRAG_THRESHOLD_PX) {
       st.dragged = true;
       setIsDragging(true);
+      targetLift.set(0);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore synthetic pointer capture errors
+      }
     }
 
     if (!st.dragged) return;
@@ -240,12 +247,16 @@ export function Button3D({
     st.prevY = e.clientY;
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
     const st = stateRef.current;
     if (!st.active) return;
 
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore release errors
+      }
     }
 
     const totalDist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
@@ -254,6 +265,15 @@ export function Button3D({
     st.active = false;
     st.dragged = false;
     setIsDragging(false);
+    targetLift.set(0);
+
+    if (wasDragged) {
+      suppressClickRef.current = true;
+      window.clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 150);
+    }
 
     // Slowly & smoothly glide back to resting pose on release
     stopReturnAnims();
@@ -262,21 +282,22 @@ export function Button3D({
       animate(targetRotY, 0, { duration: 1.35, ease: [0.22, 1, 0.36, 1] }),
       animate(targetRotZ, 0, { duration: 1.35, ease: [0.22, 1, 0.36, 1] }),
     ];
-
-    if (!wasDragged) {
-      onClick();
-    }
   };
 
-  const handlePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerCancel = (e: React.PointerEvent<HTMLButtonElement>) => {
     const st = stateRef.current;
     if (!st.active) return;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore release errors
+      }
     }
     st.active = false;
     st.dragged = false;
     setIsDragging(false);
+    targetLift.set(0);
     stopReturnAnims();
     returnAnimsRef.current = [
       animate(targetRotX, 0, { duration: 0.85, ease: [0.22, 1, 0.36, 1] }),
@@ -285,26 +306,26 @@ export function Button3D({
     ];
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onClick();
+  const handleNativeClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
     }
+    onClick();
   };
 
   return (
-    <div
+    <button
       ref={wrapRef}
-      role="button"
-      tabIndex={0}
+      type="button"
+      onClick={handleNativeClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
-      onKeyDown={handleKeyDown}
-      className={`relative inline-block select-none touch-manipulation [perspective:1000px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 ${radiusClass} ${
+      className={`relative inline-block appearance-none bg-transparent p-0 border-0 text-left select-none touch-manipulation [perspective:1000px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 ${radiusClass} ${
         isDragging ? 'cursor-grabbing' : 'cursor-pointer'
       }`}
     >
@@ -366,6 +387,6 @@ export function Button3D({
           {children}
         </span>
       </motion.div>
-    </div>
+    </button>
   );
 }

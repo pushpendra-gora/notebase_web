@@ -186,14 +186,7 @@ export function HomeView({
               </ScrollReveal>
 
               {/* Primary 3D Download APK (Oscillates on Viewport Entry, Then Settles Stable) & Secondary Actions */}
-              <ScrollReveal
-                direction="scale"
-                distance={44}
-                delay={0.12}
-                enabled={launchReady}
-                immediate
-                className="mt-8 relative z-30"
-              >
+              <div className="mt-8 relative z-30">
                 <div className="flex flex-wrap items-center gap-3">
                   <Button3D
                     onClick={onOpenAndroidDownload}
@@ -229,7 +222,7 @@ export function HomeView({
                     Portal Links
                   </button>
                 </div>
-              </ScrollReveal>
+              </div>
 
               {/* Architectural 3-Column Metric Cards — Each Metric Scrubs Independently */}
               <div className="mt-9 w-full max-w-xl grid grid-cols-3 gap-2.5 sm:gap-3.5 tabular-nums">
