@@ -136,7 +136,7 @@ export function HomeView({
                 immediate
                 className="mb-2"
               >
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#4F46E5] border border-slate-200/80 shadow-xs">
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-[0.11em] sm:tracking-[0.16em] text-[#4F46E5] border border-slate-200/80 shadow-xs whitespace-nowrap">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="nb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#6366F1]" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4F46E5]" />
@@ -178,22 +178,23 @@ export function HomeView({
                 immediate
                 className="mt-4 max-w-xl"
               >
-                <p className="text-base sm:text-[17px] leading-relaxed text-[#475569]">
+                <p className="text-base sm:text-[17px] leading-relaxed text-[#334155]">
                   From your first semester to your final year at GEC Barmer (gecbmr), find
                   all your academic resources in one place. No login, no hassle — just
                   learning.
                 </p>
               </ScrollReveal>
 
-              {/* Primary 3D Download APK (Oscillates on Viewport Entry, Then Settles Stable) & Secondary Actions */}
-              <div className="mt-8 relative z-30">
-                <div className="flex flex-wrap items-center gap-3">
+              {/* Primary 3D Download APK & Windows + Portal Links */}
+              <div className="mt-8 relative z-30 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <Button3D
                     onClick={onOpenAndroidDownload}
                     rounded="2xl"
                     oscillateOnEnter
                     oscillateDelay={0.32}
                     launchReady={launchReady}
+                    fullWidthMobile
                     className="px-5 py-3.5 text-sm sm:text-base"
                   >
                     <Smartphone className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
@@ -207,6 +208,7 @@ export function HomeView({
                     oscillateDelay={0.42}
                     launchReady={launchReady}
                     backLabel="NoteBase EXE"
+                    fullWidthMobile
                     className="px-5 py-3.5 text-sm sm:text-base"
                   >
                     <Monitor className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
@@ -216,7 +218,7 @@ export function HomeView({
                   <button
                     type="button"
                     onClick={onOpenPortals}
-                    className="group nb-btn-sheen inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="group nb-btn-sheen inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#0F172A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     Portal Links
@@ -224,57 +226,42 @@ export function HomeView({
                 </div>
               </div>
 
-              {/* Architectural 3-Column Metric Cards — Each Metric Scrubs Independently */}
-              <div className="mt-9 w-full max-w-xl grid grid-cols-3 gap-2.5 sm:gap-3.5 tabular-nums">
-                <ScrollReveal
-                  direction="right"
-                  distance={34}
-                  delay={0.03}
-                  enabled={launchReady}
-                  immediate
-                >
-                  <div className="group nb-card-sheen h-full rounded-2xl bg-white/85 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-3.5 shadow-[0_8px_20px_-14px_rgba(15,23,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
-                    <p className="relative z-10 font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+              {/* Unified Frosted 3-Column Metric Bar */}
+              <ScrollReveal
+                direction="up"
+                distance={24}
+                delay={0.08}
+                enabled={launchReady}
+                immediate
+                className="mt-9 w-full max-w-xl"
+              >
+                <div className="grid grid-cols-3 divide-x divide-slate-200/80 rounded-2xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] overflow-hidden tabular-nums">
+                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
                       8 Sems
                     </p>
-                    <p className="relative z-10 mt-0.5 text-[11px] sm:text-xs text-slate-500">
-                      1st to 4th Year
+                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                      1st–4th Year
                     </p>
                   </div>
-                </ScrollReveal>
-                <ScrollReveal
-                  direction="up"
-                  distance={34}
-                  delay={0.09}
-                  enabled={launchReady}
-                  immediate
-                >
-                  <div className="group nb-card-sheen h-full rounded-2xl bg-white/85 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-3.5 shadow-[0_8px_20px_-14px_rgba(15,23,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
-                    <p className="relative z-10 font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
                       7 Branches
                     </p>
-                    <p className="relative z-10 mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
                       + 1st Yr Groups
                     </p>
                   </div>
-                </ScrollReveal>
-                <ScrollReveal
-                  direction="left"
-                  distance={34}
-                  delay={0.15}
-                  enabled={launchReady}
-                  immediate
-                >
-                  <div className="group nb-card-sheen h-full rounded-2xl bg-white/85 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-3.5 shadow-[0_8px_20px_-14px_rgba(15,23,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
-                    <p className="relative z-10 font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
                       100% Free
                     </p>
-                    <p className="relative z-10 mt-0.5 text-[11px] sm:text-xs text-slate-500">
-                      Offline &amp; Ad-Free
+                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                      Offline · Ad-Free
                     </p>
                   </div>
-                </ScrollReveal>
-              </div>
+                </div>
+              </ScrollReveal>
             </div>
 
             {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing & Theme Spotlight */}
@@ -312,15 +299,17 @@ export function HomeView({
                     Simple Workflow
                   </p>
                 </ScrollReveal>
-                <ScatterHeadline
-                  as="h2"
-                  segments={[{ text: 'From syllabus to revision in three steps' }]}
-                  intensity="section"
+                <ScrollReveal
+                  direction="up"
+                  distance={20}
                   delay={0.04}
                   enabled={launchReady}
-                  wrapperClassName="mt-2"
-                  className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]"
-                />
+                  className="mt-2"
+                >
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                    From syllabus to revision in three steps
+                  </h2>
+                </ScrollReveal>
               </div>
 
               <ScrollReveal
@@ -341,43 +330,45 @@ export function HomeView({
               </ScrollReveal>
             </div>
 
-          <div className="mt-9 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {WORKFLOW_STEPS.map(({ number, title, description, icon: Icon }, idx) => (
-              <ScrollReveal
-                key={number}
-                direction={idx === 0 ? 'tilt-left' : idx === 2 ? 'tilt-right' : 'up'}
-                distance={36}
-                delay={idx * 0.08}
-                duration={0.62}
-                enabled={launchReady}
-                className="h-full"
-              >
-                <div className="group nb-card-sheen relative h-full rounded-3xl bg-[#FBFAFE] p-7 border border-slate-200/80 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:border-indigo-200 hover:shadow-[0_22px_38px_-18px_rgba(79,70,229,0.22)]">
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
-                    }}
-                    className="pointer-events-none absolute top-0 inset-x-7 h-[2.5px] rounded-full origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
-                  />
-                  <div className="relative z-10 flex items-center justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/80 text-[#0F172A] shadow-2xs transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A] group-hover:scale-110 group-hover:-rotate-6">
-                      <Icon className="h-5 w-5 stroke-[2]" />
+          <div className="mt-9 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.15)] overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80">
+              {WORKFLOW_STEPS.map(({ number, title, description, icon: Icon }, idx) => (
+                <ScrollReveal
+                  key={number}
+                  direction="up"
+                  distance={24}
+                  delay={idx * 0.06}
+                  duration={0.5}
+                  enabled={launchReady}
+                  className="h-full"
+                >
+                  <article className="group relative h-full p-7 sm:p-8 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
+                      }}
+                      className="pointer-events-none absolute top-0 left-7 right-7 h-[2px] origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
+                    />
+                    <div className="relative z-10 flex items-center justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-105">
+                        <Icon className="h-5 w-5 stroke-[2]" />
+                      </span>
+                      <span className="inline-flex items-center rounded-full bg-slate-100/80 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-[0.16em] text-slate-600 border border-slate-200/80 group-hover:text-[#4F46E5] transition-colors duration-200 tabular-nums">
+                        {number}
+                      </span>
                     </div>
-                    <span className="inline-flex items-center rounded-full bg-slate-100/80 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-widest text-slate-500 border border-slate-200/70 group-hover:text-[#4F46E5] group-hover:scale-105 transition-all duration-200 tabular-nums">
-                      {number}
-                    </span>
-                  </div>
 
-                  <h3 className="relative z-10 mt-6 font-display text-lg font-bold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors duration-200">
-                    {title}
-                  </h3>
-                  <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#475569]">
-                    {description}
-                  </p>
-                </div>
-              </ScrollReveal>
-            ))}
+                    <h3 className="relative z-10 mt-5 font-display text-[18px] font-bold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors duration-200">
+                      {title}
+                    </h3>
+                    <p className="relative z-10 mt-2 text-[14.5px] leading-[1.68] text-[#334155]">
+                      {description}
+                    </p>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>

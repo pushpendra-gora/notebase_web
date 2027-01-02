@@ -434,15 +434,9 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
             >
               <p className="text-base sm:text-lg leading-relaxed text-[#334155]">
                 NoteBase is a simple, student-friendly study platform created by{' '}
-                <ScatterHeadline
-                  as="strong"
-                  inline
-                  segments={[{ text: NOTEBASE_CONFIG.creatorName }]}
-                  intensity="section"
-                  delay={0.14}
-                  enabled={launchReady}
-                  className="font-semibold text-[#0F172A]"
-                />{' '}
+                <strong className="font-semibold text-[#0F172A]">
+                  {NOTEBASE_CONFIG.creatorName}
+                </strong>{' '}
                 for engineering students of Government Engineering College Barmer (GEC
                 Barmer / gecbmr). It brings handwritten notes, previous year question
                 papers, lab manuals, and helpful video lectures together for every semester

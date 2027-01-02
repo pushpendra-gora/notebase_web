@@ -15,6 +15,8 @@ interface Button3DProps {
   launchReady?: boolean;
   /** Label shown on the 3D button's reverse face when flipped */
   backLabel?: string;
+  /** Stretch to full container width on small mobile screens */
+  fullWidthMobile?: boolean;
 }
 
 const DRAG_THRESHOLD_PX = 12;
@@ -30,6 +32,7 @@ export function Button3D({
   oscillateDelay = 0.08,
   launchReady = true,
   backLabel = 'NoteBase APK',
+  fullWidthMobile = false,
 }: Button3DProps) {
   const wrapRef = useRef<HTMLButtonElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -325,7 +328,9 @@ export function Button3D({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
-      className={`relative inline-block appearance-none bg-transparent p-0 border-0 text-left select-none touch-manipulation [perspective:1000px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 ${radiusClass} ${
+      className={`relative ${
+        fullWidthMobile ? 'block w-full sm:inline-block sm:w-auto' : 'inline-block'
+      } appearance-none bg-transparent p-0 border-0 text-left select-none touch-manipulation [perspective:1000px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 ${radiusClass} ${
         isDragging ? 'cursor-grabbing' : 'cursor-pointer'
       }`}
     >
@@ -337,7 +342,9 @@ export function Button3D({
           rotateZ: smoothRotZ,
           transformStyle: 'preserve-3d',
         }}
-        className="relative inline-block"
+        className={`relative ${
+          fullWidthMobile ? 'block w-full sm:inline-block sm:w-auto' : 'inline-block'
+        }`}
       >
         {/* Dynamic Ground Shadow */}
         <span
@@ -378,7 +385,9 @@ export function Button3D({
             transform: 'translateZ(7px)',
             backfaceVisibility: 'hidden',
           }}
-          className={`nb-btn3d-face group relative overflow-hidden inline-flex items-center justify-center gap-2.5 bg-gradient-to-b from-[#232A3B] via-[#111827] to-[#080C15] border border-white/20 text-base font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_28px_-10px_rgba(15,23,42,0.5)] whitespace-nowrap shrink-0 ${radiusClass} ${className}`}
+          className={`nb-btn3d-face group relative overflow-hidden inline-flex ${
+            fullWidthMobile ? 'w-full sm:w-auto' : ''
+          } items-center justify-center gap-2.5 bg-gradient-to-b from-[#232A3B] via-[#111827] to-[#080C15] border border-white/20 text-base font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_28px_-10px_rgba(15,23,42,0.5)] whitespace-nowrap shrink-0 ${radiusClass} ${className}`}
         >
           <span
             aria-hidden="true"
