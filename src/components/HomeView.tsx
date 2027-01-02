@@ -188,83 +188,80 @@ export function HomeView({
                 </p>
               </ScrollReveal>
 
-              {/* Unified Frosted Launch Dock — Actions + Academic Snapshot Together */}
+              {/* Primary 3D Download APK & Windows + Portal Links */}
+              <div className="mt-8 relative z-30 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                  <Button3D
+                    onClick={onOpenAndroidDownload}
+                    rounded="2xl"
+                    oscillateOnEnter
+                    oscillateDelay={0.32}
+                    launchReady={launchReady}
+                    fullWidthMobile
+                    className="px-5 py-3.5 text-sm sm:text-base"
+                  >
+                    <Smartphone className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
+                    Download for Android
+                  </Button3D>
+
+                  <Button3D
+                    onClick={onOpenWindowsDownload}
+                    rounded="2xl"
+                    oscillateOnEnter
+                    oscillateDelay={0.42}
+                    launchReady={launchReady}
+                    backLabel="NoteBase EXE"
+                    fullWidthMobile
+                    className="px-5 py-3.5 text-sm sm:text-base"
+                  >
+                    <Monitor className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
+                    Download for Windows
+                  </Button3D>
+
+                  <button
+                    type="button"
+                    onClick={onOpenPortals}
+                    className="group nb-btn-sheen inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#0F172A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    Portal Links
+                  </button>
+                </div>
+              </div>
+
+              {/* Unified Frosted 3-Column Metric Bar */}
               <ScrollReveal
                 direction="up"
                 distance={24}
-                delay={0.11}
+                delay={0.08}
                 enabled={launchReady}
                 immediate
-                className="mt-7 relative z-30 w-full max-w-2xl"
+                className="mt-9 w-full max-w-xl"
               >
-                <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_22px_54px_-24px_rgba(15,23,42,0.18)] overflow-hidden divide-y divide-slate-200/80">
-                  {/* Top Row: Primary Download Actions & Web Portals */}
-                  <div className="p-4 sm:p-5">
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
-                      <Button3D
-                        onClick={onOpenAndroidDownload}
-                        rounded="2xl"
-                        oscillateOnEnter
-                        oscillateDelay={0.32}
-                        launchReady={launchReady}
-                        fullWidthMobile
-                        className="px-5 py-3.5 text-sm sm:text-[15px]"
-                      >
-                        <Smartphone className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
-                        Download for Android
-                      </Button3D>
-
-                      <Button3D
-                        onClick={onOpenWindowsDownload}
-                        rounded="2xl"
-                        oscillateOnEnter
-                        oscillateDelay={0.42}
-                        launchReady={launchReady}
-                        backLabel="NoteBase EXE"
-                        fullWidthMobile
-                        className="px-5 py-3.5 text-sm sm:text-[15px]"
-                      >
-                        <Monitor className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
-                        Download for Windows
-                      </Button3D>
-
-                      <button
-                        type="button"
-                        onClick={onOpenPortals}
-                        className="group nb-btn-sheen inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-[#EFF6FF] px-4 py-3.5 text-sm sm:text-[15px] font-semibold text-[#0F172A] border border-slate-200/85 transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#2563EB] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        Portal Links
-                      </button>
-                    </div>
+                <div className="grid grid-cols-3 divide-x divide-slate-200/80 rounded-2xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] overflow-hidden tabular-nums">
+                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                      8 Sems
+                    </p>
+                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                      1st–4th Year
+                    </p>
                   </div>
-
-                  {/* Bottom Row: Sleek 3-Column Academic Spec Snapshot */}
-                  <div className="grid grid-cols-3 divide-x divide-slate-200/80 tabular-nums">
-                    <div className="group px-3.5 py-3 sm:px-5 sm:py-3.5 transition-colors duration-200 hover:bg-indigo-50/60">
-                      <p className="font-display text-[15px] sm:text-lg font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
-                        8 Sems
-                      </p>
-                      <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
-                        1st–4th Year
-                      </p>
-                    </div>
-                    <div className="group px-3.5 py-3 sm:px-5 sm:py-3.5 transition-colors duration-200 hover:bg-indigo-50/60">
-                      <p className="font-display text-[15px] sm:text-lg font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
-                        7 Branches
-                      </p>
-                      <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
-                        + 1st Yr Groups
-                      </p>
-                    </div>
-                    <div className="group px-3.5 py-3 sm:px-5 sm:py-3.5 transition-colors duration-200 hover:bg-indigo-50/60">
-                      <p className="font-display text-[15px] sm:text-lg font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
-                        100% Free
-                      </p>
-                      <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
-                        Offline · Ad-Free
-                      </p>
-                    </div>
+                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                      7 Branches
+                    </p>
+                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                      + 1st Yr Groups
+                    </p>
+                  </div>
+                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                      100% Free
+                    </p>
+                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                      Offline · Ad-Free
+                    </p>
                   </div>
                 </div>
               </ScrollReveal>

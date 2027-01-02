@@ -55,16 +55,16 @@ export function Navbar({
       setScrolled(currentY > 12);
 
       const delta = currentY - lastScrollYRef.current;
-      if (currentY <= 72) {
+      if (currentY <= 8) {
         setHiddenOnScroll(false);
         lastScrollYRef.current = currentY;
         return;
       }
 
-      if (delta > 8) {
+      if (delta >= 2) {
         setHiddenOnScroll(true);
         lastScrollYRef.current = currentY;
-      } else if (delta < -8) {
+      } else if (delta <= -3) {
         setHiddenOnScroll(false);
         lastScrollYRef.current = currentY;
       }
