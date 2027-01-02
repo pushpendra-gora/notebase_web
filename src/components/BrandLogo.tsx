@@ -13,16 +13,8 @@ const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, string> = {
   xl: 'w-24 h-24 sm:w-28 sm:h-28 rounded-[26px]',
 };
 
-const SIZE_PX: Record<NonNullable<BrandLogoProps['size']>, number> = {
-  sm: 28,
-  md: 36,
-  lg: 44,
-  xl: 112,
-};
-
 export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
   const [failed, setFailed] = useState(false);
-  const px = SIZE_PX[size];
 
   if (failed) {
     return (
@@ -40,11 +32,8 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
       className={`nb-preserve-light overflow-hidden bg-white ring-1 ring-slate-200/80 shadow-sm shrink-0 flex items-center justify-center ${SIZE_CLASSES[size]} ${className}`}
     >
       <img
-        src="/notebase-icon-sm.webp"
+        src={NOTEBASE_CONFIG.logoPath}
         alt="NoteBase Logo"
-        width={px}
-        height={px}
-        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className="w-full h-full object-contain p-0.5"

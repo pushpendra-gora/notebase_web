@@ -1,4 +1,3 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -13,10 +12,7 @@ import { Button3D } from './Button3D';
 import { PhoneMockup } from './PhoneMockup';
 import { ScatterHeadline } from './ScatterHeadline';
 import { ScrollReveal } from './ScrollReveal';
-
-const Text3D = lazy(() =>
-  import('./Text3D').then((mod) => ({ default: mod.Text3D })),
-);
+import { Text3D } from './Text3D';
 
 interface HomeViewProps {
   launchReady?: boolean;
@@ -57,54 +53,24 @@ export function HomeView({
   onOpenWindowsDownload,
   onOpenPortals,
 }: HomeViewProps) {
-  const [mount3DTitle, setMount3DTitle] = useState(false);
-
-  useEffect(() => {
-    if (!launchReady || mount3DTitle) return;
-    let cancelled = false;
-    const activate = () => {
-      if (!cancelled) setMount3DTitle(true);
-    };
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    if (!isMobile) {
-      const timer = window.setTimeout(activate, 60);
-      return () => {
-        cancelled = true;
-        window.clearTimeout(timer);
-      };
-    }
-
-    const onInteract = () => activate();
-    window.addEventListener('pointerdown', onInteract, { once: true, passive: true });
-    window.addEventListener('touchstart', onInteract, { once: true, passive: true });
-    window.addEventListener('scroll', onInteract, { once: true, passive: true });
-    const idleTimer = window.setTimeout(activate, 6500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(idleTimer);
-      window.removeEventListener('pointerdown', onInteract);
-      window.removeEventListener('touchstart', onInteract);
-      window.removeEventListener('scroll', onInteract);
-    };
-  }, [launchReady, mount3DTitle]);
 
   return (
     <div className="relative overflow-x-clip">
       {/* Subtle architectural micro-dot surface fading cleanly below hero */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[680px] surface-grid opacity-55 sm:opacity-100 sm:[mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_45%,transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[680px] surface-grid [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_45%,transparent_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute -top-32 -left-24 h-96 w-96 rounded-full nb-aura-drift"
+        className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full nb-aura-drift"
         style={{
           background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute top-40 right-1/4 h-80 w-80 rounded-full nb-aura-drift-alt"
+        className="pointer-events-none absolute top-40 right-1/4 h-80 w-80 rounded-full nb-aura-drift-alt"
         style={{
           background: 'radial-gradient(circle, var(--nb-aura-2) 0%, transparent 70%)',
         }}
@@ -116,44 +82,33 @@ export function HomeView({
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
             {/* Left Hero Content */}
             <div className="relative z-20 lg:col-span-6 flex flex-col items-start text-left">
-              <div className="mb-2">
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#4F46E5] border border-slate-200/80 shadow-xs whitespace-nowrap">
+              <ScrollReveal
+                direction="down"
+                distance={32}
+                delay={0.04}
+                enabled={launchReady}
+                immediate
+                className="mb-2"
+              >
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#4F46E5] border border-slate-200/80 shadow-xs">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="nb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#6366F1]" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4F46E5]" />
                   </span>
                   Government Engineering College Barmer
                 </p>
-              </div>
+              </ScrollReveal>
 
               {/* Solid 3D Black NoteBase with Continuous Scroll-Scrubbed 8-Direction Letter Flight */}
               <div className="w-full">
-                {mount3DTitle ? (
-                  <Suspense
-                    fallback={
-                      <div className="h-[74px] sm:h-[92px] lg:h-[104px] flex items-center">
-                        <h1 className="font-display text-[52px] sm:text-[66px] lg:text-[74px] font-extrabold tracking-[-0.03em] leading-none text-[#05070C]">
-                          NoteBase
-                        </h1>
-                      </div>
-                    }
-                  >
-                    <Text3D
-                      text="NoteBase"
-                      align="left"
-                      launchReady={launchReady}
-                      scatterLetters
-                      scrollScrub
-                      stageClassName="h-[74px] sm:h-[92px] lg:h-[104px]"
-                    />
-                  </Suspense>
-                ) : (
-                  <div className="h-[74px] sm:h-[92px] lg:h-[104px] flex items-center">
-                    <h1 className="font-display text-[52px] sm:text-[66px] lg:text-[74px] font-extrabold tracking-[-0.03em] leading-none text-[#05070C]">
-                      NoteBase
-                    </h1>
-                  </div>
-                )}
+                <Text3D
+                  text="NoteBase"
+                  align="left"
+                  launchReady={launchReady}
+                  scatterLetters
+                  scrollScrub
+                  stageClassName="h-[74px] sm:h-[92px] lg:h-[104px]"
+                />
               </div>
 
               <ScatterHeadline
@@ -163,20 +118,34 @@ export function HomeView({
                 delay={0.05}
                 enabled={launchReady}
                 immediate
-                wrapperClassName="mt-4 min-h-[60px] sm:min-h-[40px]"
-                className="font-display text-[22px] sm:text-[30px] leading-snug font-bold tracking-[-0.02em] text-[#334155]"
+                wrapperClassName="mt-4"
+                className="font-display text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-[#334155]"
               />
 
-              <div className="mt-4 max-w-md min-h-[104px] sm:min-h-0">
+              <ScrollReveal
+                direction="right"
+                distance={38}
+                delay={0.1}
+                enabled={launchReady}
+                immediate
+                className="mt-4 max-w-md"
+              >
                 <p className="text-base sm:text-[17px] leading-relaxed text-[#475569]">
                   From your first semester to your final year at GEC Barmer (gecbmr), find
                   all your academic resources in one place. No login, no hassle — just
                   learning.
                 </p>
-              </div>
+              </ScrollReveal>
 
-              {/* Primary 3D Download APK (Oscillates on Desktop Entry, Always Instant-Ready on Mobile) & Secondary Actions */}
-              <div className="mt-8 relative z-30 w-full min-h-[174px] sm:min-h-0">
+              {/* Primary 3D Download APK (Oscillates on Viewport Entry, Then Settles Stable) & Secondary Actions */}
+              <ScrollReveal
+                direction="scale"
+                distance={44}
+                delay={0.12}
+                enabled={launchReady}
+                immediate
+                className="mt-8 relative z-30"
+              >
                 <div className="flex flex-wrap items-center gap-3">
                   <Button3D
                     onClick={onOpenAndroidDownload}
@@ -212,7 +181,7 @@ export function HomeView({
                     Portal Links
                   </button>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Architectural 3-Column Metric Cards — Each Metric Scrubs Independently */}
               <div className="mt-9 w-full max-w-lg grid grid-cols-3 gap-2.5 sm:gap-3.5 tabular-nums">

@@ -36,11 +36,8 @@ const subscribers = new Set<FrameTask>();
 let rafId = 0;
 let lastFrameTime = 0;
 let listenersBound = false;
-let cachedDocHeight = 0;
-let docHeightDirty = true;
 
 export function wakeScrollTasks() {
-  docHeightDirty = true;
   wakeLoop();
 }
 
@@ -52,17 +49,12 @@ function wakeLoop() {
     const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0.001), 0.05);
     lastFrameTime = now;
 
-    if (docHeightDirty || cachedDocHeight === 0) {
-      cachedDocHeight = document.documentElement.scrollHeight || window.innerHeight || 800;
-      docHeightDirty = false;
-    }
-
     // Read viewport & document metrics ONCE per frame instead of once per subscriber
     const metrics: FrameMetrics = {
       vh: window.innerHeight || 800,
       navH: window.innerWidth < 640 ? 64 : 72,
       scrollY: window.scrollY || window.pageYOffset || 0,
-      docHeight: cachedDocHeight,
+      docHeight: document.documentElement.scrollHeight || window.innerHeight || 800,
     };
 
     // PHASE 1: Batch ALL DOM reads first (single layout calculation for entire page)
@@ -86,18 +78,15 @@ function wakeLoop() {
 function bindGlobalListeners() {
   if (listenersBound || typeof window === 'undefined') return;
   listenersBound = true;
-  const onResize = () => {
-    docHeightDirty = true;
-    wakeLoop();
-  };
   window.addEventListener('scroll', wakeLoop, { passive: true });
-  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('resize', wakeLoop, { passive: true });
 }
 
 function unbindIfEmpty() {
   if (!listenersBound || subscribers.size > 0 || typeof window === 'undefined') return;
   listenersBound = false;
   window.removeEventListener('scroll', wakeLoop);
+  window.removeEventListener('resize', wakeLoop);
   if (rafId) {
     window.cancelAnimationFrame(rafId);
     rafId = 0;
@@ -252,9 +241,7 @@ export function useScrollScrubRef(
         const prev = sampleRef.current.arrange;
         const lambda = !hasLaunchedRef.current && targetSample.arrange > prev ? 9.5 : 16.5;
         const alpha = 1 - Math.exp(-lambda * dt);
-        let next = !hasNotified && (window.scrollY || 0) <= 2
-          ? targetSample.arrange
-          : prev + (targetSample.arrange - prev) * alpha;
+        let next = prev + (targetSample.arrange - prev) * alpha;
 
         const diff = Math.abs(targetSample.arrange - next);
         const stillMoving = diff > 0.0015;

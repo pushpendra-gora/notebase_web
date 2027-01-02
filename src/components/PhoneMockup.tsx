@@ -60,36 +60,6 @@ export function PhoneMockup({
   const [loadTimedOut, setLoadTimedOut] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [show3DLogo, setShow3DLogo] = useState(false);
-  const [mountBooks3D, setMountBooks3D] = useState(false);
-
-  useEffect(() => {
-    if (!launchReady || mountBooks3D) return;
-    let cancelled = false;
-    const activate = () => {
-      if (!cancelled) setMountBooks3D(true);
-    };
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    if (!isMobile) {
-      const timer = window.setTimeout(activate, 120);
-      return () => {
-        cancelled = true;
-        window.clearTimeout(timer);
-      };
-    }
-
-    const onInteract = () => activate();
-    window.addEventListener('pointerdown', onInteract, { once: true, passive: true });
-    window.addEventListener('touchstart', onInteract, { once: true, passive: true });
-    window.addEventListener('scroll', onInteract, { once: true, passive: true });
-    const idleTimer = window.setTimeout(activate, 6500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(idleTimer);
-      window.removeEventListener('pointerdown', onInteract);
-      window.removeEventListener('touchstart', onInteract);
-      window.removeEventListener('scroll', onInteract);
-    };
-  }, [launchReady, mountBooks3D]);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const scrubWrapRef = useRef<HTMLDivElement>(null);
@@ -161,8 +131,7 @@ export function PhoneMockup({
   const triggerFull360Spin = useCallback(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
-      (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        window.innerWidth < 768);
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     stopSpinAnims();
     if (prefersReduced) {
       spinRotY.set(0);
@@ -473,17 +442,14 @@ export function PhoneMockup({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
-          <div className="w-[274px] h-[350px] sm:w-[392px] sm:h-[476px] rounded-[48%] bg-gradient-to-tr from-[#E6DCFF] via-[#F2EDFF] to-[#E2D6FF] opacity-80 -rotate-12" />
+          <div className="w-[274px] h-[350px] sm:w-[392px] sm:h-[476px] rounded-[48%] bg-gradient-to-tr from-[#E6DCFF] via-[#F2EDFF] to-[#E2D6FF] opacity-80 -rotate-12 blur-[2px]" />
         </div>
 
         {/* Dynamic Ground Shadow */}
         <motion.div
           aria-hidden="true"
-          style={{
-            x: shadowShiftX,
-            background: 'radial-gradient(ellipse, rgba(15,23,42,0.22) 0%, transparent 72%)',
-          }}
-          className="pointer-events-none absolute bottom-0 h-10 w-[210px] sm:w-[270px] rounded-full"
+          style={{ x: shadowShiftX }}
+          className="pointer-events-none absolute bottom-1 h-8 w-[196px] sm:w-[250px] rounded-full bg-slate-900/20 blur-xl"
         />
 
         {/* True Solid 3D Extruded Phone Body */}
@@ -587,87 +553,31 @@ export function PhoneMockup({
                 {/* Interactive 3D Books & Graduation Cap Screen by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
                 <div className="relative flex-1 w-full overflow-hidden bg-[#f3effb]">
                   {!liveRequested ? (
-                    mountBooks3D ? (
-                      <Suspense
-                        fallback={
-                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF] px-5">
-                            <img
-                              src="/notebase-icon-sm.png"
-                              alt="NoteBase"
-                              width={56}
-                              height={56}
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className="h-14 w-14 object-contain"
-                            />
-                            <span className="font-display text-xs font-bold tracking-wide text-[#4F46E5]">
-                              NoteBase Study Hub
-                            </span>
-                          </div>
-                        }
-                      >
-                        <StudyStack3D
-                          variant="phone"
-                          launchReady={launchReady}
-                          onLoadLive={() => setLiveRequested(true)}
-                        />
-                      </Suspense>
-                    ) : (
-                      <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF] px-3.5 pt-2.5 pb-2.5 select-none">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <span className="font-display text-sm font-extrabold tracking-tight text-[#0F172A]">
-                            {NOTEBASE_CONFIG.appName}
-                          </span>
-                          <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#5B21B6]">
-                            Study Hub
-                          </span>
+                    <Suspense
+                      fallback={
+                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF]">
+                          <img
+                            src={NOTEBASE_CONFIG.logoPath}
+                            alt="NoteBase"
+                            referrerPolicy="no-referrer"
+                            className="h-14 w-14 object-contain animate-pulse"
+                          />
                         </div>
-                        <div className="my-auto flex flex-col gap-2 px-2 py-2">
-                          <div className="flex items-center gap-2 rounded-xl bg-[#F1EDFF] px-3.5 py-2.5 font-display text-xs font-extrabold text-[#1E1B4B] border border-[#C4B5FD]/80 shadow-xs">
-                            <span>Notes</span>
-                          </div>
-                          <div className="flex items-center gap-2 rounded-xl bg-[#5B21B6] px-3.5 py-2.5 font-display text-xs font-extrabold text-white border border-[#431591] shadow-sm">
-                            <span>PYQs</span>
-                          </div>
-                          <div className="flex items-center gap-2 rounded-xl bg-[#F1EDFF] px-3.5 py-2.5 font-display text-xs font-extrabold text-[#1E1B4B] border border-[#C4B5FD]/80 shadow-xs">
-                            <span>Lab Manual</span>
-                          </div>
-                          <div className="flex items-center gap-2 rounded-xl bg-[#F1EDFF] px-3.5 py-2.5 font-display text-xs font-extrabold text-[#1E1B4B] border border-[#C4B5FD]/80 shadow-xs">
-                            <span>Lectures</span>
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setLiveRequested(true)}
-                            onPointerDown={(e) => e.stopPropagation()}
-                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-[11px] font-semibold text-white shadow-xs cursor-pointer"
-                          >
-                            <span>Load Live App Preview</span>
-                          </button>
-                          <a
-                            href={NOTEBASE_CONFIG.webAppUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-slate-700 border border-slate-200/80"
-                          >
-                            <span>Open Full Web Portal</span>
-                            <ExternalLink className="h-2.5 w-2.5" />
-                          </a>
-                        </div>
-                      </div>
-                    )
+                      }
+                    >
+                      <StudyStack3D
+                        variant="phone"
+                        launchReady={launchReady}
+                        onLoadLive={() => setLiveRequested(true)}
+                      />
+                    </Suspense>
                   ) : (
                     <>
                       {!loaded && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#f3effb] px-6 text-center">
                           <img
-                            src="/notebase-icon-sm.webp"
+                            src={NOTEBASE_CONFIG.logoPath}
                             alt="NoteBase"
-                            width={48}
-                            height={48}
-                            decoding="async"
                             referrerPolicy="no-referrer"
                             className={`h-12 w-12 object-contain rounded-xl ${
                               loadTimedOut ? '' : 'animate-pulse'
@@ -789,11 +699,8 @@ export function PhoneMockup({
               <div className="relative z-10 mt-14 flex flex-col items-center gap-2 text-center px-6">
                 <div className="h-16 w-16 rounded-2xl bg-white/95 p-1.5 shadow-[0_12px_28px_-6px_rgba(0,0,0,0.55)]">
                   <img
-                    src="/notebase-icon-sm.webp"
+                    src={NOTEBASE_CONFIG.logoPath}
                     alt="NoteBase"
-                    width={64}
-                    height={64}
-                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-contain"
                   />

@@ -165,15 +165,10 @@ function createCurvedSpineLabelGeometry(
 /**
  * Generates crisp procedural vector icon + title texture for each book spine.
  */
-function createSpineLabelTexture(
-  spec: BookSpec,
-  maxAnisotropy: number,
-  lowSpec = false,
-): THREE.CanvasTexture {
-  const scale = lowSpec ? 0.5 : 1;
+function createSpineLabelTexture(spec: BookSpec, maxAnisotropy: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024 * scale;
-  canvas.height = 256 * scale;
+  canvas.width = 1024;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     const fallbackTex = new THREE.CanvasTexture(canvas);
@@ -181,7 +176,6 @@ function createSpineLabelTexture(
     return fallbackTex;
   }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (scale !== 1) ctx.scale(scale, scale);
 
   const iconCenterX = 210;
   const centerY = 128;
@@ -361,12 +355,10 @@ function createPageLinesTexture(
 function createBottomCoverTexture(
   isPurple: boolean,
   maxAnisotropy: number,
-  lowSpec = false,
 ): { texture: THREE.CanvasTexture; redraw: (logoImg: HTMLImageElement | null) => void } {
-  const scale = lowSpec ? 0.5 : 1;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024 * scale;
-  canvas.height = 640 * scale;
+  canvas.width = 1024;
+  canvas.height = 640;
   const ctx = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -374,7 +366,6 @@ function createBottomCoverTexture(
   if (!ctx) {
     return { texture, redraw: () => {} };
   }
-  if (scale !== 1) ctx.scale(scale, scale);
 
   const drawRoundedRect = (
     x: number,
@@ -397,9 +388,9 @@ function createBottomCoverTexture(
   };
 
   const redraw = (logoImg: HTMLImageElement | null) => {
-    ctx.clearRect(0, 0, 1024, 640);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const cx = 512;
+    const cx = canvas.width / 2;
     const badgeSize = 290;
     const badgeX = cx - badgeSize / 2;
     const badgeY = 106;
@@ -408,11 +399,9 @@ function createBottomCoverTexture(
     ctx.save();
     drawRoundedRect(badgeX, badgeY, badgeSize, badgeSize, 64);
     ctx.fillStyle = '#FFFFFF';
-    if (!lowSpec) {
-      ctx.shadowColor = isPurple ? 'rgba(15, 23, 42, 0.36)' : 'rgba(79, 70, 229, 0.22)';
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 10;
-    }
+    ctx.shadowColor = isPurple ? 'rgba(15, 23, 42, 0.36)' : 'rgba(79, 70, 229, 0.22)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
     ctx.fill();
     ctx.restore();
 
@@ -461,12 +450,10 @@ function createBottomCoverTexture(
  */
 function createCapBottomTexture(
   maxAnisotropy: number,
-  lowSpec = false,
 ): { texture: THREE.CanvasTexture; redraw: (logoImg: HTMLImageElement | null) => void } {
-  const scale = lowSpec ? 0.5 : 1;
   const canvas = document.createElement('canvas');
-  canvas.width = 512 * scale;
-  canvas.height = 512 * scale;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -474,7 +461,6 @@ function createCapBottomTexture(
   if (!ctx) {
     return { texture, redraw: () => {} };
   }
-  if (scale !== 1) ctx.scale(scale, scale);
 
   const drawRoundedRect = (
     x: number,
@@ -497,10 +483,10 @@ function createCapBottomTexture(
   };
 
   const redraw = (logoImg: HTMLImageElement | null) => {
-    ctx.clearRect(0, 0, 512, 512);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const cx = 256;
-    const cy = 256;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
 
     // Subtle concentric border ring along the cap underside rim
     ctx.save();
@@ -519,11 +505,9 @@ function createCapBottomTexture(
     ctx.save();
     drawRoundedRect(badgeX, badgeY, badgeSize, badgeSize, 44);
     ctx.fillStyle = '#FFFFFF';
-    if (!lowSpec) {
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.42)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 8;
-    }
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.42)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
     ctx.fill();
     ctx.restore();
 
@@ -704,8 +688,6 @@ export function StudyStack3D({
     if (!mount || webglFallback) return;
 
     const isSoftwareGl = detectSoftwareGl();
-    const isCompact = typeof window !== 'undefined' && window.innerWidth < 768;
-    const lowSpec = isSoftwareGl || isCompact;
 
     // 1. Scene & Renderer
     const scene = new THREE.Scene();
@@ -713,7 +695,7 @@ export function StudyStack3D({
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: !lowSpec,
+        antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -723,7 +705,7 @@ export function StudyStack3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(lowSpec ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = false;
 
@@ -737,7 +719,7 @@ export function StudyStack3D({
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     mount.appendChild(renderer.domElement);
 
-    const maxAnisotropy = lowSpec ? 1 : Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
 
     // 2. Balanced Warm/Cool Studio 3-Point Lighting Rig (zero slow PMREM cubemap pre-render)
     const hemiLight = new THREE.HemisphereLight(0xf8f7ff, 0xc7d2fe, 1.5);
@@ -745,7 +727,7 @@ export function StudyStack3D({
 
     const keyLight = new THREE.DirectionalLight(0xfffbf5, 1.45);
     keyLight.position.set(5.5, 8.5, 7.5);
-    if (!lowSpec) {
+    if (!isSoftwareGl) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(512, 512);
       keyLight.shadow.camera.near = 1;
@@ -778,50 +760,23 @@ export function StudyStack3D({
     const materials: THREE.Material[] = [];
     const textures: THREE.Texture[] = [];
 
-    const createSurfaceMat = (opts: {
-      color?: number;
-      map?: THREE.Texture;
-      transparent?: boolean;
-      roughness?: number;
-      metalness?: number;
-      envMapIntensity?: number;
-      polygonOffset?: boolean;
-      polygonOffsetFactor?: number;
-      polygonOffsetUnits?: number;
-    }): THREE.Material => {
-      if (lowSpec) {
-        return new THREE.MeshPhongMaterial({
-          color: opts.color ?? 0xffffff,
-          map: opts.map,
-          transparent: opts.transparent,
-          shininess: opts.metalness && opts.metalness > 0.3 ? 68 : 22,
-          polygonOffset: opts.polygonOffset,
-          polygonOffsetFactor: opts.polygonOffsetFactor,
-          polygonOffsetUnits: opts.polygonOffsetUnits,
-        });
-      }
-      return new THREE.MeshStandardMaterial(opts);
-    };
-
-    const pageTexW = lowSpec ? 512 : 1024;
-    const pageTexH = lowSpec ? 128 : 256;
-    const signedPageTexture = createPageLinesTexture(maxAnisotropy, pageTexW, pageTexH, 'Pushpendra Gora');
-    const cleanPageTexture = createPageLinesTexture(maxAnisotropy, pageTexW, pageTexH);
+    const signedPageTexture = createPageLinesTexture(maxAnisotropy, 1024, 256, 'Pushpendra Gora');
+    const cleanPageTexture = createPageLinesTexture(maxAnisotropy, 1024, 256);
     textures.push(signedPageTexture, cleanPageTexture);
 
-    const signedPageEdgeMaterial = createSurfaceMat({
+    const signedPageEdgeMaterial = new THREE.MeshStandardMaterial({
       map: signedPageTexture,
       roughness: 0.86,
       metalness: 0.02,
       envMapIntensity: 0.22,
     });
-    const cleanPageEdgeMaterial = createSurfaceMat({
+    const cleanPageEdgeMaterial = new THREE.MeshStandardMaterial({
       map: cleanPageTexture,
       roughness: 0.86,
       metalness: 0.02,
       envMapIntensity: 0.22,
     });
-    const pagePlainMaterial = createSurfaceMat({
+    const pagePlainMaterial = new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
       roughness: 0.9,
       metalness: 0.0,
@@ -829,11 +784,11 @@ export function StudyStack3D({
     });
 
     // Bottom cover NoteBase logo decals (light lavender books vs royal purple PYQs book)
-    const bottomLightTex = createBottomCoverTexture(false, maxAnisotropy, lowSpec);
-    const bottomPurpleTex = createBottomCoverTexture(true, maxAnisotropy, lowSpec);
+    const bottomLightTex = createBottomCoverTexture(false, maxAnisotropy);
+    const bottomPurpleTex = createBottomCoverTexture(true, maxAnisotropy);
     textures.push(bottomLightTex.texture, bottomPurpleTex.texture);
 
-    const bottomLightMat = createSurfaceMat({
+    const bottomLightMat = new THREE.MeshStandardMaterial({
       map: bottomLightTex.texture,
       transparent: true,
       roughness: 0.42,
@@ -842,7 +797,7 @@ export function StudyStack3D({
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
     });
-    const bottomPurpleMat = createSurfaceMat({
+    const bottomPurpleMat = new THREE.MeshStandardMaterial({
       map: bottomPurpleTex.texture,
       transparent: true,
       roughness: 0.4,
@@ -881,8 +836,8 @@ export function StudyStack3D({
       bevelEnabled: true,
       bevelSize: 0.018,
       bevelThickness: 0.018,
-      bevelSegments: lowSpec ? 2 : 4,
-      curveSegments: lowSpec ? 10 : 24,
+      bevelSegments: 4,
+      curveSegments: 24,
     });
     coverGeo.translate(0, 0, -BOOK_LENGTH / 2);
     coverGeo.rotateY(-Math.PI / 2);
@@ -905,7 +860,7 @@ export function StudyStack3D({
       BOOK_LENGTH - 0.16,
       SPINE_RADIUS + 0.022,
       Math.PI * 0.68,
-      lowSpec ? 12 : 20,
+      20,
     );
     labelGeo.translate(0, 0, spineCenterU);
     geometries.push(labelGeo);
@@ -1002,13 +957,13 @@ export function StudyStack3D({
     BOOK_SPECS.forEach((spec, idx) => {
       const bookGroup = new THREE.Group();
 
-      const coverMat = createSurfaceMat({
+      const coverMat = new THREE.MeshStandardMaterial({
         color: spec.coverColor,
         roughness: spec.isPurple ? 0.34 : 0.38,
         metalness: spec.isPurple ? 0.08 : 0.04,
         envMapIntensity: spec.isPurple ? 0.55 : 0.42,
       });
-      const coverBevelMat = createSurfaceMat({
+      const coverBevelMat = new THREE.MeshStandardMaterial({
         color: spec.edgeColor,
         roughness: 0.42,
         metalness: 0.06,
@@ -1017,7 +972,7 @@ export function StudyStack3D({
       materials.push(coverMat, coverBevelMat);
 
       const coverMesh = new THREE.Mesh(coverGeo, [coverMat, coverBevelMat]);
-      if (!lowSpec) {
+      if (!isSoftwareGl) {
         coverMesh.castShadow = true;
         coverMesh.receiveShadow = true;
       }
@@ -1031,14 +986,14 @@ export function StudyStack3D({
         pagePlainMaterial,
         cleanPageEdgeMaterial, // -Z back side: clean paper lines
       ]);
-      if (!lowSpec) {
+      if (!isSoftwareGl) {
         pagesMesh.receiveShadow = true;
       }
       bookGroup.add(pagesMesh);
 
-      const labelTex = createSpineLabelTexture(spec, maxAnisotropy, lowSpec);
+      const labelTex = createSpineLabelTexture(spec, maxAnisotropy);
       textures.push(labelTex);
-      const labelMat = createSurfaceMat({
+      const labelMat = new THREE.MeshStandardMaterial({
         map: labelTex,
         transparent: true,
         roughness: 0.45,
@@ -1095,31 +1050,31 @@ export function StudyStack3D({
     // 6. Build the 5-Part 3D Graduation Cap
     const capGroup = new THREE.Group();
 
-    const capFabricMat = createSurfaceMat({
+    const capFabricMat = new THREE.MeshStandardMaterial({
       color: 0x353264,
       roughness: 0.62,
       metalness: 0.08,
       envMapIntensity: 0.42,
     });
-    const capTrimMat = createSurfaceMat({
+    const capTrimMat = new THREE.MeshStandardMaterial({
       color: 0x252248,
       roughness: 0.54,
       metalness: 0.14,
       envMapIntensity: 0.5,
     });
-    const buttonMat = createSurfaceMat({
+    const buttonMat = new THREE.MeshStandardMaterial({
       color: 0xc7d2fe,
       roughness: 0.24,
       metalness: 0.78,
       envMapIntensity: 0.95,
     });
-    const goldCordMat = createSurfaceMat({
+    const goldCordMat = new THREE.MeshStandardMaterial({
       color: 0xfacc15,
       roughness: 0.34,
       metalness: 0.28,
       envMapIntensity: 0.72,
     });
-    const goldTasselMat = createSurfaceMat({
+    const goldTasselMat = new THREE.MeshStandardMaterial({
       color: 0xf59e0b,
       roughness: 0.42,
       metalness: 0.22,
@@ -1130,11 +1085,11 @@ export function StudyStack3D({
     // Center cap parts around the cap's own center of mass (offset y -0.28) so 360° spins pivot smoothly
     const capPivotOffsetY = -0.28;
 
-    const skullGeo = new THREE.CylinderGeometry(0.56, 0.64, 0.46, lowSpec ? 16 : 36);
+    const skullGeo = new THREE.CylinderGeometry(0.56, 0.64, 0.46, 36);
     geometries.push(skullGeo);
     const skullMesh = new THREE.Mesh(skullGeo, capTrimMat);
     skullMesh.position.set(0, 0.23 + capPivotOffsetY, 0);
-    if (!lowSpec) {
+    if (!isSoftwareGl) {
       skullMesh.castShadow = true;
       skullMesh.receiveShadow = true;
     }
@@ -1159,20 +1114,20 @@ export function StudyStack3D({
       bevelEnabled: true,
       bevelSize: 0.024,
       bevelThickness: 0.024,
-      bevelSegments: lowSpec ? 2 : 4,
+      bevelSegments: 4,
     });
     boardGeo.rotateX(Math.PI / 2);
     boardGeo.rotateY(Math.PI / 4);
     geometries.push(boardGeo);
     const boardMesh = new THREE.Mesh(boardGeo, [capFabricMat, capTrimMat]);
     boardMesh.position.set(0, 0.54 + capPivotOffsetY, 0);
-    if (!lowSpec) {
+    if (!isSoftwareGl) {
       boardMesh.castShadow = true;
       boardMesh.receiveShadow = true;
     }
     capGroup.add(boardMesh);
 
-    const buttonGeo = new THREE.CylinderGeometry(0.085, 0.11, 0.045, lowSpec ? 12 : 24);
+    const buttonGeo = new THREE.CylinderGeometry(0.085, 0.11, 0.045, 24);
     geometries.push(buttonGeo);
     const buttonMesh = new THREE.Mesh(buttonGeo, buttonMat);
     buttonMesh.position.set(0, 0.58 + capPivotOffsetY, 0);
@@ -1185,10 +1140,10 @@ export function StudyStack3D({
       new THREE.Vector3(0.7, 0.44 + capPivotOffsetY, 0.54),
       new THREE.Vector3(0.72, 0.16 + capPivotOffsetY, 0.55),
     ]);
-    const cordGeo = new THREE.TubeGeometry(cordCurve, lowSpec ? 14 : 32, 0.024, lowSpec ? 6 : 10, false);
+    const cordGeo = new THREE.TubeGeometry(cordCurve, 32, 0.024, 10, false);
     geometries.push(cordGeo);
     const cordMesh = new THREE.Mesh(cordGeo, goldCordMat);
-    if (!lowSpec) cordMesh.castShadow = true;
+    if (!isSoftwareGl) cordMesh.castShadow = true;
     capGroup.add(cordMesh);
 
     const tasselPoints = [
@@ -1200,17 +1155,17 @@ export function StudyStack3D({
       new THREE.Vector2(0.036, 0.315),
       new THREE.Vector2(0.0, 0.32),
     ];
-    const tasselGeo = new THREE.LatheGeometry(tasselPoints, lowSpec ? 10 : 24);
+    const tasselGeo = new THREE.LatheGeometry(tasselPoints, 24);
     geometries.push(tasselGeo);
     const tasselMesh = new THREE.Mesh(tasselGeo, goldTasselMat);
     tasselMesh.position.set(0.72, -0.14 + capPivotOffsetY, 0.55);
-    if (!lowSpec) tasselMesh.castShadow = true;
+    if (!isSoftwareGl) tasselMesh.castShadow = true;
     capGroup.add(tasselMesh);
 
     // Circular NoteBase logo + wordmark badge flush on the underside (-Y) of the graduation cap
-    const capBottomTex = createCapBottomTexture(maxAnisotropy, lowSpec);
+    const capBottomTex = createCapBottomTexture(maxAnisotropy);
     textures.push(capBottomTex.texture);
-    const capBottomMat = createSurfaceMat({
+    const capBottomMat = new THREE.MeshStandardMaterial({
       map: capBottomTex.texture,
       transparent: true,
       roughness: 0.42,
@@ -1221,7 +1176,7 @@ export function StudyStack3D({
     });
     materials.push(capBottomMat);
 
-    const capBottomGeo = new THREE.CircleGeometry(0.6, lowSpec ? 20 : 48);
+    const capBottomGeo = new THREE.CircleGeometry(0.6, 48);
     capBottomGeo.rotateX(Math.PI / 2);
     geometries.push(capBottomGeo);
     const capBottomMesh = new THREE.Mesh(capBottomGeo, capBottomMat);
@@ -1282,7 +1237,7 @@ export function StudyStack3D({
       });
     };
 
-    if (!lowSpec) {
+    if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
@@ -1290,21 +1245,6 @@ export function StudyStack3D({
       sim.launchActive = false;
       sim.scatterTarget = 0;
       parkForLaunch();
-    } else if (lowSpec && !scrollScrub) {
-      // On mobile / low-spec devices, mount straight into the assembled 3D hero pose so startup never burns CPU
-      sim.launchActive = false;
-      sim.scatterTarget = 1;
-      shadowPlaneMat.opacity = 0.7;
-      pieces.forEach((p) => {
-        p.assembleProgress = 1;
-        p.curPos.copy(p.restPos);
-        p.curQuat.copy(IDENTITY_QUAT);
-        p.curScale = 1;
-        p.group.position.copy(p.restPos);
-        p.group.quaternion.copy(IDENTITY_QUAT);
-        p.group.scale.setScalar(1);
-        p.group.visible = true;
-      });
     } else {
       sim.launchActive = true;
       sim.scatterTarget = 1;

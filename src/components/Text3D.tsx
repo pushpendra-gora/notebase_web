@@ -204,8 +204,6 @@ export function Text3D({
     if (!mount || webglFallback || !nearViewport) return;
 
     const isSoftwareGl = detectSoftwareGl();
-    const isCompact = typeof window !== 'undefined' && window.innerWidth < 768;
-    const lowSpec = isSoftwareGl || isCompact;
     const resolvedLines = linesKey.split('\n').filter((l) => l.length > 0);
 
     // 1. Scene & Renderer (transparent canvas seamlessly blended with page background)
@@ -214,7 +212,7 @@ export function Text3D({
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: !lowSpec,
+        antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -224,7 +222,7 @@ export function Text3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.setPixelRatio(lowSpec ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setClearColor(0x000000, 0);
 
     renderer.domElement.style.width = '100%';
@@ -254,23 +252,19 @@ export function Text3D({
     scene.add(sideFill);
 
     // 4. Deep Jet-Black Front/Back + Satin Obsidian 3D Extruded Side Walls
-    const faceMaterial: THREE.MeshStandardMaterial | THREE.MeshPhongMaterial = lowSpec
-      ? new THREE.MeshPhongMaterial({ color: 0x05070c, shininess: 14 })
-      : new THREE.MeshStandardMaterial({
-          color: 0x05070c,
-          roughness: 0.86,
-          metalness: 0.05,
-          envMapIntensity: 0.12,
-        });
+    const faceMaterial = new THREE.MeshStandardMaterial({
+      color: 0x05070c,
+      roughness: 0.86,
+      metalness: 0.05,
+      envMapIntensity: 0.12,
+    });
 
-    const sideMaterial: THREE.MeshStandardMaterial | THREE.MeshPhongMaterial = lowSpec
-      ? new THREE.MeshPhongMaterial({ color: 0x131b2b, shininess: 46 })
-      : new THREE.MeshStandardMaterial({
-          color: 0x131b2b,
-          roughness: 0.4,
-          metalness: 0.3,
-          envMapIntensity: 0.36,
-        });
+    const sideMaterial = new THREE.MeshStandardMaterial({
+      color: 0x131b2b,
+      roughness: 0.4,
+      metalness: 0.3,
+      envMapIntensity: 0.36,
+    });
 
     const materials = [faceMaterial, sideMaterial];
 
@@ -307,7 +301,7 @@ export function Text3D({
           font: BUNDLED_FONT,
           size: 1.0,
           depth: extrudeDepth,
-          curveSegments: lowSpec ? 2 : 4,
+          curveSegments: 4,
           bevelEnabled: true,
           bevelThickness: 0.022,
           bevelSize: 0.008,

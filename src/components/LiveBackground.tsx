@@ -114,47 +114,8 @@ export function LiveBackground() {
     finePointerMq.addEventListener?.('change', onPointerCapChange);
 
     let palette = resolveThemePalette();
-    const tileSprites: [HTMLCanvasElement, HTMLCanvasElement] = [
-      document.createElement('canvas'),
-      document.createElement('canvas'),
-    ];
-    const rebuildTileSprites = () => {
-      const { c1, c2, isDark } = palette;
-      const tints = [c1, c2];
-      const spSize = 96;
-      const pad = 6;
-      const drawSize = spSize - pad * 2;
-      for (let t = 0; t < 2; t += 1) {
-        const sc = tileSprites[t];
-        sc.width = spSize;
-        sc.height = spSize;
-        const sctx = sc.getContext('2d');
-        if (!sctx) continue;
-        sctx.clearRect(0, 0, spSize, spSize);
-        const rgb = tints[t];
-        drawRoundedRectPath(sctx, pad, pad, drawSize, drawSize, 22);
-        const g = sctx.createLinearGradient(pad, pad, pad + drawSize, pad + drawSize);
-        if (isDark) {
-          g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.22)`);
-          g.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
-        } else {
-          g.addColorStop(0, 'rgba(255, 255, 255, 0.56)');
-          g.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.18)`);
-        }
-        sctx.fillStyle = g;
-        sctx.fill();
-        sctx.strokeStyle = isDark
-          ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.38)`
-          : 'rgba(255, 255, 255, 0.74)';
-        sctx.lineWidth = 2;
-        sctx.stroke();
-      }
-    };
-    rebuildTileSprites();
     const onThemeChange = () => {
       palette = resolveThemePalette();
-      rebuildTileSprites();
-      lastMeshDraw = -9999;
     };
     window.addEventListener('notebase-theme-change', onThemeChange);
 
@@ -182,39 +143,25 @@ export function LiveBackground() {
 
     let width = document.documentElement.clientWidth || window.innerWidth;
     let height = window.innerHeight;
-    let isCompact = width < 768;
-    let dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
-    let panes: GlassPane[] = allPanes.slice(0, width < 640 ? 5 : 9);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    let panes: GlassPane[] = allPanes.slice(0, width < 640 ? 6 : 9);
     let scaleSize = 1;
-
-    // Offscreen low-res gradient mesh canvas: blurred radial/linear light pools look identical at ~0.45x scale
-    const meshCanvas = document.createElement('canvas');
-    const meshCtx = meshCanvas.getContext('2d', { alpha: true });
-    let meshScale = isCompact ? 0.38 : 0.55;
-    let lastMeshDraw = -9999;
 
     const resize = () => {
       const box = canvas.parentElement?.getBoundingClientRect();
       width = Math.max(1, Math.round(box?.width || document.documentElement.clientWidth || window.innerWidth));
       height = Math.max(1, Math.round(box?.height || window.innerHeight));
-      isCompact = width < 768;
-      dpr = isCompact ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
-      meshScale = isCompact ? 0.38 : 0.55;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      meshCanvas.width = Math.max(1, Math.floor(width * meshScale));
-      meshCanvas.height = Math.max(1, Math.floor(height * meshScale));
-      meshCtx?.setTransform(meshScale, 0, 0, meshScale, 0, 0);
-      lastMeshDraw = -9999;
-
       // Adaptive viewport breakpoints: phone (<640), tablet (640-1023), desktop (>=1024)
       if (width < 640) {
-        panes = allPanes.slice(0, 5);
+        panes = allPanes.slice(0, 6);
         scaleSize = Math.max(0.62, Math.min(0.76, width / 540));
       } else if (width < 1024) {
-        panes = allPanes.slice(0, 7);
+        panes = allPanes.slice(0, 8);
         scaleSize = 0.86;
       } else {
         panes = allPanes.slice(0, 9);
@@ -280,19 +227,16 @@ export function LiveBackground() {
     window.visualViewport?.addEventListener('resize', resize, { passive: true });
 
     let rafId = 0;
-    let loopStartTimer = 0;
     let lastTime = performance.now();
-    let lastPaintTime = -9999;
 
-    const drawFrame = (now: number) => {
-      const minIntervalMs = isCompact || !hasFinePointer ? 42 : 0;
-      if (minIntervalMs > 0 && now - lastPaintTime < minIntervalMs && ripples.length === 0) {
-        return;
-      }
-      lastPaintTime = now;
-
+    const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 16.67, 2.4);
       lastTime = now;
+
+      if (document.hidden) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
 
       const ease = Math.min(1, 0.08 * dt);
       pointer.curX += (pointer.normX - pointer.curX) * ease;
@@ -307,66 +251,57 @@ export function LiveBackground() {
       const minDim = Math.min(width, height);
       const scrollPhase = (scrollState.curY / Math.max(400, height)) * 0.5;
 
-      // 1 & 2. Render organic gradient mesh pools & diagonal beams into low-res offscreen buffer (~12fps mobile, ~24fps desktop)
-      const meshIntervalMs = isCompact ? 85 : 42;
-      if (meshCtx && now - lastMeshDraw >= meshIntervalMs) {
-        lastMeshDraw = now;
-        meshCtx.clearRect(0, 0, width, height);
+      // 1. Vivid Lissajous Liquid Mesh Gradient Pools (responsive to viewport proportions & scroll)
+      for (let i = 0; i < meshOrbs.length; i += 1) {
+        const orb = meshOrbs[i];
+        const px =
+          (orb.baseX +
+            Math.sin(tSec * orb.freqX + orb.phase + scrollPhase * 0.15) * orb.ampX +
+            pointer.curX * 0.04) *
+          width;
+        const py =
+          (orb.baseY +
+            Math.cos(tSec * orb.freqY + orb.phase - scrollPhase * 0.2) * orb.ampY +
+            pointer.curY * 0.04) *
+          height;
+        const r = Math.max(200, minDim * 0.55 + width * 0.14) * (orb.radiusRatio / 0.43);
+        const rgb = paletteList[orb.tint];
+        const centerAlpha = isDark ? 0.34 : 0.28;
 
-        for (let i = 0; i < meshOrbs.length; i += 1) {
-          const orb = meshOrbs[i];
-          const px =
-            (orb.baseX +
-              Math.sin(tSec * orb.freqX + orb.phase + scrollPhase * 0.15) * orb.ampX +
-              pointer.curX * 0.04) *
-            width;
-          const py =
-            (orb.baseY +
-              Math.cos(tSec * orb.freqY + orb.phase - scrollPhase * 0.2) * orb.ampY +
-              pointer.curY * 0.04) *
-            height;
-          const r = Math.max(200, minDim * 0.55 + width * 0.14) * (orb.radiusRatio / 0.43);
-          const rgb = paletteList[orb.tint];
-          const centerAlpha = isDark ? 0.34 : 0.28;
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
+        grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${centerAlpha})`);
+        grad.addColorStop(0.45, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(centerAlpha * 0.45).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
 
-          const grad = meshCtx.createRadialGradient(px, py, 0, px, py, r);
-          grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${centerAlpha})`);
-          grad.addColorStop(0.45, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(centerAlpha * 0.45).toFixed(3)})`);
-          grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-
-          meshCtx.fillStyle = grad;
-          meshCtx.beginPath();
-          meshCtx.arc(px, py, r, 0, Math.PI * 2);
-          meshCtx.fill();
-        }
-
-        meshCtx.save();
-        for (let b = 0; b < 3; b += 1) {
-          const sweep = Math.sin(tSec * (0.24 + b * 0.07) + b * 2.1 + scrollPhase * 0.25);
-          const beamX = width * (0.2 + b * 0.32 + sweep * 0.12) + pointer.curX * (20 + b * 12);
-          const beamWidth = Math.max(100, minDim * (0.22 + b * 0.05));
-          const rgb = b === 1 ? c2 : c1;
-          const beamAlpha = (isDark ? 0.12 : 0.11) * (0.65 + 0.35 * Math.cos(tSec * 0.4 + b));
-
-          meshCtx.save();
-          meshCtx.translate(beamX, height * 0.5);
-          meshCtx.rotate(-0.42 + Math.sin(tSec * 0.15 + b) * 0.04);
-
-          const beamGrad = meshCtx.createLinearGradient(-beamWidth, 0, beamWidth, 0);
-          beamGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-          beamGrad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${beamAlpha.toFixed(3)})`);
-          beamGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-
-          meshCtx.fillStyle = beamGrad;
-          meshCtx.fillRect(-beamWidth, -height * 1.1, beamWidth * 2, height * 2.2);
-          meshCtx.restore();
-        }
-        meshCtx.restore();
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      if (meshCtx) {
-        ctx.drawImage(meshCanvas, 0, 0, width, height);
+      // 2. Sweeping Volumetric Diagonal Light Beams
+      ctx.save();
+      for (let b = 0; b < 3; b += 1) {
+        const sweep = Math.sin(tSec * (0.24 + b * 0.07) + b * 2.1 + scrollPhase * 0.25);
+        const beamX = width * (0.2 + b * 0.32 + sweep * 0.12) + pointer.curX * (20 + b * 12);
+        const beamWidth = Math.max(100, minDim * (0.22 + b * 0.05));
+        const rgb = b === 1 ? c2 : c1;
+        const beamAlpha = (isDark ? 0.12 : 0.11) * (0.65 + 0.35 * Math.cos(tSec * 0.4 + b));
+
+        ctx.save();
+        ctx.translate(beamX, height * 0.5);
+        ctx.rotate(-0.42 + Math.sin(tSec * 0.15 + b) * 0.04);
+
+        const beamGrad = ctx.createLinearGradient(-beamWidth, 0, beamWidth, 0);
+        beamGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+        beamGrad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${beamAlpha.toFixed(3)})`);
+        beamGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(-beamWidth, -height * 1.1, beamWidth * 2, height * 2.2);
+        ctx.restore();
       }
+      ctx.restore();
 
       // Prune finished tap/click ripples and render subtle spatial shockwave rings
       for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx -= 1) {
@@ -452,48 +387,50 @@ export function LiveBackground() {
 
         const size = p.size * scaleSize * (1 + hoverBoost * 0.14);
         const rot = p.rot + tSec * p.rotSpeed + pointer.curX * 0.08 * p.depth + hoverBoost * 0.18;
+        const rgb = p.tint === 0 ? c1 : c2;
 
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(rot);
-        if (hoverBoost > 0.02) {
-          ctx.globalAlpha = Math.min(1, 0.88 + hoverBoost * 0.12);
+
+        drawRoundedRectPath(ctx, -size / 2, -size / 2, size, size, p.radius * scaleSize);
+
+        // Glass body gradient
+        const glassGrad = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
+        if (isDark) {
+          glassGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.2 + hoverBoost * 0.14).toFixed(3)})`);
+          glassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
+        } else {
+          glassGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.52 + hoverBoost * 0.2).toFixed(3)})`);
+          glassGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.16 + hoverBoost * 0.12).toFixed(3)})`);
         }
-        ctx.drawImage(tileSprites[p.tint], -size / 2, -size / 2, size, size);
+        ctx.fillStyle = glassGrad;
+        ctx.fill();
+
+        // Crisp specular glass rim
+        ctx.strokeStyle = isDark
+          ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.36 + hoverBoost * 0.3).toFixed(3)})`
+          : `rgba(255, 255, 255, ${(0.72 + hoverBoost * 0.24).toFixed(3)})`;
+        ctx.lineWidth = 1.25 + hoverBoost * 0.6;
+        ctx.stroke();
+
+        // Inner micro sheen accent bar
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(isDark ? 0.3 : 0.24) + hoverBoost * 0.22})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.24, -size * 0.24);
+        ctx.lineTo(size * 0.24, -size * 0.24);
+        ctx.stroke();
+
         ctx.restore();
       }
-    };
 
-    const tick = (now: number) => {
-      if (!document.hidden) {
-        drawFrame(now);
-      }
       rafId = requestAnimationFrame(tick);
     };
 
-    const startLoop = () => {
-      if (rafId) return;
-      drawFrame(performance.now());
-      rafId = requestAnimationFrame(tick);
-    };
-
-    if (!isCompact) {
-      loopStartTimer = window.setTimeout(startLoop, 24);
-    } else {
-      const wakeOnInput = () => startLoop();
-      window.addEventListener('scroll', wakeOnInput, { once: true, passive: true });
-      window.addEventListener('pointerdown', wakeOnInput, { once: true, passive: true });
-      window.addEventListener('touchstart', wakeOnInput, { once: true, passive: true });
-      loopStartTimer = window.setTimeout(() => {
-        window.removeEventListener('scroll', wakeOnInput);
-        window.removeEventListener('pointerdown', wakeOnInput);
-        window.removeEventListener('touchstart', wakeOnInput);
-        startLoop();
-      }, 3600);
-    }
+    rafId = requestAnimationFrame(tick);
 
     return () => {
-      window.clearTimeout(loopStartTimer);
       cancelAnimationFrame(rafId);
       finePointerMq.removeEventListener?.('change', onPointerCapChange);
       window.removeEventListener('notebase-theme-change', onThemeChange);
@@ -510,10 +447,6 @@ export function LiveBackground() {
   return (
     <div
       aria-hidden="true"
-      style={{
-        background:
-          'radial-gradient(65% 50% at 18% 20%, var(--nb-aura-1), transparent 70%), radial-gradient(60% 50% at 84% 26%, var(--nb-aura-2), transparent 70%)',
-      }}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
       <canvas ref={canvasRef} className="absolute inset-0 block w-full h-full" />
