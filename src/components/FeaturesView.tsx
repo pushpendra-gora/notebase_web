@@ -19,7 +19,6 @@ import { NoteBaseIcon3D } from './NoteBaseIcon3D';
 import { ScatterHeadline } from './ScatterHeadline';
 import { ScrollReveal } from './ScrollReveal';
 import { Text3D } from './Text3D';
-import { Tilt3DCard } from './Tilt3DCard';
 
 interface FeaturesViewProps {
   launchReady?: boolean;
@@ -102,47 +101,38 @@ function FeatureCardItem({
         ref={cardInnerRef}
         className="h-full opacity-0 will-change-transform"
       >
-        <Tilt3DCard
-          maxTilt={9}
-          className="group relative h-full flex flex-col justify-between rounded-3xl bg-white p-7 border border-slate-200/85 shadow-[0_14px_30px_-16px_rgba(15,23,42,0.14),0_4px_0_0_#F1F5F9] transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-[0_26px_44px_-16px_rgba(37,99,235,0.2),0_4px_0_0_#DBEAFE]"
-        >
-          {/* Subtle diagonal light sweep clipped inside its own layer so card preserve-3d stays active */}
+        <article className="group relative h-full flex flex-col justify-between pt-6 pb-3 border-t border-slate-200/85 transition-colors duration-300">
+          {/* Crisp animated top accent rule on hover */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
-          >
-            <span className="block h-full w-full -translate-x-full bg-gradient-to-r from-transparent via-blue-50/75 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-            <span
-              style={{
-                background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
-              }}
-              className="absolute top-0 inset-x-7 h-[2.5px] rounded-full origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
-            />
-          </span>
+            style={{
+              background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
+            }}
+            className="pointer-events-none absolute -top-px left-0 right-0 h-[2px] origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
+          />
 
           <div className="relative z-10">
-            <div
-              style={{ transform: 'translateZ(20px)' }}
-              className="flex items-center justify-between"
-            >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-110 group-hover:-rotate-3">
-                <FeatureIcon iconKey={feature.iconKey} />
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-105">
+                  <FeatureIcon iconKey={feature.iconKey} />
+                </span>
+                <span className="font-display text-[11px] font-extrabold tracking-[0.18em] text-slate-500 group-hover:text-[#2563EB] transition-colors duration-200 tabular-nums">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
               </div>
-              <span className="inline-flex items-center rounded-full bg-slate-100/80 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-widest text-slate-500 border border-slate-200/70 group-hover:text-[#2563EB] group-hover:scale-105 transition-all duration-200 tabular-nums">
-                {String(index + 1).padStart(2, '0')}
-              </span>
             </div>
 
-            <div style={{ transform: 'translateZ(14px)' }} className="mt-6">
-              <h3 className="font-display text-[18px] font-bold tracking-[-0.015em] text-[#0F172A] group-hover:text-[#2563EB] transition-colors duration-200">
+            <div className="mt-4">
+              <h3 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[#0F172A] group-hover:text-[#2563EB] transition-colors duration-200">
                 {feature.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+              <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[#475569]">
                 {feature.description}
               </p>
             </div>
           </div>
-        </Tilt3DCard>
+        </article>
       </div>
     </div>
   );
@@ -162,9 +152,13 @@ export function FeaturesView({
   const renderTrackChip = (name: string) => (
     <span
       key={name}
-      className="inline-flex items-center rounded-xl bg-[#FBFAFE] border border-slate-200/85 px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5]"
+      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F172A] transition-colors duration-200 hover:text-[#4F46E5]"
     >
-      {name}
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 rounded-full bg-[#2563EB]/70"
+      />
+      <span>{name}</span>
     </span>
   );
 
@@ -284,8 +278,8 @@ export function FeaturesView({
           </div>
         </div>
 
-        {/* 3x2 Numbered Interactive 3D Tilt Feature Cards — Each Card Scroll-Scrubs Independently */}
-        <div className="mt-8 lg:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 [perspective:1200px]">
+        {/* Editorial 3x2 Feature Highlights — Clean Typography with Scroll-Scrubbed Reveal */}
+        <div className="mt-10 lg:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
           {FEATURES_LIST.map((feature, index) => (
             <FeatureCardItem
               key={feature.id}
@@ -296,9 +290,9 @@ export function FeaturesView({
           ))}
         </div>
 
-        {/* Clean White Academic Coverage Showcase — Every Spec & Branch Group Scroll-Scrubs Independently */}
-        <div className="mt-12 rounded-[32px] bg-white border border-slate-200/85 shadow-[0_18px_40px_-18px_rgba(15,23,42,0.14),0_4px_0_0_#F1F5F9] p-7 sm:p-10 text-[#0F172A]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pb-8">
+        {/* Open Editorial Academic Coverage Section — Zero Card Boxes */}
+        <div className="mt-14 pt-10 border-t border-slate-200/85 text-[#0F172A]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 pb-9">
             {PLATFORM_SPECS.map((spec, idx) => (
               <ScrollReveal
                 key={spec.label}
@@ -308,11 +302,11 @@ export function FeaturesView({
                 enabled={launchReady}
                 className="h-full"
               >
-                <div className="group nb-card-sheen h-full rounded-2xl bg-[#FBFAFE] border border-slate-200/80 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200">
-                  <p className="relative z-10 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <div className="group h-full border-l-2 border-slate-200/90 pl-4 transition-colors duration-200 hover:border-[#2563EB]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
                     {spec.label}
                   </p>
-                  <p className="relative z-10 mt-1.5 font-display text-[15px] font-bold text-[#0F172A] transition-colors duration-200 group-hover:text-[#4F46E5] tabular-nums">
+                  <p className="mt-1 font-display text-[17px] font-bold text-[#0F172A] transition-colors duration-200 group-hover:text-[#4F46E5] tabular-nums">
                     {spec.value}
                   </p>
                 </div>
@@ -336,10 +330,10 @@ export function FeaturesView({
               enabled={launchReady}
               className="lg:col-span-4"
             >
-              <h3 className="font-display text-sm font-bold text-[#0F172A] uppercase tracking-wider">
+              <h3 className="font-display text-xs font-bold text-slate-500 uppercase tracking-[0.16em]">
                 1st Year Groups (Sem 1–2)
               </h3>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-2.5">
                 {FIRST_YEAR_GROUPS.map(renderTrackChip)}
               </div>
             </ScrollReveal>
@@ -351,10 +345,10 @@ export function FeaturesView({
               enabled={launchReady}
               className="lg:col-span-8"
             >
-              <h3 className="font-display text-sm font-bold text-[#0F172A] uppercase tracking-wider">
+              <h3 className="font-display text-xs font-bold text-slate-500 uppercase tracking-[0.16em]">
                 2nd–4th Year Engineering Branches (Sem 3–8)
               </h3>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-2.5">
                 {ENGINEERING_BRANCHES.map(renderTrackChip)}
               </div>
             </ScrollReveal>
