@@ -432,7 +432,7 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
               enabled={launchReady}
               className="mt-5"
             >
-              <p className="text-base sm:text-lg leading-relaxed text-[#475569]">
+              <p className="text-base sm:text-lg leading-relaxed text-[#334155]">
                 NoteBase is a simple, student-friendly study platform created by{' '}
                 <ScatterHeadline
                   as="strong"
@@ -450,93 +450,95 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
               </p>
             </ScrollReveal>
 
-            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-0 w-full">
-              <ScrollReveal
-                direction="right"
-                distance={38}
-                delay={0.05}
-                enabled={launchReady}
-                className="sm:pr-6 sm:border-r sm:border-slate-200/80"
-              >
-                <div className="group flex items-start gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                    <Target className="h-5 w-5 stroke-[2]" />
+            {/* Unified Frosted Pillars + Creator Attribution Panel — High Contrast & Zero Clunky Boxes */}
+            <div className="mt-8 w-full rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_18px_45px_-22px_rgba(15,23,42,0.14)] overflow-hidden divide-y divide-slate-200/80">
+              <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+                <ScrollReveal
+                  direction="right"
+                  distance={38}
+                  delay={0.05}
+                  enabled={launchReady}
+                  className="p-5 sm:p-6"
+                >
+                  <div className="group flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                      <Target className="h-5 w-5 stroke-[2]" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-[15px] font-bold text-[#0F172A]">
+                        Made for Engineering Students
+                      </h3>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-[#334155]">
+                        Organized academic resources across 4 years and 7 engineering
+                        branches, covering every semester.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[#0F172A]">
-                      Made for Engineering Students
-                    </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-                      Organized academic resources across 4 years and 7 engineering
-                      branches, covering every semester.
-                    </p>
+                </ScrollReveal>
+
+                <ScrollReveal
+                  direction="left"
+                  distance={38}
+                  delay={0.1}
+                  enabled={launchReady}
+                  className="p-5 sm:p-6"
+                >
+                  <div className="group flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                      <Users className="h-5 w-5 stroke-[2]" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-[15px] font-bold text-[#0F172A]">
+                        Free &amp; Student Friendly
+                      </h3>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-[#334155]">
+                        A simple learning experience without unnecessary barriers.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </ScrollReveal>
+                </ScrollReveal>
+              </div>
 
               <ScrollReveal
-                direction="left"
-                distance={38}
-                delay={0.1}
+                direction="scale"
+                distance={32}
+                delay={0.07}
                 enabled={launchReady}
-                className="sm:pl-6"
+                className="p-5 sm:p-6"
               >
-                <div className="group flex items-start gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                    <Users className="h-5 w-5 stroke-[2]" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[#0F172A]">
-                      Free &amp; Student Friendly
-                    </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-                      A simple learning experience without unnecessary barriers.
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+                    <Code2 className="h-5 w-5" />
+                  </span>
+                  <div className="flex-1">
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                      Created By
                     </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <p className="font-display text-base font-bold text-[#0F172A]">
+                        {NOTEBASE_CONFIG.creatorName}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={`tel:+91${NOTEBASE_CONFIG.contactPhone}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFF6FF] border border-slate-200/80 px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:border-indigo-200 hover:text-[#4F46E5] transition-colors tabular-nums"
+                        >
+                          <Phone className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                          <span>{NOTEBASE_CONFIG.contactPhone}</span>
+                        </a>
+                        <a
+                          href={`mailto:${NOTEBASE_CONFIG.contactEmail}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFF6FF] border border-slate-200/80 px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:border-indigo-200 hover:text-[#4F46E5] transition-colors break-all"
+                        >
+                          <Mail className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                          <span>{NOTEBASE_CONFIG.contactEmail}</span>
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </ScrollReveal>
             </div>
-
-            {/* Clean Card-Free Editorial Creator Attribution */}
-            <ScrollReveal
-              direction="scale"
-              distance={40}
-              delay={0.07}
-              enabled={launchReady}
-              className="mt-8 w-full"
-            >
-              <div className="w-full border-t border-slate-200/85 pt-6">
-                <div className="flex items-start gap-3.5">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#2563EB]">
-                    <Code2 className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                      Created By
-                    </p>
-                    <p className="mt-1 font-display text-[17px] font-bold text-[#0F172A]">
-                      {NOTEBASE_CONFIG.creatorName}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] font-semibold text-[#475569]">
-                      <a
-                        href={`tel:+91${NOTEBASE_CONFIG.contactPhone}`}
-                        className="inline-flex items-center gap-1.5 text-[#0F172A] hover:text-[#2563EB] transition-colors tabular-nums"
-                      >
-                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-                        <span>{NOTEBASE_CONFIG.contactPhone}</span>
-                      </a>
-                      <a
-                        href={`mailto:${NOTEBASE_CONFIG.contactEmail}`}
-                        className="inline-flex items-center gap-1.5 text-[#0F172A] hover:text-[#2563EB] transition-colors break-all"
-                      >
-                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-                        <span>{NOTEBASE_CONFIG.contactEmail}</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
           </div>
 
           {/* Right Concentric Rings + Orbiting Study Cards + 3D NoteBase Logo — Continuously Scroll-Scrubbed */}
@@ -635,14 +637,17 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
           </div>
         </div>
 
-        {/* Bottom 4-Column Open Editorial Highlight Strip — Zero Card Boxes */}
-        <div className="mt-14 border-t border-slate-200/85 pt-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-6">
+        {/* Bottom 4-Column Frosted Architectural Strip — Crisp & Clearly Readable */}
+        <div className="mt-12 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_18px_45px_-22px_rgba(15,23,42,0.14)] overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {BOTTOM_VALUES.map(({ title, subtitle, icon: Icon }, idx) => {
               const dividerClasses = [
-                idx % 2 === 1 ? 'sm:border-l sm:border-slate-200/80 sm:pl-6' : '',
-                idx > 0 ? 'lg:border-l lg:border-slate-200/80 lg:pl-6' : '',
-                'lg:pr-6',
+                'border-slate-200/80',
+                idx < 3 ? 'border-b' : '',
+                idx < 2 ? 'sm:border-b' : 'sm:border-b-0',
+                idx % 2 === 0 ? 'sm:border-r' : 'sm:border-r-0',
+                'lg:border-b-0',
+                idx < 3 ? 'lg:border-r' : 'lg:border-r-0',
               ]
                 .filter(Boolean)
                 .join(' ');
@@ -657,15 +662,15 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
                   enabled={launchReady}
                   className={dividerClasses}
                 >
-                  <div className="group flex items-start gap-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-105">
+                  <div className="group h-full flex items-start gap-3.5 p-6 transition-colors duration-200 hover:bg-indigo-50/60">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-105">
                       <Icon className="h-5 w-5 stroke-[2]" />
                     </div>
                     <div>
                       <h3 className="font-display text-[15px] font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors duration-200">
                         {title}
                       </h3>
-                      <p className="mt-1 text-[13px] leading-relaxed text-[#475569]">
+                      <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">
                         {subtitle}
                       </p>
                     </div>
