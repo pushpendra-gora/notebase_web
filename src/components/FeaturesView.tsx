@@ -197,10 +197,10 @@ export function FeaturesView({
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
         {/* Editorial Split Header: Every Text Block & 3D Sculpted Icon Continuously Scroll-Scrubbed */}
-        <div className="mx-auto flex max-w-[960px] flex-col lg:flex-row items-center justify-center gap-5 sm:gap-7 lg:gap-10 xl:gap-12">
-          <div className="w-full max-w-[530px] text-center lg:text-left">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+          <div className="lg:col-span-7 w-full max-w-2xl mx-auto lg:mx-0 text-center lg:text-left">
             <ScrollReveal
               direction="down"
               distance={30}
@@ -256,28 +256,30 @@ export function FeaturesView({
           </div>
 
           {/* Sculpted 3D NoteBase Line Logo (18 flying pieces) + 3D "Note Base" Wordmark */}
-          <div ref={iconStageRef} className="shrink-0 flex flex-col items-center justify-center">
-            {showIconStage ? (
-              <NoteBaseIcon3D
-                launchReady={launchReady}
-                scrollScrub
-                className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]"
-              />
-            ) : (
-              <div className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]" />
-            )}
-            <div className="-mt-3 sm:-mt-4 w-[215px] sm:w-[250px] lg:w-[280px] overflow-visible">
-              <Text3D
-                text="Note Base"
-                align="center"
-                headingLevel="h2"
-                launchReady={launchReady}
-                scatterLetters
-                scrollScrub
-                playIntroOnMount
-                eager={eagerLoad}
-                stageClassName="h-[34px] sm:h-[40px] lg:h-[46px]"
-              />
+          <div ref={iconStageRef} className="lg:col-span-5 shrink-0 flex flex-col items-center lg:items-end justify-center">
+            <div className="flex flex-col items-center">
+              {showIconStage ? (
+                <NoteBaseIcon3D
+                  launchReady={launchReady}
+                  scrollScrub
+                  className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]"
+                />
+              ) : (
+                <div className="h-[210px] w-[210px] sm:h-[245px] sm:w-[245px] lg:h-[280px] lg:w-[280px]" />
+              )}
+              <div className="-mt-3 sm:-mt-4 w-[215px] sm:w-[250px] lg:w-[280px] overflow-visible">
+                <Text3D
+                  text="Note Base"
+                  align="center"
+                  headingLevel="h2"
+                  launchReady={launchReady}
+                  scatterLetters
+                  scrollScrub
+                  playIntroOnMount
+                  eager={eagerLoad}
+                  stageClassName="h-[34px] sm:h-[40px] lg:h-[46px]"
+                />
+              </div>
             </div>
           </div>
         </div>

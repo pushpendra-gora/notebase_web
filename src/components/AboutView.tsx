@@ -397,8 +397,8 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center lg:items-start gap-12 lg:gap-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-12">
           {/* Left Story — Every Part Scroll-Scrubs Independently */}
           <div className="lg:col-span-6 flex flex-col items-start text-left">
             <ScrollReveal
@@ -542,7 +542,7 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
           {/* Right Concentric Rings + Orbiting Study Cards + 3D NoteBase Logo — Continuously Scroll-Scrubbed */}
           <div
             ref={orbitStageRef}
-            className="lg:col-span-6 flex flex-col items-center justify-center lg:pt-6"
+            className="lg:col-span-6 flex flex-col items-center lg:items-end justify-center"
           >
             <div
               ref={wheelRef}

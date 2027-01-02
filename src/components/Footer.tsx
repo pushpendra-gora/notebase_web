@@ -58,7 +58,7 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
         className="h-px w-full bg-gradient-to-r from-transparent via-indigo-200/80 to-transparent"
       />
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-12 pb-8 sm:pt-14 sm:pb-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12 pt-12 pb-8 sm:pt-14 sm:pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-9 lg:gap-10">
           {/* Column 1: Brand, Mission & Direct Email */}
           <ScrollReveal
@@ -87,7 +87,7 @@ export function Footer({ activePage, onNavigate, onOpenDownload, onOpenAdmin }: 
               </div>
             </button>
 
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#475569]">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#475569]">
               A dedicated learning companion for Government Engineering College Barmer
               (gecbmr) students — offering Notes, PYQs, Lab Manuals, and Lectures across
               4 years, 8 semesters, and 7 branches.

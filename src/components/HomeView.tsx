@@ -124,10 +124,10 @@ export function HomeView({
 
       {/* Primary Hero Section — Every Sub-Part Is Continuously Scroll-Scrubbed */}
       <section className="relative z-10 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-10">
             {/* Left Hero Content */}
-            <div className="relative z-20 lg:col-span-6 flex flex-col items-start text-left">
+            <div className="relative z-20 lg:col-span-7 flex flex-col items-start text-left">
               <ScrollReveal
                 direction="down"
                 distance={32}
@@ -176,7 +176,7 @@ export function HomeView({
                 delay={0.1}
                 enabled={launchReady}
                 immediate
-                className="mt-4 max-w-md"
+                className="mt-4 max-w-xl"
               >
                 <p className="text-base sm:text-[17px] leading-relaxed text-[#475569]">
                   From your first semester to your final year at GEC Barmer (gecbmr), find
@@ -232,7 +232,7 @@ export function HomeView({
               </ScrollReveal>
 
               {/* Architectural 3-Column Metric Cards — Each Metric Scrubs Independently */}
-              <div className="mt-9 w-full max-w-lg grid grid-cols-3 gap-2.5 sm:gap-3.5 tabular-nums">
+              <div className="mt-9 w-full max-w-xl grid grid-cols-3 gap-2.5 sm:gap-3.5 tabular-nums">
                 <ScrollReveal
                   direction="right"
                   distance={34}
@@ -285,7 +285,7 @@ export function HomeView({
             </div>
 
             {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing & Theme Spotlight */}
-            <div className="relative z-10 lg:col-span-6 flex justify-center lg:justify-end">
+            <div className="relative z-10 lg:col-span-5 flex justify-center lg:justify-end">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
@@ -306,7 +306,7 @@ export function HomeView({
 
       {/* Editorial 3-Step Product Showcase Band */}
       <section className="nb-live-band relative z-10 py-14 sm:py-18 lg:py-20 border-t border-slate-200/70">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <ScrollReveal

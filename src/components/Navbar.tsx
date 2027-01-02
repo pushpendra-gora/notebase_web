@@ -90,7 +90,7 @@ export function Navbar({
           : 'bg-white/85 border-slate-200/70'
       }`}
     >
-      <div className="mx-auto grid h-[66px] sm:h-[74px] max-w-6xl grid-cols-2 md:grid-cols-3 items-center px-4 sm:px-8">
+      <div className="mx-auto grid h-[66px] sm:h-[74px] max-w-7xl grid-cols-2 md:grid-cols-3 items-center px-5 sm:px-8 lg:px-10 xl:px-12">
         {/* Left: Custom Logo + Solid Black NoteBase Wordmark */}
         <div className="flex items-center justify-start">
           <motion.button
