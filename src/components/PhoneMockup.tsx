@@ -22,6 +22,8 @@ interface PhoneMockupProps {
   showSparks?: boolean;
   launchReady?: boolean;
   scrollScrub?: boolean;
+  allow3D?: boolean;
+  onReady?: () => void;
 }
 
 const DEFAULT_ROT_Y = -14;
@@ -54,6 +56,8 @@ export function PhoneMockup({
   showSparks = false,
   launchReady = true,
   scrollScrub = false,
+  allow3D = true,
+  onReady,
 }: PhoneMockupProps) {
   const [liveRequested, setLiveRequested] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -553,24 +557,69 @@ export function PhoneMockup({
                 {/* Interactive 3D Books & Graduation Cap Screen by Default (Zero Proxy Bandwidth); Live Portal Loads Only on Click */}
                 <div className="relative flex-1 w-full overflow-hidden bg-[#f3effb]">
                   {!liveRequested ? (
-                    <Suspense
-                      fallback={
-                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF]">
+                    allow3D ? (
+                      <Suspense
+                        fallback={
+                          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF]">
+                            <img
+                              src={NOTEBASE_CONFIG.logoPath}
+                              alt="NoteBase"
+                              referrerPolicy="no-referrer"
+                              className="h-14 w-14 object-contain animate-pulse"
+                            />
+                          </div>
+                        }
+                      >
+                        <StudyStack3D
+                          variant="phone"
+                          launchReady={launchReady}
+                          onLoadLive={() => setLiveRequested(true)}
+                          onReady={onReady}
+                        />
+                      </Suspense>
+                    ) : (
+                      <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#F4F0FF] via-[#FCFBFF] to-[#EEF2FF] px-3.5 pt-2.5 pb-2.5 select-none">
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-[#0F172A]">
+                            {NOTEBASE_CONFIG.appName}
+                          </span>
+                          <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#5B21B6]">
+                            Study Hub
+                          </span>
+                        </div>
+                        <div className="my-auto flex flex-col items-center justify-center gap-2.5 px-4 text-center">
                           <img
                             src={NOTEBASE_CONFIG.logoPath}
                             alt="NoteBase"
                             referrerPolicy="no-referrer"
-                            className="h-14 w-14 object-contain animate-pulse"
+                            className="h-12 w-12 object-contain"
                           />
+                          <span className="text-[11px] font-semibold text-slate-500">
+                            Notes · PYQs · Lab Manual · Lectures
+                          </span>
                         </div>
-                      }
-                    >
-                      <StudyStack3D
-                        variant="phone"
-                        launchReady={launchReady}
-                        onLoadLive={() => setLiveRequested(true)}
-                      />
-                    </Suspense>
+                        <div className="flex flex-col gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setLiveRequested(true)}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-[11px] font-semibold text-white shadow-xs cursor-pointer"
+                          >
+                            <span>Load Live App Preview</span>
+                          </button>
+                          <a
+                            href={NOTEBASE_CONFIG.webAppUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-slate-700 border border-slate-200/80"
+                          >
+                            <span>Open Full Web Portal</span>
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        </div>
+                      </div>
+                    )
                   ) : (
                     <>
                       {!loaded && (

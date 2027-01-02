@@ -28,6 +28,10 @@ interface Text3DProps {
   playIntroOnMount?: boolean;
   /** Semantic heading level for screen readers & SEO */
   headingLevel?: 'h1' | 'h2';
+  /** Mount immediately without waiting for viewport scroll intersection */
+  eager?: boolean;
+  /** Invoked once first 3D frame renders (or fallback activates) */
+  onReady?: () => void;
 }
 
 // Parse bundled geometric ExtraBold font once at module scope (zero network requests)
@@ -129,6 +133,8 @@ export function Text3D({
   scrollScrub = false,
   playIntroOnMount = false,
   headingLevel = 'h1',
+  eager = false,
+  onReady,
 }: Text3DProps) {
   const HeadingTag = headingLevel;
   const outerRef = useRef<HTMLDivElement>(null);
@@ -138,6 +144,9 @@ export function Text3D({
   const [isDragging, setIsDragging] = useState(false);
   const [webglFallback, setWebglFallback] = useState(false);
   const nearViewport = useNearViewport(outerRef, '500px 0px');
+  const stageActive = eager || nearViewport;
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const launchReadyRef = useRef(launchReady);
   const prevLaunchReadyRef = useRef(launchReady);
 
@@ -200,8 +209,18 @@ export function Text3D({
   const linesKey = lines ? lines.join('\n') : text;
 
   useEffect(() => {
+    if (webglFallback) {
+      onReadyRef.current?.();
+      return;
+    }
     const mount = mountRef.current;
-    if (!mount || webglFallback || !nearViewport) return;
+    if (!mount || !stageActive) return;
+    let notifiedReady = false;
+    const notifyReadyOnce = () => {
+      if (notifiedReady) return;
+      notifiedReady = true;
+      onReadyRef.current?.();
+    };
 
     const isSoftwareGl = detectSoftwareGl();
     const resolvedLines = linesKey.split('\n').filter((l) => l.length > 0);
@@ -216,6 +235,7 @@ export function Text3D({
         powerPreference: 'high-performance',
       });
     } catch {
+      notifyReadyOnce();
       setWebglFallback(true);
       return;
     }
@@ -802,6 +822,7 @@ export function Text3D({
 
         pivotGroup.rotation.set(st.curX, st.curY, st.curZ, 'YXZ');
         renderer.render(scene, camera);
+        notifyReadyOnce();
 
         const done = () => {
           if (disposed) return;
@@ -862,7 +883,7 @@ export function Text3D({
       st.triggerScatter = () => {};
       st.applyScrollScrub = () => {};
     };
-  }, [linesKey, align, scatterLetters, scrollScrub, playIntroOnMount, webglFallback, nearViewport]);
+  }, [linesKey, align, scatterLetters, scrollScrub, playIntroOnMount, webglFallback, stageActive]);
 
   useScrollScrubRef(
     outerRef,

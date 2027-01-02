@@ -602,6 +602,7 @@ interface StudyStack3DProps {
   variant?: 'standalone' | 'phone';
   onLoadLive?: () => void;
   onBack?: () => void;
+  onReady?: () => void;
 }
 
 export function StudyStack3D({
@@ -610,6 +611,7 @@ export function StudyStack3D({
   variant = 'standalone',
   onLoadLive,
   onBack,
+  onReady,
 }: StudyStack3DProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const fadeWrapRef = useRef<HTMLDivElement>(null);
@@ -618,6 +620,8 @@ export function StudyStack3D({
   const [hoveredPiece, setHoveredPiece] = useState<PieceId | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [webglFallback, setWebglFallback] = useState(false);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const launchReadyRef = useRef(launchReady);
   const prevLaunchReadyRef = useRef(launchReady);
@@ -684,8 +688,18 @@ export function StudyStack3D({
   const lastHoverCheckRef = useRef(0);
 
   useEffect(() => {
+    if (webglFallback) {
+      onReadyRef.current?.();
+      return;
+    }
     const mount = mountRef.current;
-    if (!mount || webglFallback) return;
+    if (!mount) return;
+    let notifiedReady = false;
+    const notifyReadyOnce = () => {
+      if (notifiedReady) return;
+      notifiedReady = true;
+      onReadyRef.current?.();
+    };
 
     const isSoftwareGl = detectSoftwareGl();
 
@@ -699,6 +713,7 @@ export function StudyStack3D({
         powerPreference: 'high-performance',
       });
     } catch {
+      notifyReadyOnce();
       setWebglFallback(true);
       return;
     }
@@ -1727,6 +1742,7 @@ export function StudyStack3D({
         }
 
         renderer.render(scene, camera);
+        notifyReadyOnce();
 
         const done = () => {
           if (disposed) return;

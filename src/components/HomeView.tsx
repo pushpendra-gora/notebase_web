@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -20,6 +21,7 @@ interface HomeViewProps {
   onOpenAndroidDownload: () => void;
   onOpenWindowsDownload: () => void;
   onOpenPortals: () => void;
+  onFirstPageLoaded?: () => void;
 }
 
 const WORKFLOW_STEPS = [
@@ -52,7 +54,51 @@ export function HomeView({
   onOpenAndroidDownload,
   onOpenWindowsDownload,
   onOpenPortals,
+  onFirstPageLoaded,
 }: HomeViewProps) {
+  const [mobile3DReady, setMobile3DReady] = useState(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 1024,
+  );
+  const [text3DReady, setText3DReady] = useState(false);
+  const [phone3DReady, setPhone3DReady] = useState(false);
+  const firstPageNotifiedRef = useRef(false);
+  const onFirstPageLoadedRef = useRef(onFirstPageLoaded);
+  onFirstPageLoadedRef.current = onFirstPageLoaded;
+
+  const handleText3DReady = useCallback(() => setText3DReady(true), []);
+  const handlePhone3DReady = useCallback(() => setPhone3DReady(true), []);
+
+  // On Mobile (< 1024px stacked layout), load written Hero content FIRST, then mount Phone 3D smoothly
+  useEffect(() => {
+    if (!launchReady || mobile3DReady) return;
+    let raf1 = 0;
+    let timer = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        setMobile3DReady(true);
+      }, 320);
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.clearTimeout(timer);
+    };
+  }, [launchReady, mobile3DReady]);
+
+  // Signal parent as soon as the full 1st page (text + 3D) finishes loading so lower sections start automatically
+  useEffect(() => {
+    if (!launchReady || firstPageNotifiedRef.current) return;
+    if (text3DReady && phone3DReady) {
+      firstPageNotifiedRef.current = true;
+      onFirstPageLoadedRef.current?.();
+      return;
+    }
+    const fallbackTimer = window.setTimeout(() => {
+      if (firstPageNotifiedRef.current) return;
+      firstPageNotifiedRef.current = true;
+      onFirstPageLoadedRef.current?.();
+    }, 1500);
+    return () => window.clearTimeout(fallbackTimer);
+  }, [launchReady, text3DReady, phone3DReady]);
 
   return (
     <div className="relative overflow-x-clip">
@@ -107,6 +153,8 @@ export function HomeView({
                   launchReady={launchReady}
                   scatterLetters
                   scrollScrub
+                  eager
+                  onReady={handleText3DReady}
                   stageClassName="h-[74px] sm:h-[92px] lg:h-[104px]"
                 />
               </div>
@@ -245,7 +293,12 @@ export function HomeView({
                   background: 'radial-gradient(circle, var(--nb-aura-1) 0%, transparent 70%)',
                 }}
               />
-              <PhoneMockup launchReady={launchReady} scrollScrub />
+              <PhoneMockup
+                launchReady={launchReady}
+                scrollScrub
+                allow3D={mobile3DReady}
+                onReady={handlePhone3DReady}
+              />
             </div>
           </div>
         </div>

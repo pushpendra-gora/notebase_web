@@ -6,6 +6,7 @@
 import { Component, ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { DownloadModal } from './components/DownloadModal';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { LaunchSplash } from './components/LaunchSplash';
@@ -18,18 +19,21 @@ function DeferredSection({
   id,
   className,
   minHeightClass = 'min-h-[480px]',
+  eager = false,
   children,
 }: {
   id: string;
   className: string;
   minHeightClass?: string;
+  eager?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useNearViewport(ref, '300px 0px');
+  const shouldMount = eager || near;
   return (
     <div id={id} ref={ref} className={className}>
-      {near ? (
+      {shouldMount ? (
         <Suspense fallback={<div className={minHeightClass} />}>{children}</Suspense>
       ) : (
         <div className={minHeightClass} />
@@ -43,9 +47,6 @@ const FeaturesView = lazy(() =>
 );
 const AboutView = lazy(() =>
   import('./components/AboutView').then((mod) => ({ default: mod.AboutView })),
-);
-const DownloadModal = lazy(() =>
-  import('./components/DownloadModal').then((mod) => ({ default: mod.DownloadModal })),
 );
 const PortalLinksModal = lazy(() =>
   import('./components/PortalLinksModal').then((mod) => ({ default: mod.PortalLinksModal })),
@@ -108,13 +109,15 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageId>(() => readHashPage());
   const [scrollSection, setScrollSection] = useState<PageId>('home');
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
-  const [downloadModalLoaded, setDownloadModalLoaded] = useState(false);
   const [downloadTarget, setDownloadTarget] = useState<DownloadModalTarget>('android');
   const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [portalModalLoaded, setPortalModalLoaded] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [adminModalLoaded, setAdminModalLoaded] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [firstPageLoaded, setFirstPageLoaded] = useState(false);
+  const [featuresLoadReady, setFeaturesLoadReady] = useState(false);
+  const [aboutLoadReady, setAboutLoadReady] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const launchReady = !showSplash;
 
@@ -122,9 +125,12 @@ export default function App() {
     setShowSplash(false);
   }, []);
 
+  const handleFirstPageLoaded = useCallback(() => {
+    setFirstPageLoaded(true);
+  }, []);
+
   const openDownloadModal = useCallback((target: DownloadModalTarget = 'android') => {
     setDownloadTarget(target);
-    setDownloadModalLoaded(true);
     setDownloadModalOpen(true);
   }, []);
 
@@ -236,15 +242,38 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [activePage, launchReady]);
 
-  // Quietly prefetch route chunks after initial hero reveal so page switches are instant
+  // As soon as 1st page finishes loading (Desktop: full 1st page; Mobile: text + mobile 3D),
+  // automatically start loading Features & About below without waiting for scroll
   useEffect(() => {
     if (!launchReady) return;
-    const prefetchTimer = window.setTimeout(() => {
+
+    let t1 = 0;
+    let t2 = 0;
+    let fallbackTimer = 0;
+
+    const startBelowSections = () => {
       void import('./components/FeaturesView');
       void import('./components/AboutView');
-    }, 1500);
-    return () => window.clearTimeout(prefetchTimer);
-  }, [launchReady]);
+      void import('./components/PortalLinksModal');
+      void import('./components/AdminModal');
+      t1 = window.setTimeout(() => setFeaturesLoadReady(true), 40);
+      t2 = window.setTimeout(() => setAboutLoadReady(true), 240);
+    };
+
+    if (firstPageLoaded) {
+      startBelowSections();
+    } else {
+      fallbackTimer = window.setTimeout(() => {
+        setFirstPageLoaded(true);
+      }, 2200);
+    }
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [launchReady, firstPageLoaded]);
 
   useEffect(() => {
     const onScrollTopToggle = () => {
@@ -304,6 +333,7 @@ export default function App() {
                     onOpenAndroidDownload={() => openDownloadModal('android')}
                     onOpenWindowsDownload={() => openDownloadModal('windows')}
                     onOpenPortals={openPortalModal}
+                    onFirstPageLoaded={handleFirstPageLoaded}
                   />
                 </div>
 
@@ -313,16 +343,26 @@ export default function App() {
                       id="home-features"
                       className="border-t border-slate-200/75 bg-transparent"
                       minHeightClass="min-h-[680px]"
+                      eager={featuresLoadReady}
                     >
-                      <FeaturesView launchReady={launchReady} asSection />
+                      <FeaturesView
+                        launchReady={launchReady}
+                        eagerLoad={featuresLoadReady}
+                        asSection
+                      />
                     </DeferredSection>
 
                     <DeferredSection
                       id="home-about"
                       className="border-t border-slate-200/75 bg-transparent"
                       minHeightClass="min-h-[680px]"
+                      eager={aboutLoadReady}
                     >
-                      <AboutView launchReady={launchReady} asSection />
+                      <AboutView
+                        launchReady={launchReady}
+                        eagerLoad={aboutLoadReady}
+                        asSection
+                      />
                     </DeferredSection>
                   </>
                 )}
@@ -352,15 +392,11 @@ export default function App() {
         onOpenAdmin={openAdminModal}
       />
 
-      {downloadModalLoaded && (
-        <Suspense fallback={null}>
-          <DownloadModal
-            open={downloadModalOpen}
-            target={downloadTarget}
-            onClose={() => setDownloadModalOpen(false)}
-          />
-        </Suspense>
-      )}
+      <DownloadModal
+        open={downloadModalOpen}
+        target={downloadTarget}
+        onClose={() => setDownloadModalOpen(false)}
+      />
 
       {portalModalLoaded && (
         <Suspense fallback={null}>

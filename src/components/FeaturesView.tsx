@@ -24,6 +24,7 @@ import { Tilt3DCard } from './Tilt3DCard';
 interface FeaturesViewProps {
   launchReady?: boolean;
   asSection?: boolean;
+  eagerLoad?: boolean;
 }
 
 function FeatureIcon({ iconKey }: { iconKey: FeatureItem['iconKey'] }) {
@@ -150,11 +151,13 @@ function FeatureCardItem({
 export function FeaturesView({
   launchReady = true,
   asSection = false,
+  eagerLoad = false,
 }: FeaturesViewProps) {
   const dividerRef = useRef<HTMLDivElement>(null);
   const dividerLineRef = useRef<HTMLDivElement>(null);
   const iconStageRef = useRef<HTMLDivElement>(null);
   const iconNearViewport = useNearViewport(iconStageRef, '500px 0px');
+  const showIconStage = eagerLoad || iconNearViewport;
 
   const renderTrackChip = (name: string) => (
     <span
@@ -254,7 +257,7 @@ export function FeaturesView({
 
           {/* Sculpted 3D NoteBase Line Logo (18 flying pieces) + 3D "Note Base" Wordmark */}
           <div ref={iconStageRef} className="shrink-0 flex flex-col items-center justify-center">
-            {iconNearViewport ? (
+            {showIconStage ? (
               <NoteBaseIcon3D
                 launchReady={launchReady}
                 scrollScrub
@@ -272,6 +275,7 @@ export function FeaturesView({
                 scatterLetters
                 scrollScrub
                 playIntroOnMount
+                eager={eagerLoad}
                 stageClassName="h-[34px] sm:h-[40px] lg:h-[46px]"
               />
             </div>

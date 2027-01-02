@@ -133,12 +133,12 @@ export function DownloadModal({
     let started = false;
     if (option.isApk && option.apkTarget) {
       setProgress(55);
-      const latestManifest = await refresh();
+      const latestManifest = manifest ?? (await refresh());
       if (!isCurrentRequest()) return;
       setProgress(80);
       started = await triggerDirectApkDownload(
         option.apkTarget,
-        latestManifest ?? manifest,
+        latestManifest,
       );
     } else {
       setProgress(75);

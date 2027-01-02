@@ -17,7 +17,7 @@ interface Button3DProps {
   backLabel?: string;
 }
 
-const DRAG_THRESHOLD_PX = 6;
+const DRAG_THRESHOLD_PX = 12;
 const EXTRUSION_SLICES = [6, 3, 0, -3, -6];
 
 export function Button3D({
@@ -51,6 +51,7 @@ export function Button3D({
     startY: number;
     prevX: number;
     prevY: number;
+    startTime: number;
   }>({
     active: false,
     dragged: false,
@@ -58,6 +59,7 @@ export function Button3D({
     startY: 0,
     prevX: 0,
     prevY: 0,
+    startTime: 0,
   });
 
   const returnAnimsRef = useRef<Array<{ stop: () => void }>>([]);
@@ -202,6 +204,7 @@ export function Button3D({
       startY: e.clientY,
       prevX: e.clientX,
       prevY: e.clientY,
+      startTime: performance.now(),
     };
   };
 
@@ -245,7 +248,9 @@ export function Button3D({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
 
-    const wasDragged = st.dragged;
+    const totalDist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
+    const elapsedMs = performance.now() - st.startTime;
+    const wasDragged = st.dragged && !(elapsedMs < 240 && totalDist < 18);
     st.active = false;
     st.dragged = false;
     setIsDragging(false);

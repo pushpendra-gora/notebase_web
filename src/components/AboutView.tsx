@@ -89,12 +89,15 @@ const BOTTOM_VALUES = [
 function AboutMedallionStage({
   launchReady,
   medallionWrapRef,
+  eager = false,
 }: {
   launchReady: boolean;
   medallionWrapRef: RefObject<HTMLDivElement | null>;
+  eager?: boolean;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const nearViewport = useNearViewport(stageRef, '500px 0px');
+  const shouldRender = eager || nearViewport;
 
   return (
     <div ref={stageRef} className="relative z-20 flex items-center justify-center [transform:translateZ(28px)]">
@@ -102,7 +105,7 @@ function AboutMedallionStage({
         ref={medallionWrapRef}
         className="opacity-0 will-change-transform"
       >
-        {nearViewport ? (
+        {shouldRender ? (
           <Logo3DMedallion
             launchReady={launchReady}
             className="h-[132px] w-[132px] sm:h-[204px] sm:w-[204px]"
@@ -118,9 +121,10 @@ function AboutMedallionStage({
 interface AboutViewProps {
   launchReady?: boolean;
   asSection?: boolean;
+  eagerLoad?: boolean;
 }
 
-export function AboutView({ launchReady = true, asSection = false }: AboutViewProps) {
+export function AboutView({ launchReady = true, asSection = false, eagerLoad = false }: AboutViewProps) {
   const orbitStageRef = useRef<HTMLDivElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   const tiltLayerRef = useRef<HTMLDivElement>(null);
@@ -601,7 +605,7 @@ export function AboutView({ launchReady = true, asSection = false }: AboutViewPr
                 </div>
 
                 {/* Center Real Rotatable 3D WebGL NoteBase Logo Medallion */}
-                <AboutMedallionStage launchReady={launchReady} medallionWrapRef={medallionWrapRef} />
+                <AboutMedallionStage launchReady={launchReady} medallionWrapRef={medallionWrapRef} eager={eagerLoad} />
 
                 {/* 4 Clean White Orbiting Cards Precisely Centered on the Outer Orbit Ring */}
                 {ORBIT_CARDS.map(({ label, icon: Icon }, idx) => (
