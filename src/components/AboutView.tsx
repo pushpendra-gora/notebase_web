@@ -80,8 +80,8 @@ const BOTTOM_VALUES = [
     icon: Zap,
   },
   {
-    title: 'Made by Pushpendra Gora',
-    subtitle: 'Thoughtfully built for everyday student needs',
+    title: 'Built for GEC Barmer',
+    subtitle: 'Thoughtfully crafted for daily semester study needs',
     icon: Heart,
   },
 ] as const;
@@ -433,11 +433,8 @@ export function AboutView({ launchReady = true, asSection = false, eagerLoad = f
               className="mt-5"
             >
               <p className="text-base sm:text-lg leading-relaxed text-[#334155]">
-                NoteBase is a simple, student-friendly study platform created by{' '}
-                <strong className="font-semibold text-[#0F172A]">
-                  {NOTEBASE_CONFIG.creatorName}
-                </strong>{' '}
-                for engineering students of Government Engineering College Barmer (GEC
+                NoteBase is a simple, student-friendly study platform built for
+                engineering students of Government Engineering College Barmer (GEC
                 Barmer / gecbmr). It brings handwritten notes, previous year question
                 papers, lab manuals, and helpful video lectures together for every semester
                 — completely free, offline-ready, and ad-free.
