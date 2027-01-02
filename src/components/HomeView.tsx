@@ -122,21 +122,21 @@ export function HomeView({
         }}
       />
 
-      {/* Primary Hero Section — Every Sub-Part Is Continuously Scroll-Scrubbed */}
-      <section className="relative z-10 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
+      {/* Primary Hero Section — Redesigned Split Launch Stage + Frosted Action Dock */}
+      <section className="relative z-10 pt-7 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-18">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
             {/* Left Hero Content */}
             <div className="relative z-20 lg:col-span-7 flex flex-col items-start text-left">
               <ScrollReveal
                 direction="down"
-                distance={32}
-                delay={0.04}
+                distance={24}
+                delay={0.03}
                 enabled={launchReady}
                 immediate
-                className="mb-2"
+                className="mb-3"
               >
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-[0.11em] sm:tracking-[0.16em] text-[#4F46E5] border border-slate-200/80 shadow-xs whitespace-nowrap">
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md px-3 sm:px-4 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-[0.11em] sm:tracking-[0.16em] text-[#4F46E5] border border-slate-200/85 shadow-xs whitespace-nowrap">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="nb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#6366F1]" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4F46E5]" />
@@ -155,117 +155,127 @@ export function HomeView({
                   scrollScrub
                   eager
                   onReady={handleText3DReady}
-                  stageClassName="h-[74px] sm:h-[92px] lg:h-[104px]"
+                  stageClassName="h-[72px] sm:h-[90px] lg:h-[104px]"
                 />
               </div>
 
               <ScatterHeadline
-                as="p"
-                segments={[{ text: 'Your Academic World, Connected' }]}
+                as="h1"
+                segments={[
+                  { text: 'Your Academic World, ' },
+                  { text: 'Connected.', className: 'text-[#4F46E5]' },
+                ]}
                 intensity="section"
                 delay={0.05}
                 enabled={launchReady}
                 immediate
-                wrapperClassName="mt-4"
-                className="font-display text-2xl sm:text-[30px] font-bold tracking-[-0.02em] text-[#334155]"
+                wrapperClassName="mt-3 sm:mt-4"
+                className="font-display text-2xl sm:text-[32px] lg:text-[34px] font-extrabold tracking-[-0.025em] leading-[1.18] text-[#0F172A]"
               />
 
               <ScrollReveal
                 direction="right"
-                distance={38}
-                delay={0.1}
+                distance={32}
+                delay={0.09}
                 enabled={launchReady}
                 immediate
-                className="mt-4 max-w-xl"
+                className="mt-3.5 max-w-xl"
               >
-                <p className="text-base sm:text-[17px] leading-relaxed text-[#334155]">
-                  From your first semester to your final year at GEC Barmer (gecbmr), find
-                  all your academic resources in one place. No login, no hassle — just
-                  learning.
+                <p className="text-[15.5px] sm:text-[17px] leading-[1.68] text-[#334155]">
+                  Notes, previous year papers, lab manuals, and topic-wise lectures for{' '}
+                  <strong className="font-semibold text-[#0F172A]">GEC Barmer (gecbmr)</strong> —
+                  organized by semester, 100% free, and built to work offline with zero login.
                 </p>
               </ScrollReveal>
 
-              {/* Primary 3D Download APK & Windows + Portal Links */}
-              <div className="mt-8 relative z-30 w-full sm:w-auto">
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
-                  <Button3D
-                    onClick={onOpenAndroidDownload}
-                    rounded="2xl"
-                    oscillateOnEnter
-                    oscillateDelay={0.32}
-                    launchReady={launchReady}
-                    fullWidthMobile
-                    className="px-5 py-3.5 text-sm sm:text-base"
-                  >
-                    <Smartphone className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
-                    Download for Android
-                  </Button3D>
-
-                  <Button3D
-                    onClick={onOpenWindowsDownload}
-                    rounded="2xl"
-                    oscillateOnEnter
-                    oscillateDelay={0.42}
-                    launchReady={launchReady}
-                    backLabel="NoteBase EXE"
-                    fullWidthMobile
-                    className="px-5 py-3.5 text-sm sm:text-base"
-                  >
-                    <Monitor className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
-                    Download for Windows
-                  </Button3D>
-
-                  <button
-                    type="button"
-                    onClick={onOpenPortals}
-                    className="group nb-btn-sheen inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-[#0F172A] border border-slate-200/90 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.12),0_3px_0_0_#E2E8F0] transition-all duration-200 hover:border-indigo-200 hover:bg-slate-50/90 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(79,70,229,0.18),0_3px_0_0_#CBD5E1] active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#0F172A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    Portal Links
-                  </button>
-                </div>
-              </div>
-
-              {/* Unified Frosted 3-Column Metric Bar */}
+              {/* Unified Frosted Launch Dock — Actions + Academic Snapshot Together */}
               <ScrollReveal
                 direction="up"
                 distance={24}
-                delay={0.08}
+                delay={0.11}
                 enabled={launchReady}
                 immediate
-                className="mt-9 w-full max-w-xl"
+                className="mt-7 relative z-30 w-full max-w-2xl"
               >
-                <div className="grid grid-cols-3 divide-x divide-slate-200/80 rounded-2xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] overflow-hidden tabular-nums">
-                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
-                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
-                      8 Sems
-                    </p>
-                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
-                      1st–4th Year
-                    </p>
+                <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_22px_54px_-24px_rgba(15,23,42,0.18)] overflow-hidden divide-y divide-slate-200/80">
+                  {/* Top Row: Primary Download Actions & Web Portals */}
+                  <div className="p-4 sm:p-5">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                      <Button3D
+                        onClick={onOpenAndroidDownload}
+                        rounded="2xl"
+                        oscillateOnEnter
+                        oscillateDelay={0.32}
+                        launchReady={launchReady}
+                        fullWidthMobile
+                        className="px-5 py-3.5 text-sm sm:text-[15px]"
+                      >
+                        <Smartphone className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
+                        Download for Android
+                      </Button3D>
+
+                      <Button3D
+                        onClick={onOpenWindowsDownload}
+                        rounded="2xl"
+                        oscillateOnEnter
+                        oscillateDelay={0.42}
+                        launchReady={launchReady}
+                        backLabel="NoteBase EXE"
+                        fullWidthMobile
+                        className="px-5 py-3.5 text-sm sm:text-[15px]"
+                      >
+                        <Monitor className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.2]" />
+                        Download for Windows
+                      </Button3D>
+
+                      <button
+                        type="button"
+                        onClick={onOpenPortals}
+                        className="group nb-btn-sheen inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-[#EFF6FF] px-4 py-3.5 text-sm sm:text-[15px] font-semibold text-[#0F172A] border border-slate-200/85 transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#4F46E5] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111827] focus-visible:ring-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <ExternalLink className="h-4 w-4 stroke-[2.2] text-[#2563EB] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        Portal Links
+                      </button>
+                    </div>
                   </div>
-                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
-                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
-                      7 Branches
-                    </p>
-                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
-                      + 1st Yr Groups
-                    </p>
-                  </div>
-                  <div className="group px-3 py-3 sm:px-5 sm:py-4 transition-colors duration-200 hover:bg-indigo-50/60">
-                    <p className="font-display text-[15px] sm:text-xl font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
-                      100% Free
-                    </p>
-                    <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
-                      Offline · Ad-Free
-                    </p>
+
+                  {/* Bottom Row: Sleek 3-Column Academic Spec Snapshot */}
+                  <div className="grid grid-cols-3 divide-x divide-slate-200/80 tabular-nums">
+                    <div className="group px-3.5 py-3 sm:px-5 sm:py-3.5 transition-colors duration-200 hover:bg-indigo-50/60">
+                      <p className="font-display text-[15px] sm:text-lg font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                        8 Sems
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                        1st–4th Year
+                      </p>
+                    </div>
+                    <div className="group px-3.5 py-3 sm:px-5 sm:py-3.5 transition-colors duration-200 hover:bg-indigo-50/60">
+                      <p className="font-display text-[15px] sm:text-lg font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                        7 Branches
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                        + 1st Yr Groups
+                      </p>
+                    </div>
+                    <div className="group px-3.5 py-3 sm:px-5 sm:py-3.5 transition-colors duration-200 hover:bg-indigo-50/60">
+                      <p className="font-display text-[15px] sm:text-lg font-extrabold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors">
+                        100% Free
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] sm:text-xs font-medium text-slate-500">
+                        Offline · Ad-Free
+                      </p>
+                    </div>
                   </div>
                 </div>
               </ScrollReveal>
             </div>
 
-            {/* Right Interactive 3D Pixel Phone with Continuous Scroll-Scrubbing & Theme Spotlight */}
+            {/* Right Interactive 3D Pixel Phone on Framed Radial Stage */}
             <div className="relative z-10 lg:col-span-5 flex justify-center lg:justify-end">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto h-[340px] w-[340px] sm:h-[430px] sm:w-[430px] rounded-full border border-slate-200/70 bg-white/85 opacity-30 blur-[2px]"
+              />
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 m-auto h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full nb-aura-drift"
@@ -284,85 +294,84 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Editorial 3-Step Product Showcase Band */}
-      <section className="nb-live-band relative z-10 py-14 sm:py-18 lg:py-20 border-t border-slate-200/70">
+      {/* Connected 3-Step Horizontal Stepper Band */}
+      <section className="nb-live-band relative z-10 py-14 sm:py-16 lg:py-20 border-t border-slate-200/70">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 xl:px-12">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <ScrollReveal
-                  direction="down"
-                  distance={22}
-                  delay={0.02}
-                  enabled={launchReady}
-                >
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4F46E5]">
-                    Simple Workflow
-                  </p>
-                </ScrollReveal>
-                <ScrollReveal
-                  direction="up"
-                  distance={20}
-                  delay={0.04}
-                  enabled={launchReady}
-                  className="mt-2"
-                >
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-                    From syllabus to revision in three steps
-                  </h2>
-                </ScrollReveal>
-              </div>
-
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
               <ScrollReveal
-                direction="left"
-                distance={24}
-                delay={0.08}
+                direction="down"
+                distance={20}
+                delay={0.02}
                 enabled={launchReady}
-                className="self-start sm:self-auto"
               >
-                <button
-                  type="button"
-                  onClick={() => onNavigate('features')}
-                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors cursor-pointer"
-                >
-                  <span>See all features</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </button>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4F46E5]">
+                  How It Works
+                </p>
+              </ScrollReveal>
+              <ScrollReveal
+                direction="up"
+                distance={20}
+                delay={0.04}
+                enabled={launchReady}
+                className="mt-2"
+              >
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                  From syllabus to revision in three steps
+                </h2>
               </ScrollReveal>
             </div>
 
-          <div className="mt-9 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.15)] overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80">
+            <ScrollReveal
+              direction="left"
+              distance={24}
+              delay={0.08}
+              enabled={launchReady}
+              className="self-start sm:self-auto"
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate('features')}
+                className="group inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md border border-slate-200/85 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] shadow-2xs transition-all duration-200 hover:border-indigo-200 hover:text-[#4F46E5] cursor-pointer"
+              >
+                <span>See all features</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </button>
+            </ScrollReveal>
+          </div>
+
+          <div className="mt-8 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/85 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.15)] p-6 sm:p-8 lg:p-10">
+            <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-9">
+              {/* Desktop horizontal connector line bridging step badges */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden md:block absolute top-6 left-12 right-12 h-px bg-gradient-to-r from-indigo-200/80 via-slate-200/80 to-indigo-200/80"
+              />
+
               {WORKFLOW_STEPS.map(({ number, title, description, icon: Icon }, idx) => (
                 <ScrollReveal
                   key={number}
                   direction="up"
-                  distance={24}
+                  distance={22}
                   delay={idx * 0.06}
-                  duration={0.5}
+                  duration={0.48}
                   enabled={launchReady}
-                  className="h-full"
+                  className="relative"
                 >
-                  <article className="group relative h-full p-7 sm:p-8 transition-colors duration-200 hover:bg-indigo-50/60">
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        background: 'linear-gradient(90deg, var(--nb-accent), var(--nb-accent-2))',
-                      }}
-                      className="pointer-events-none absolute top-0 left-7 right-7 h-[2px] origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
-                    />
-                    <div className="relative z-10 flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-105">
+                  <article className="group flex flex-col items-start">
+                    <div className="relative z-10 flex items-center gap-3 pr-4 bg-transparent">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] border border-slate-200/80 text-[#2563EB] shadow-2xs transition-all duration-300 group-hover:bg-[#0F172A] group-hover:text-white group-hover:scale-105">
                         <Icon className="h-5 w-5 stroke-[2]" />
                       </span>
-                      <span className="inline-flex items-center rounded-full bg-slate-100/80 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-[0.16em] text-slate-600 border border-slate-200/80 group-hover:text-[#4F46E5] transition-colors duration-200 tabular-nums">
-                        {number}
+                      <span className="inline-flex items-center rounded-full bg-white px-2.5 py-1 font-display text-[11px] font-extrabold tracking-[0.16em] text-[#4F46E5] border border-slate-200/85 shadow-2xs tabular-nums">
+                        STEP {number}
                       </span>
                     </div>
 
-                    <h3 className="relative z-10 mt-5 font-display text-[18px] font-bold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors duration-200">
+                    <h3 className="mt-5 font-display text-[18px] font-bold tracking-[-0.015em] text-[#0F172A] group-hover:text-[#4F46E5] transition-colors duration-200">
                       {title}
                     </h3>
-                    <p className="relative z-10 mt-2 text-[14.5px] leading-[1.68] text-[#334155]">
+                    <p className="mt-2 text-[14.5px] leading-[1.68] text-[#334155]">
                       {description}
                     </p>
                   </article>

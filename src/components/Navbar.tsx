@@ -25,7 +25,9 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const themePickerRef = useRef<HTMLDivElement>(null);
+  const lastScrollYRef = useRef(0);
   const { theme, setTheme, cycleTheme, currentTheme } = useTheme();
 
   useEffect(() => {
@@ -47,7 +49,26 @@ export function Navbar({
   }, [themeMenuOpen]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    lastScrollYRef.current = window.scrollY;
+    const onScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      setScrolled(currentY > 12);
+
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 72) {
+        setHiddenOnScroll(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (delta > 8) {
+        setHiddenOnScroll(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -8) {
+        setHiddenOnScroll(false);
+        lastScrollYRef.current = currentY;
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -79,11 +100,20 @@ export function Navbar({
     setMobileOpen(false);
   };
 
+  const isNavbarHidden = hiddenOnScroll && !mobileOpen && !themeMenuOpen;
+
   return (
     <motion.header
       initial={{ opacity: 0, y: -10 }}
-      animate={launchReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
+      animate={
+        !launchReady
+          ? { opacity: 0, y: -10 }
+          : isNavbarHidden
+            ? { opacity: 0, y: '-100%' }
+            : { opacity: 1, y: 0 }
+      }
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      style={{ pointerEvents: isNavbarHidden ? 'none' : 'auto' }}
       className={`sticky top-0 z-40 border-b backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 ${
         scrolled
           ? 'bg-white/85 border-slate-200/90 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)]'
